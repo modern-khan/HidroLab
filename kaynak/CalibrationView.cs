@@ -58,10 +58,11 @@ namespace HidroLab {
                         var snapshot=serializer.Deserialize<StudioCase>(serializer.Serialize(s));
                         var token=cancellation.Token;busy=true;pending=null;state();info.Text=estimate?"Günlere göre katsayı ve belirsizlik hesaplanıyor…":"Ölçümler zaman eksenine yerleştiriliyor…";
                         try{
-                            ObservationSeries series=null;
+                            ObservationSeries series=null;FitStatistics[] paired=null;
                             var result=await Task.Run(()=>{
                                 series=ObservationSeries.Parse(File.ReadAllText(selectedPath),opts);
                                 if(series.Points.Count==0)throw new InvalidDataException("Geçerli ölçüm bulunamadı. "+series.Diagnosis()+" "+string.Join(" · ",series.Rejected.Take(2)));
+                                if(!estimate&&series.Dated)paired=CalibrationEngine.CompareVersions(snapshot,series,token);
                                 return estimate?CalibrationEngine.Estimate(snapshot,series,key,token):CalibrationEngine.Compare(snapshot,series,token);
                             },token);
                             if(d.IsDisposed||token.IsCancellationRequested)return;
@@ -71,6 +72,7 @@ namespace HidroLab {
                             if(pending==null)info.AppendText("\r\n"+result.Statistics.Display());
                             else info.AppendText("\r\n"+key+" = "+Model.F(pending.Estimate)+" "+pending.Unit+" · Gün bloklarından yaklaşık %95 aralık "+Model.F(pending.Lower)+" – "+Model.F(pending.Upper)+(pending.AtBoundary?" · Arama sınırında":"")
                                 +"\r\n"+pending.HoldoutStart+" ve sonrası · "+pending.Holdout.Display()+" · Önceki RMSE "+Model.F(pending.Before.Rmse)+" °C");
+                            if(paired!=null)info.AppendText("\r\n"+(ModelAudit.Independent(snapshot,series)?"Ayrı ölçüm dönemi":"Kalibrasyonla örtüşen ölçümler")+" · Model 7 "+paired[0].Display()+"\r\nModel 8 "+paired[1].Display());
                             pages.SelectedTab=preview;
                         }catch(OperationCanceledException){}catch(Exception ex){if(!d.IsDisposed)info.Text=ex.GetBaseException().Message;}
                         finally{busy=false;if(!d.IsDisposed)state();}

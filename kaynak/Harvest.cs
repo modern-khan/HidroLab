@@ -10,6 +10,7 @@ namespace HidroLab {
         public int FirstDays, Interval, Picks;
         public double Low, High, Density;
         public bool Established, MeasuredBE;
+        public bool CustomPicks,CustomFirst,CustomYield;
         public HarvestValues Copy(){return (HarvestValues)MemberwiseClone();}
         public void Check(bool fungus){
             string yieldKey=fungus?"harvestInput.fungusYield":"harvestInput.plantYield";
@@ -79,7 +80,7 @@ namespace HidroLab {
     }
     public sealed class HarvestResult {
         public long Sites,Planted;public bool SuitabilityMissing;
-        public double DryKg,BatchLow,BatchHigh;
+        public double DryKg,BatchLow,BatchHigh,GrossBatchLow,GrossBatchHigh;
         public DateTime Start,SeasonEnd,YearEnd;
         public HarvestPeriod Season=new HarvestPeriod(),Year=new HarvestPeriod();
         public List<HarvestMonth> Months=new List<HarvestMonth>();
@@ -89,10 +90,9 @@ namespace HidroLab {
     }
     public static class Harvest {
         // Sowing/stocking is day one. A harvest on the last operating day belongs to that period.
-        public static HarvestResult Estimate(StudioCase s,LayoutResult layout,DayFit fit=null){
-            var p=s.Harvest;string key=HarvestPlan.Key(s);var refData=HarvestCatalog.Data.Profiles[key];var v=p.For(key);
-            var r=new HarvestResult{Sites=layout.Sites,Start=p.Start(),SuitabilityMissing=(fit==null)};r.SeasonEnd=r.Start.AddDays(p.SeasonDays-1);r.YearEnd=r.Start.AddYears(1).AddDays(-1);
-            var activeEnd=p.YearRound?r.YearEnd:r.SeasonEnd;
+        internal static HarvestResult Capacity(StudioCase s,LayoutResult layout,bool missing){
+            var p=s.Harvest;string key=HarvestPlan.Key(s);var v=s.ModelRevision==8?BioCatalog.Values(s):p.For(key);
+            var r=new HarvestResult{Sites=layout.Sites,Start=p.Start(),SuitabilityMissing=missing};r.SeasonEnd=r.Start.AddDays(p.SeasonDays-1);r.YearEnd=r.Start.AddYears(1).AddDays(-1);
             var firstMonth=new DateTime(r.Start.Year,r.Start.Month,1);
             for(var m=firstMonth;m<=r.YearEnd;m=m.AddMonths(1))r.Months.Add(new HarvestMonth{Month=m});
             long limit=v.Density>0?Math.Min(layout.Sites,(long)Math.Floor(layout.Surface*v.Density+1e-8)):layout.Sites;
@@ -103,7 +103,14 @@ namespace HidroLab {
                 r.DryKg=r.Planted*p.DryPerUnit;basis=r.DryKg/100;
                 if(v.MeasuredBE)low=high=s.Fungus.BiologicalEfficiency();
             }
+            r.GrossBatchLow=low*basis;r.GrossBatchHigh=high*basis;
             double factor=basis*(1-p.Loss/100);r.BatchLow=low*factor;r.BatchHigh=high*factor;
+            return r;
+        }
+        public static HarvestResult Estimate(StudioCase s,LayoutResult layout,DayFit fit=null){
+            if(s.ModelRevision==8)return BioYear.Calculate(s,layout,null,false).Harvest;
+            var p=s.Harvest;string key=HarvestPlan.Key(s);var refData=HarvestCatalog.Data.Profiles[key];var v=p.For(key);
+            var r=Capacity(s,layout,fit==null);var activeEnd=p.YearRound?r.YearEnd:r.SeasonEnd;var firstMonth=new DateTime(r.Start.Year,r.Start.Month,1);
             if(r.Planted==0)return r;
             // A caller may request a reference calendar without fitting a valid scenario.
             // An invalid light measurement cannot supply a numeric yield estimate.

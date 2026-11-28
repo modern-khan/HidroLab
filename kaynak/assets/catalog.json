@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "modelVersion": "7.0",
-  "dataVersion": "1.0",
+  "modelVersion": "8.0",
+  "dataVersion": "2.0",
   "sources": {
     "osuph": {
       "title": "Oklahoma State · HLA-6722, Tablo 2",
@@ -257,6 +257,131 @@
       "title": "Allen ve ark. · FAO-56, Bölüm 3, denklemler 11, 24, 32 ve 33",
       "url": "https://www.fao.org/4/x0490e/x0490e07.htm",
       "year": 1998
+    },
+    "b.plan": {
+      "title": "HidroLab B · açıklanmış planlama varsayımı, yerel ölçüm gerekli",
+      "url": null,
+      "year": 2026
+    },
+    "b.pm": {
+      "title": "FAO-56 · genel Penman–Monteith, yüzey ve aerodinamik direnç",
+      "url": "https://www.fao.org/4/x0490e/x0490e06.htm",
+      "year": 1998
+    },
+    "b.wur": {
+      "title": "Stanghellini · sera domatesinde örtü terlemesi",
+      "url": "https://doi.org/10.18174/202121",
+      "year": 1987
+    },
+    "b.romaine": {
+      "title": "Romaine sera deneyi · Tablo 2 yaprak alanı, Tablo 3 iletkenlik",
+      "url": "https://doi.org/10.3390/horticulturae9121255",
+      "year": 2023
+    },
+    "b.lettuce": {
+      "title": "Lettuce field trials · dikimden son hasada 4 °C tabanlı sıcaklık toplamları, Tablo 1",
+      "url": "https://doi.org/10.3389/fpls.2016.00343",
+      "year": 2016
+    },
+    "b.herbs": {
+      "title": "Kontrollü ortamda fesleğen, adaçayı ve nanede sıcaklık–ışık tepkisi",
+      "url": "https://doi.org/10.1371/journal.pone.0294905",
+      "year": 2023
+    },
+    "b.basil": {
+      "title": "Fesleğende 11 °C tabanlı ısı toplamı ve LED sera deneyi",
+      "url": "https://doi.org/10.3389/fpls.2021.609975",
+      "year": 2021
+    },
+    "b.broccoli": {
+      "title": "Oregon State Croptime · Green Magic brokoli, baş oluşumu ve ilk hasat",
+      "url": "https://uspest.org/CROPTIME/broccoli_varieties_models.pdf",
+      "year": 2017
+    },
+    "b.tomato": {
+      "title": "Oregon State Croptime · Big Beef domates, 1970 °F·gün, 45–92 °F",
+      "url": "https://uspest.org/dd/model?spp=tbb",
+      "year": null
+    },
+    "b.pepper": {
+      "title": "Oregon State Croptime · King Arthur biberi, tarla naklinden olgun hasada, tablo",
+      "url": "https://uspest.org/CROPTIME/pepper_varieties_models.pdf",
+      "year": 2017
+    },
+    "b.straw": {
+      "title": "P. ostreatus · buğday samanı deneyi, Tablo 2 (kontrol)",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12663327/",
+      "year": 2025
+    },
+    "b.shiitake": {
+      "title": "L. edodes · odun ve saman substratında su yönetimi, kuru madde ve biyolojik etkinlik",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10142386/",
+      "year": 2023
+    },
+    "b.weather": {
+      "title": "NOAA NCEI · Global Surface Summary of the Day, günlük istasyon gözlemleri",
+      "url": "https://www.ncei.noaa.gov/products/land-based-station/global-summary-of-the-day",
+      "year": null
+    },
+    "b.cuke": {
+      "title": "OSU Croptime · Marketmore 76, dikilen fide için Tablo 2",
+      "url": "https://uspest.org/CROPTIME/cucumber_varieties_models2.pdf",
+      "year": 2016
+    },
+    "b.tomatolai": {
+      "title": "Acquah ve ark. · havalandırmalı domates serasında dört evrede ölçülen LAI",
+      "url": "https://doi.org/10.25165/j.ijabe.20181106.3972",
+      "year": 2018
+    },
+    "b.resp": {
+      "title": "Mantar odalarında CO₂ ve ısı değişimi · shiitake talaşında doğrudan ölçüm, Tablo 5–6",
+      "url": "https://doi.org/10.3390/su152416740",
+      "year": 2023
+    },
+    "b.enoki": {
+      "title": "EN141 enoki, pamuk çırçır atığı ve kompost karşılaştırması",
+      "url": "https://dergipark.org.tr/en/pub/ijafls/article/1681035",
+      "year": 2025
+    },
+    "b.tomatoec": {
+      "title": "Domateste iki çeşitte çözeltinin EC etkisi · 2,3 ve 5,0 dS/m uygulamalarında taze verim",
+      "url": "https://www.mdpi.com/2673-7655/2/3/23",
+      "year": 2023
+    },
+    "b.lettuceec": {
+      "title": "NFT marulda 1,2 ve 1,6 dS/m · 35 günlük taze kütle karşılaştırması",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11214494/",
+      "year": 2024
+    },
+    "b.thermalFAO": {
+      "title": "Pereira ve ark. · FAO56rev için önerilen tür bazlı alt ve üst sıcaklıklar, Tablo 1",
+      "url": "https://doi.org/10.1016/j.agwat.2025.109758",
+      "year": 2025
+    },
+    "b.reishi": {
+      "title": "Ganoderma lucidum · Türk sera deneyinde saman ve meşe talaşı, Tablo 4",
+      "url": "https://dergipark.org.tr/en/download/article-file/2693978",
+      "year": 2022
+    },
+    "b.lion": {
+      "title": "Atila · Hericium erinaceus meşe kontrolü, iki hasat, Tablo 3",
+      "url": "https://doi.org/10.20289/zfdergi.528957",
+      "year": 2019
+    },
+    "b.maitake": {
+      "title": "Grifola frondosa · talaş kontrolünde ilk flaş ve gelişim süresi, Tablo 8",
+      "url": "https://doi.org/10.1186/s13568-018-0565-8",
+      "year": 2018
+    },
+    "b.kingwood": {
+      "title": "Moonmoon ve ark. · Pe-1 kral istiridye suşunda talaş verimi ve BE",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3730573/",
+      "year": 2010
+    },
+    "b.button": {
+      "title": "Faz III kültür mantarı, torf ve farklı örtü uygulamalarında deneysel BE, s. 157–158",
+      "url": "https://bip.pcz.pl/plik%2C3556%2Crozprawa-doktorska.pdf",
+      "year": null
     }
   },
   "parameters": {
@@ -11669,6 +11794,2714 @@
       "source": "v6",
       "year": 2026,
       "uncertainty": null
+    },
+    "bioInput.outRh": {
+      "value": 65,
+      "unit": "%",
+      "range": [
+        0,
+        100
+      ],
+      "source": "b.plan",
+      "year": 2026,
+      "uncertainty": null,
+      "step": 1,
+      "name": "Dış bağıl nem (normal gün)"
+    },
+    "bioInput.outCo2": {
+      "value": 425,
+      "unit": "ppm",
+      "range": [
+        200,
+        2500
+      ],
+      "source": "b.plan",
+      "year": 2026,
+      "uncertainty": null,
+      "step": 5,
+      "name": "Dış CO₂"
+    },
+    "bioInput.mistRate": {
+      "value": 1,
+      "unit": "L/sa/adet",
+      "range": [
+        0,
+        1000
+      ],
+      "source": "b.plan",
+      "year": 2026,
+      "uncertainty": null,
+      "step": 0.1,
+      "name": "Sisleme su kapasitesi"
+    },
+    "bioInput.dryRate": {
+      "value": 0,
+      "unit": "L/sa",
+      "range": [
+        0,
+        1000
+      ],
+      "source": "b.plan",
+      "year": 2026,
+      "uncertainty": null,
+      "step": 0.1,
+      "name": "Nem alma kapasitesi"
+    },
+    "bioInput.dryKwh": {
+      "value": 0.5,
+      "unit": "kWh/L",
+      "range": [
+        0.05,
+        5
+      ],
+      "source": "b.plan",
+      "year": 2026,
+      "uncertainty": null,
+      "step": 0.05,
+      "name": "Nem alıcı özgül elektriği"
+    },
+    "bioInput.openWater": {
+      "value": 0,
+      "unit": "m²",
+      "range": [
+        0,
+        1000
+      ],
+      "source": "b.plan",
+      "year": 2026,
+      "uncertainty": null,
+      "step": 0.1,
+      "name": "Açık su yüzeyi"
+    },
+    "bioInput.rewater": {
+      "value": 0,
+      "unit": "L/kg kuru",
+      "range": [
+        0,
+        10
+      ],
+      "source": "b.plan",
+      "year": 2026,
+      "uncertainty": null,
+      "step": 0.05,
+      "name": "Flaş sonrası substrat suyu"
+    },
+    "bioInput.laiScale": {
+      "value": 1,
+      "unit": "kat",
+      "range": [
+        0.1,
+        3
+      ],
+      "source": "b.plan",
+      "year": 2026,
+      "uncertainty": null,
+      "step": 0.05,
+      "name": "Yaprak alanı çarpanı"
+    },
+    "bioInput.rsScale": {
+      "value": 1,
+      "unit": "kat",
+      "range": [
+        0.1,
+        5
+      ],
+      "source": "b.plan",
+      "year": 2026,
+      "uncertainty": null,
+      "step": 0.05,
+      "name": "Yaprak direnci çarpanı"
+    },
+    "bio.fruit.lai": {
+      "value": [
+        0.2,
+        1.8,
+        3.2
+      ],
+      "unit": "m²/m²",
+      "range": [
+        0,
+        12
+      ],
+      "source": "b.plan",
+      "year": 2026,
+      "uncertainty": null
+    },
+    "bio.fruit.rs": {
+      "value": [
+        150,
+        100,
+        90
+      ],
+      "unit": "s/m",
+      "range": [
+        20,
+        2000
+      ],
+      "source": "b.plan",
+      "year": 2026,
+      "uncertainty": null
+    },
+    "bio.fruit.base": {
+      "value": 10,
+      "unit": "°C",
+      "range": [
+        -5,
+        20
+      ],
+      "source": "b.plan",
+      "year": 2026,
+      "uncertainty": null
+    },
+    "bio.fruit.lightShape": {
+      "value": 1,
+      "unit": "1",
+      "range": [
+        0.1,
+        5
+      ],
+      "source": "b.plan",
+      "year": 2026,
+      "uncertainty": null
+    },
+    "bio.herb.lai": {
+      "value": [
+        0.15,
+        1,
+        2.2
+      ],
+      "unit": "m²/m²",
+      "range": [
+        0,
+        12
+      ],
+      "source": "b.plan",
+      "year": 2026,
+      "uncertainty": null
+    },
+    "bio.herb.rs": {
+      "value": [
+        200,
+        155,
+        130
+      ],
+      "unit": "s/m",
+      "range": [
+        20,
+        2000
+      ],
+      "source": "b.plan",
+      "year": 2026,
+      "uncertainty": null
+    },
+    "bio.herb.base": {
+      "value": 6,
+      "unit": "°C",
+      "range": [
+        -5,
+        20
+      ],
+      "source": "b.plan",
+      "year": 2026,
+      "uncertainty": null
+    },
+    "bio.herb.lightShape": {
+      "value": 0.85,
+      "unit": "1",
+      "range": [
+        0.1,
+        5
+      ],
+      "source": "b.plan",
+      "year": 2026,
+      "uncertainty": null
+    },
+    "bio.leaf.lai": {
+      "value": [
+        0.12,
+        1.25,
+        2.7
+      ],
+      "unit": "m²/m²",
+      "range": [
+        0,
+        12
+      ],
+      "source": "b.plan",
+      "year": 2026,
+      "uncertainty": null
+    },
+    "bio.leaf.rs": {
+      "value": [
+        240,
+        165,
+        125
+      ],
+      "unit": "s/m",
+      "range": [
+        20,
+        2000
+      ],
+      "source": "b.plan",
+      "year": 2026,
+      "uncertainty": null
+    },
+    "bio.leaf.base": {
+      "value": 4,
+      "unit": "°C",
+      "range": [
+        -5,
+        20
+      ],
+      "source": "b.plan",
+      "year": 2026,
+      "uncertainty": null
+    },
+    "bio.leaf.lightShape": {
+      "value": 0.95,
+      "unit": "1",
+      "range": [
+        0.1,
+        5
+      ],
+      "source": "b.plan",
+      "year": 2026,
+      "uncertainty": null
+    },
+    "bio.ra": {
+      "value": 120,
+      "unit": "s/m",
+      "range": [
+        20,
+        500
+      ],
+      "source": "b.plan",
+      "year": 2026,
+      "uncertainty": null
+    },
+    "bio.extinction": {
+      "value": 0.65,
+      "unit": "1",
+      "range": [
+        0.1,
+        1.5
+      ],
+      "source": "b.plan",
+      "year": 2026,
+      "uncertainty": null
+    },
+    "bio.surfaceFlux": {
+      "value": 0.08,
+      "unit": "L/m²/sa/kPa",
+      "range": [
+        0,
+        2
+      ],
+      "source": "b.plan",
+      "year": 2026,
+      "uncertainty": null
+    },
+    "bio.fungusEvap": {
+      "value": 0.003,
+      "unit": "L/kg/sa/kPa",
+      "range": [
+        0,
+        1
+      ],
+      "source": "b.plan",
+      "year": 2026,
+      "uncertainty": null
+    },
+    "bio.q10": {
+      "value": 2,
+      "unit": "kat",
+      "range": [
+        1,
+        4
+      ],
+      "source": "b.plan",
+      "year": 2026,
+      "uncertainty": null
+    },
+    "bio.fruitDry": {
+      "value": 0.1,
+      "unit": "kg/kg",
+      "range": [
+        0.01,
+        0.5
+      ],
+      "source": "b.plan",
+      "year": 2026,
+      "uncertainty": null
+    },
+    "bio.assim": {
+      "value": 12,
+      "unit": "µmol/m²/s",
+      "range": [
+        0,
+        50
+      ],
+      "source": "b.plan",
+      "year": 2026,
+      "uncertainty": null
+    },
+    "bio.darkResp": {
+      "value": 0.6,
+      "unit": "µmol/m²/s",
+      "range": [
+        0,
+        10
+      ],
+      "source": "b.plan",
+      "year": 2026,
+      "uncertainty": null
+    },
+    "bio.dryHalf": {
+      "value": 0.45,
+      "unit": "yaş baz oranı",
+      "range": [
+        0.01,
+        0.99
+      ],
+      "source": "b.plan",
+      "year": 2026,
+      "uncertainty": null
+    },
+    "bio.stageSplit": {
+      "value": [
+        0.25,
+        0.72
+      ],
+      "unit": "gelişim oranı",
+      "range": [
+        0,
+        1
+      ],
+      "source": "b.plan",
+      "year": 2026,
+      "uncertainty": null
+    },
+    "bio.co2Half": {
+      "value": 250,
+      "unit": "ppm",
+      "range": [
+        1,
+        2000
+      ],
+      "source": "b.plan",
+      "year": 2026,
+      "uncertainty": null
+    },
+    "bio.darkRs": {
+      "value": 5,
+      "unit": "kat",
+      "range": [
+        1,
+        20
+      ],
+      "source": "b.plan",
+      "year": 2026,
+      "uncertainty": null
+    },
+    "bio.parConversion": {
+      "value": 4.57,
+      "unit": "µmol/J",
+      "range": [
+        3,
+        6
+      ],
+      "source": "b.plan",
+      "year": 2026,
+      "uncertainty": null
+    },
+    "bio.kelvin": {
+      "value": 273.15,
+      "unit": "K",
+      "range": [
+        273,
+        274
+      ],
+      "source": "physical",
+      "year": 2026,
+      "uncertainty": null
+    },
+    "bio.vapourGas": {
+      "value": 461.5,
+      "unit": "J/kg/K",
+      "range": [
+        450,
+        470
+      ],
+      "source": "physical",
+      "year": 2026,
+      "uncertainty": null
+    },
+    "bio.referencePressure": {
+      "value": 101.325,
+      "unit": "kPa",
+      "range": [
+        100,
+        102
+      ],
+      "source": "physical",
+      "year": 2026,
+      "uncertainty": null
+    },
+    "bio.lettuce.gdd": {
+      "value": 686,
+      "unit": "°C·gün",
+      "range": [
+        1,
+        50000
+      ],
+      "source": "b.lettuce",
+      "year": 2016,
+      "uncertainty": null,
+      "references": [
+        "b.lettuce",
+        "harvest.yield_leafy",
+        "harvest.cornell_leafy"
+      ]
+    },
+    "bio.lettuce.base": {
+      "value": 4,
+      "unit": "°C",
+      "range": [
+        -5,
+        25
+      ],
+      "source": "b.lettuce",
+      "year": 2016,
+      "uncertainty": null
+    },
+    "bio.lettuce.cap": {
+      "value": 33,
+      "unit": "°C",
+      "range": [
+        10,
+        50
+      ],
+      "source": "b.plan",
+      "year": 2026,
+      "uncertainty": null
+    },
+    "bio.lettuce.stage": {
+      "value": [
+        0.25,
+        0.72
+      ],
+      "unit": "oran",
+      "range": [
+        0,
+        1
+      ],
+      "source": "b.plan",
+      "year": 2026,
+      "uncertainty": null
+    },
+    "bio.lettuce.ref": {
+      "value": 22.5,
+      "unit": "°C",
+      "range": [
+        0,
+        45
+      ],
+      "source": "b.plan",
+      "year": 2026,
+      "uncertainty": null,
+      "references": [
+        "review"
+      ]
+    },
+    "bio.basil.gdd": {
+      "value": 364,
+      "unit": "°C·gün",
+      "range": [
+        1,
+        50000
+      ],
+      "source": "b.plan",
+      "year": 2026,
+      "uncertainty": null,
+      "references": [
+        "b.basil",
+        "harvest.uga"
+      ]
+    },
+    "bio.basil.base": {
+      "value": 11,
+      "unit": "°C",
+      "range": [
+        -5,
+        25
+      ],
+      "source": "b.basil",
+      "year": 2021,
+      "uncertainty": null
+    },
+    "bio.basil.cap": {
+      "value": 36,
+      "unit": "°C",
+      "range": [
+        10,
+        50
+      ],
+      "source": "b.plan",
+      "year": 2026,
+      "uncertainty": null
+    },
+    "bio.basil.stage": {
+      "value": [
+        0.25,
+        0.72
+      ],
+      "unit": "oran",
+      "range": [
+        0,
+        1
+      ],
+      "source": "b.plan",
+      "year": 2026,
+      "uncertainty": null
+    },
+    "bio.basil.ref": {
+      "value": 24,
+      "unit": "°C",
+      "range": [
+        0,
+        45
+      ],
+      "source": "b.plan",
+      "year": 2026,
+      "uncertainty": null,
+      "references": [
+        "review"
+      ]
+    },
+    "bio.tomato.gdd": {
+      "value": 1094.444,
+      "unit": "°C·gün",
+      "range": [
+        1,
+        50000
+      ],
+      "source": "b.tomato",
+      "year": null,
+      "uncertainty": null,
+      "references": [
+        "b.tomato",
+        "harvest.yield_tomato"
+      ]
+    },
+    "bio.tomato.base": {
+      "value": 7.2222,
+      "unit": "°C",
+      "range": [
+        -5,
+        25
+      ],
+      "source": "b.tomato",
+      "year": null,
+      "uncertainty": null
+    },
+    "bio.tomato.cap": {
+      "value": 33.3333,
+      "unit": "°C",
+      "range": [
+        10,
+        50
+      ],
+      "source": "b.tomato",
+      "year": null,
+      "uncertainty": null
+    },
+    "bio.tomato.stage": {
+      "value": [
+        0.25,
+        0.72
+      ],
+      "unit": "oran",
+      "range": [
+        0,
+        1
+      ],
+      "source": "b.plan",
+      "year": 2026,
+      "uncertainty": null
+    },
+    "bio.tomato.ref": {
+      "value": 28.049999999999997,
+      "unit": "°C",
+      "range": [
+        0,
+        45
+      ],
+      "source": "b.plan",
+      "year": 2026,
+      "uncertainty": null,
+      "references": [
+        "tomato"
+      ]
+    },
+    "bio.spinach.gdd": {
+      "value": 615.6,
+      "unit": "°C·gün",
+      "range": [
+        1,
+        50000
+      ],
+      "source": "b.plan",
+      "year": 2026,
+      "uncertainty": null,
+      "references": [
+        "b.thermalFAO",
+        "harvest.yield_leafy"
+      ]
+    },
+    "bio.spinach.base": {
+      "value": 4,
+      "unit": "°C",
+      "range": [
+        -5,
+        25
+      ],
+      "source": "b.thermalFAO",
+      "year": 2025,
+      "uncertainty": null
+    },
+    "bio.spinach.cap": {
+      "value": 25,
+      "unit": "°C",
+      "range": [
+        10,
+        50
+      ],
+      "source": "b.thermalFAO",
+      "year": 2025,
+      "uncertainty": null
+    },
+    "bio.spinach.stage": {
+      "value": [
+        0.25,
+        0.72
+      ],
+      "unit": "oran",
+      "range": [
+        0,
+        1
+      ],
+      "source": "b.plan",
+      "year": 2026,
+      "uncertainty": null
+    },
+    "bio.spinach.ref": {
+      "value": 21.1,
+      "unit": "°C",
+      "range": [
+        0,
+        45
+      ],
+      "source": "b.plan",
+      "year": 2026,
+      "uncertainty": null,
+      "references": [
+        "missouri"
+      ]
+    },
+    "bio.cabbage.gdd": {
+      "value": 1245,
+      "unit": "°C·gün",
+      "range": [
+        1,
+        50000
+      ],
+      "source": "b.plan",
+      "year": 2026,
+      "uncertainty": null,
+      "references": [
+        "b.thermalFAO",
+        "harvest.review"
+      ]
+    },
+    "bio.cabbage.base": {
+      "value": 4.5,
+      "unit": "°C",
+      "range": [
+        -5,
+        25
+      ],
+      "source": "b.thermalFAO",
+      "year": 2025,
+      "uncertainty": null
+    },
+    "bio.cabbage.cap": {
+      "value": 30,
+      "unit": "°C",
+      "range": [
+        10,
+        50
+      ],
+      "source": "b.thermalFAO",
+      "year": 2025,
+      "uncertainty": null
+    },
+    "bio.cabbage.stage": {
+      "value": [
+        0.25,
+        0.72
+      ],
+      "unit": "oran",
+      "range": [
+        0,
+        1
+      ],
+      "source": "b.plan",
+      "year": 2026,
+      "uncertainty": null
+    },
+    "bio.cabbage.ref": {
+      "value": 21.1,
+      "unit": "°C",
+      "range": [
+        0,
+        45
+      ],
+      "source": "b.plan",
+      "year": 2026,
+      "uncertainty": null,
+      "references": [
+        "missouri"
+      ]
+    },
+    "bio.broccoli.gdd": {
+      "value": 1168,
+      "unit": "°C·gün",
+      "range": [
+        1,
+        50000
+      ],
+      "source": "b.broccoli",
+      "year": 2017,
+      "uncertainty": null,
+      "references": [
+        "b.broccoli",
+        "harvest.review"
+      ]
+    },
+    "bio.broccoli.base": {
+      "value": 0,
+      "unit": "°C",
+      "range": [
+        -5,
+        25
+      ],
+      "source": "b.broccoli",
+      "year": 2017,
+      "uncertainty": null
+    },
+    "bio.broccoli.cap": {
+      "value": 21.1,
+      "unit": "°C",
+      "range": [
+        10,
+        50
+      ],
+      "source": "b.broccoli",
+      "year": 2017,
+      "uncertainty": null
+    },
+    "bio.broccoli.stage": {
+      "value": [
+        0.25,
+        0.6934931506849316
+      ],
+      "unit": "oran",
+      "range": [
+        0,
+        1
+      ],
+      "source": "b.plan",
+      "year": 2026,
+      "uncertainty": null
+    },
+    "bio.broccoli.ref": {
+      "value": 21.1,
+      "unit": "°C",
+      "range": [
+        0,
+        45
+      ],
+      "source": "b.plan",
+      "year": 2026,
+      "uncertainty": null,
+      "references": [
+        "missouri"
+      ]
+    },
+    "bio.leek.gdd": {
+      "value": 1800,
+      "unit": "°C·gün",
+      "range": [
+        1,
+        50000
+      ],
+      "source": "b.plan",
+      "year": 2026,
+      "uncertainty": null,
+      "references": [
+        "b.plan",
+        "harvest.review"
+      ]
+    },
+    "bio.leek.base": {
+      "value": 4,
+      "unit": "°C",
+      "range": [
+        -5,
+        25
+      ],
+      "source": "b.plan",
+      "year": 2026,
+      "uncertainty": null
+    },
+    "bio.leek.cap": {
+      "value": 36,
+      "unit": "°C",
+      "range": [
+        10,
+        50
+      ],
+      "source": "b.plan",
+      "year": 2026,
+      "uncertainty": null
+    },
+    "bio.leek.stage": {
+      "value": [
+        0.25,
+        0.72
+      ],
+      "unit": "oran",
+      "range": [
+        0,
+        1
+      ],
+      "source": "b.plan",
+      "year": 2026,
+      "uncertainty": null
+    },
+    "bio.leek.ref": {
+      "value": 24,
+      "unit": "°C",
+      "range": [
+        0,
+        45
+      ],
+      "source": "b.plan",
+      "year": 2026,
+      "uncertainty": null,
+      "references": [
+        "review"
+      ]
+    },
+    "bio.pakchoi.gdd": {
+      "value": 598.5,
+      "unit": "°C·gün",
+      "range": [
+        1,
+        50000
+      ],
+      "source": "b.plan",
+      "year": 2026,
+      "uncertainty": null,
+      "references": [
+        "b.plan",
+        "harvest.uga"
+      ]
+    },
+    "bio.pakchoi.base": {
+      "value": 4,
+      "unit": "°C",
+      "range": [
+        -5,
+        25
+      ],
+      "source": "b.plan",
+      "year": 2026,
+      "uncertainty": null
+    },
+    "bio.pakchoi.cap": {
+      "value": 29.9,
+      "unit": "°C",
+      "range": [
+        10,
+        50
+      ],
+      "source": "b.plan",
+      "year": 2026,
+      "uncertainty": null
+    },
+    "bio.pakchoi.stage": {
+      "value": [
+        0.25,
+        0.72
+      ],
+      "unit": "oran",
+      "range": [
+        0,
+        1
+      ],
+      "source": "b.plan",
+      "year": 2026,
+      "uncertainty": null
+    },
+    "bio.pakchoi.ref": {
+      "value": 21.1,
+      "unit": "°C",
+      "range": [
+        0,
+        45
+      ],
+      "source": "b.plan",
+      "year": 2026,
+      "uncertainty": null,
+      "references": [
+        "missouri"
+      ]
+    },
+    "bio.parsley.gdd": {
+      "value": 900,
+      "unit": "°C·gün",
+      "range": [
+        1,
+        50000
+      ],
+      "source": "b.plan",
+      "year": 2026,
+      "uncertainty": null,
+      "references": [
+        "b.thermalFAO",
+        "harvest.uga"
+      ]
+    },
+    "bio.parsley.base": {
+      "value": 4,
+      "unit": "°C",
+      "range": [
+        -5,
+        25
+      ],
+      "source": "b.thermalFAO",
+      "year": 2025,
+      "uncertainty": null
+    },
+    "bio.parsley.cap": {
+      "value": 27,
+      "unit": "°C",
+      "range": [
+        10,
+        50
+      ],
+      "source": "b.thermalFAO",
+      "year": 2025,
+      "uncertainty": null
+    },
+    "bio.parsley.stage": {
+      "value": [
+        0.25,
+        0.72
+      ],
+      "unit": "oran",
+      "range": [
+        0,
+        1
+      ],
+      "source": "b.plan",
+      "year": 2026,
+      "uncertainty": null
+    },
+    "bio.parsley.ref": {
+      "value": 24,
+      "unit": "°C",
+      "range": [
+        0,
+        45
+      ],
+      "source": "b.plan",
+      "year": 2026,
+      "uncertainty": null,
+      "references": [
+        "review"
+      ]
+    },
+    "bio.sage.gdd": {
+      "value": 830.5,
+      "unit": "°C·gün",
+      "range": [
+        1,
+        50000
+      ],
+      "source": "b.plan",
+      "year": 2026,
+      "uncertainty": null,
+      "references": [
+        "b.plan",
+        "harvest.uga"
+      ]
+    },
+    "bio.sage.base": {
+      "value": 6,
+      "unit": "°C",
+      "range": [
+        -5,
+        25
+      ],
+      "source": "b.plan",
+      "year": 2026,
+      "uncertainty": null
+    },
+    "bio.sage.cap": {
+      "value": 29.9,
+      "unit": "°C",
+      "range": [
+        10,
+        50
+      ],
+      "source": "b.plan",
+      "year": 2026,
+      "uncertainty": null
+    },
+    "bio.sage.stage": {
+      "value": [
+        0.25,
+        0.72
+      ],
+      "unit": "oran",
+      "range": [
+        0,
+        1
+      ],
+      "source": "b.plan",
+      "year": 2026,
+      "uncertainty": null
+    },
+    "bio.sage.ref": {
+      "value": 21.1,
+      "unit": "°C",
+      "range": [
+        0,
+        45
+      ],
+      "source": "b.plan",
+      "year": 2026,
+      "uncertainty": null,
+      "references": [
+        "missouri"
+      ]
+    },
+    "bio.strawberry.gdd": {
+      "value": 1155,
+      "unit": "°C·gün",
+      "range": [
+        1,
+        50000
+      ],
+      "source": "b.plan",
+      "year": 2026,
+      "uncertainty": null,
+      "references": [
+        "b.thermalFAO",
+        "harvest.review"
+      ]
+    },
+    "bio.strawberry.base": {
+      "value": 3,
+      "unit": "°C",
+      "range": [
+        -5,
+        25
+      ],
+      "source": "b.thermalFAO",
+      "year": 2025,
+      "uncertainty": null
+    },
+    "bio.strawberry.cap": {
+      "value": 30,
+      "unit": "°C",
+      "range": [
+        10,
+        50
+      ],
+      "source": "b.thermalFAO",
+      "year": 2025,
+      "uncertainty": null
+    },
+    "bio.strawberry.stage": {
+      "value": [
+        0.25,
+        0.72
+      ],
+      "unit": "oran",
+      "range": [
+        0,
+        1
+      ],
+      "source": "b.plan",
+      "year": 2026,
+      "uncertainty": null
+    },
+    "bio.strawberry.ref": {
+      "value": 24,
+      "unit": "°C",
+      "range": [
+        0,
+        45
+      ],
+      "source": "b.plan",
+      "year": 2026,
+      "uncertainty": null,
+      "references": [
+        "review"
+      ]
+    },
+    "bio.pepper.gdd": {
+      "value": 981.667,
+      "unit": "°C·gün",
+      "range": [
+        1,
+        50000
+      ],
+      "source": "b.pepper",
+      "year": 2017,
+      "uncertainty": null,
+      "references": [
+        "b.pepper",
+        "harvest.solanum"
+      ]
+    },
+    "bio.pepper.base": {
+      "value": 11.1111,
+      "unit": "°C",
+      "range": [
+        -5,
+        25
+      ],
+      "source": "b.pepper",
+      "year": 2017,
+      "uncertainty": null
+    },
+    "bio.pepper.cap": {
+      "value": 37.7778,
+      "unit": "°C",
+      "range": [
+        10,
+        50
+      ],
+      "source": "b.pepper",
+      "year": 2017,
+      "uncertainty": null
+    },
+    "bio.pepper.stage": {
+      "value": [
+        0.25,
+        0.72
+      ],
+      "unit": "oran",
+      "range": [
+        0,
+        1
+      ],
+      "source": "b.plan",
+      "year": 2026,
+      "uncertainty": null
+    },
+    "bio.pepper.ref": {
+      "value": 26,
+      "unit": "°C",
+      "range": [
+        0,
+        45
+      ],
+      "source": "b.plan",
+      "year": 2026,
+      "uncertainty": null,
+      "references": [
+        "solanum"
+      ]
+    },
+    "bio.cucumber.gdd": {
+      "value": 447,
+      "unit": "°C·gün",
+      "range": [
+        1,
+        50000
+      ],
+      "source": "b.cuke",
+      "year": 2016,
+      "uncertainty": null,
+      "references": [
+        "b.cuke",
+        "harvest.cucumber"
+      ]
+    },
+    "bio.cucumber.base": {
+      "value": 10,
+      "unit": "°C",
+      "range": [
+        -5,
+        25
+      ],
+      "source": "b.cuke",
+      "year": 2016,
+      "uncertainty": null
+    },
+    "bio.cucumber.cap": {
+      "value": 32.2,
+      "unit": "°C",
+      "range": [
+        10,
+        50
+      ],
+      "source": "b.cuke",
+      "year": 2016,
+      "uncertainty": null
+    },
+    "bio.cucumber.stage": {
+      "value": [
+        0.25,
+        0.4272930648769575
+      ],
+      "unit": "oran",
+      "range": [
+        0,
+        1
+      ],
+      "source": "b.plan",
+      "year": 2026,
+      "uncertainty": null
+    },
+    "bio.cucumber.ref": {
+      "value": 28.049999999999997,
+      "unit": "°C",
+      "range": [
+        0,
+        45
+      ],
+      "source": "b.plan",
+      "year": 2026,
+      "uncertainty": null,
+      "references": [
+        "cucumber"
+      ]
+    },
+    "bio.eggplant.gdd": {
+      "value": 1120,
+      "unit": "°C·gün",
+      "range": [
+        1,
+        50000
+      ],
+      "source": "b.plan",
+      "year": 2026,
+      "uncertainty": null,
+      "references": [
+        "b.thermalFAO",
+        "harvest.solanum"
+      ]
+    },
+    "bio.eggplant.base": {
+      "value": 10,
+      "unit": "°C",
+      "range": [
+        -5,
+        25
+      ],
+      "source": "b.thermalFAO",
+      "year": 2025,
+      "uncertainty": null
+    },
+    "bio.eggplant.cap": {
+      "value": 35,
+      "unit": "°C",
+      "range": [
+        10,
+        50
+      ],
+      "source": "b.thermalFAO",
+      "year": 2025,
+      "uncertainty": null
+    },
+    "bio.eggplant.stage": {
+      "value": [
+        0.25,
+        0.72
+      ],
+      "unit": "oran",
+      "range": [
+        0,
+        1
+      ],
+      "source": "b.plan",
+      "year": 2026,
+      "uncertainty": null
+    },
+    "bio.eggplant.ref": {
+      "value": 26,
+      "unit": "°C",
+      "range": [
+        0,
+        45
+      ],
+      "source": "b.plan",
+      "year": 2026,
+      "uncertainty": null,
+      "references": [
+        "sourcePending"
+      ]
+    },
+    "bio.courgette.gdd": {
+      "value": 499.50000000000006,
+      "unit": "°C·gün",
+      "range": [
+        1,
+        50000
+      ],
+      "source": "b.plan",
+      "year": 2026,
+      "uncertainty": null,
+      "references": [
+        "b.thermalFAO",
+        "harvest.review"
+      ]
+    },
+    "bio.courgette.base": {
+      "value": 10,
+      "unit": "°C",
+      "range": [
+        -5,
+        25
+      ],
+      "source": "b.thermalFAO",
+      "year": 2025,
+      "uncertainty": null
+    },
+    "bio.courgette.cap": {
+      "value": 32,
+      "unit": "°C",
+      "range": [
+        10,
+        50
+      ],
+      "source": "b.thermalFAO",
+      "year": 2025,
+      "uncertainty": null
+    },
+    "bio.courgette.stage": {
+      "value": [
+        0.25,
+        0.72
+      ],
+      "unit": "oran",
+      "range": [
+        0,
+        1
+      ],
+      "source": "b.plan",
+      "year": 2026,
+      "uncertainty": null
+    },
+    "bio.courgette.ref": {
+      "value": 21.1,
+      "unit": "°C",
+      "range": [
+        0,
+        45
+      ],
+      "source": "b.plan",
+      "year": 2026,
+      "uncertainty": null,
+      "references": [
+        "missouri"
+      ]
+    },
+    "bio.celery.gdd": {
+      "value": 1700,
+      "unit": "°C·gün",
+      "range": [
+        1,
+        50000
+      ],
+      "source": "b.plan",
+      "year": 2026,
+      "uncertainty": null,
+      "references": [
+        "b.thermalFAO",
+        "harvest.uga"
+      ]
+    },
+    "bio.celery.base": {
+      "value": 4,
+      "unit": "°C",
+      "range": [
+        -5,
+        25
+      ],
+      "source": "b.thermalFAO",
+      "year": 2025,
+      "uncertainty": null
+    },
+    "bio.celery.cap": {
+      "value": 24,
+      "unit": "°C",
+      "range": [
+        10,
+        50
+      ],
+      "source": "b.thermalFAO",
+      "year": 2025,
+      "uncertainty": null
+    },
+    "bio.celery.stage": {
+      "value": [
+        0.25,
+        0.72
+      ],
+      "unit": "oran",
+      "range": [
+        0,
+        1
+      ],
+      "source": "b.plan",
+      "year": 2026,
+      "uncertainty": null
+    },
+    "bio.celery.ref": {
+      "value": 24,
+      "unit": "°C",
+      "range": [
+        0,
+        45
+      ],
+      "source": "b.plan",
+      "year": 2026,
+      "uncertainty": null,
+      "references": [
+        "review"
+      ]
+    },
+    "bio.arugula.gdd": {
+      "value": 560,
+      "unit": "°C·gün",
+      "range": [
+        1,
+        50000
+      ],
+      "source": "b.plan",
+      "year": 2026,
+      "uncertainty": null,
+      "references": [
+        "b.plan",
+        "harvest.cornell_leafy"
+      ]
+    },
+    "bio.arugula.base": {
+      "value": 4,
+      "unit": "°C",
+      "range": [
+        -5,
+        25
+      ],
+      "source": "b.plan",
+      "year": 2026,
+      "uncertainty": null
+    },
+    "bio.arugula.cap": {
+      "value": 36,
+      "unit": "°C",
+      "range": [
+        10,
+        50
+      ],
+      "source": "b.plan",
+      "year": 2026,
+      "uncertainty": null
+    },
+    "bio.arugula.stage": {
+      "value": [
+        0.25,
+        0.72
+      ],
+      "unit": "oran",
+      "range": [
+        0,
+        1
+      ],
+      "source": "b.plan",
+      "year": 2026,
+      "uncertainty": null
+    },
+    "bio.arugula.ref": {
+      "value": 24,
+      "unit": "°C",
+      "range": [
+        0,
+        45
+      ],
+      "source": "b.plan",
+      "year": 2026,
+      "uncertainty": null,
+      "references": [
+        "review"
+      ]
+    },
+    "bio.kale.gdd": {
+      "value": 900,
+      "unit": "°C·gün",
+      "range": [
+        1,
+        50000
+      ],
+      "source": "b.plan",
+      "year": 2026,
+      "uncertainty": null,
+      "references": [
+        "b.plan",
+        "harvest.cornell_leafy"
+      ]
+    },
+    "bio.kale.base": {
+      "value": 4,
+      "unit": "°C",
+      "range": [
+        -5,
+        25
+      ],
+      "source": "b.plan",
+      "year": 2026,
+      "uncertainty": null
+    },
+    "bio.kale.cap": {
+      "value": 36,
+      "unit": "°C",
+      "range": [
+        10,
+        50
+      ],
+      "source": "b.plan",
+      "year": 2026,
+      "uncertainty": null
+    },
+    "bio.kale.stage": {
+      "value": [
+        0.25,
+        0.72
+      ],
+      "unit": "oran",
+      "range": [
+        0,
+        1
+      ],
+      "source": "b.plan",
+      "year": 2026,
+      "uncertainty": null
+    },
+    "bio.kale.ref": {
+      "value": 24,
+      "unit": "°C",
+      "range": [
+        0,
+        45
+      ],
+      "source": "b.plan",
+      "year": 2026,
+      "uncertainty": null,
+      "references": [
+        "review"
+      ]
+    },
+    "bio.cilantro.gdd": {
+      "value": 504,
+      "unit": "°C·gün",
+      "range": [
+        1,
+        50000
+      ],
+      "source": "b.plan",
+      "year": 2026,
+      "uncertainty": null,
+      "references": [
+        "b.thermalFAO",
+        "harvest.uga"
+      ]
+    },
+    "bio.cilantro.base": {
+      "value": 4,
+      "unit": "°C",
+      "range": [
+        -5,
+        25
+      ],
+      "source": "b.thermalFAO",
+      "year": 2025,
+      "uncertainty": null
+    },
+    "bio.cilantro.cap": {
+      "value": 30,
+      "unit": "°C",
+      "range": [
+        10,
+        50
+      ],
+      "source": "b.thermalFAO",
+      "year": 2025,
+      "uncertainty": null
+    },
+    "bio.cilantro.stage": {
+      "value": [
+        0.25,
+        0.72
+      ],
+      "unit": "oran",
+      "range": [
+        0,
+        1
+      ],
+      "source": "b.plan",
+      "year": 2026,
+      "uncertainty": null
+    },
+    "bio.cilantro.ref": {
+      "value": 22,
+      "unit": "°C",
+      "range": [
+        0,
+        45
+      ],
+      "source": "b.plan",
+      "year": 2026,
+      "uncertainty": null,
+      "references": [
+        "herbtrial"
+      ]
+    },
+    "bio.mint.gdd": {
+      "value": 690,
+      "unit": "°C·gün",
+      "range": [
+        1,
+        50000
+      ],
+      "source": "b.plan",
+      "year": 2026,
+      "uncertainty": null,
+      "references": [
+        "b.thermalFAO",
+        "harvest.uga"
+      ]
+    },
+    "bio.mint.base": {
+      "value": 0,
+      "unit": "°C",
+      "range": [
+        -5,
+        25
+      ],
+      "source": "b.thermalFAO",
+      "year": 2025,
+      "uncertainty": null
+    },
+    "bio.mint.cap": {
+      "value": 35,
+      "unit": "°C",
+      "range": [
+        10,
+        50
+      ],
+      "source": "b.thermalFAO",
+      "year": 2025,
+      "uncertainty": null
+    },
+    "bio.mint.stage": {
+      "value": [
+        0.25,
+        0.72
+      ],
+      "unit": "oran",
+      "range": [
+        0,
+        1
+      ],
+      "source": "b.plan",
+      "year": 2026,
+      "uncertainty": null
+    },
+    "bio.mint.ref": {
+      "value": 23,
+      "unit": "°C",
+      "range": [
+        0,
+        45
+      ],
+      "source": "b.plan",
+      "year": 2026,
+      "uncertainty": null,
+      "references": [
+        "minttrial"
+      ]
+    },
+    "bio.radish.gdd": {
+      "value": 630,
+      "unit": "°C·gün",
+      "range": [
+        1,
+        50000
+      ],
+      "source": "b.plan",
+      "year": 2026,
+      "uncertainty": null,
+      "references": [
+        "b.thermalFAO",
+        "harvest.mdpi_radish"
+      ]
+    },
+    "bio.radish.base": {
+      "value": 4.5,
+      "unit": "°C",
+      "range": [
+        -5,
+        25
+      ],
+      "source": "b.thermalFAO",
+      "year": 2025,
+      "uncertainty": null
+    },
+    "bio.radish.cap": {
+      "value": 30,
+      "unit": "°C",
+      "range": [
+        10,
+        50
+      ],
+      "source": "b.thermalFAO",
+      "year": 2025,
+      "uncertainty": null
+    },
+    "bio.radish.stage": {
+      "value": [
+        0.25,
+        0.72
+      ],
+      "unit": "oran",
+      "range": [
+        0,
+        1
+      ],
+      "source": "b.plan",
+      "year": 2026,
+      "uncertainty": null
+    },
+    "bio.radish.ref": {
+      "value": 22.5,
+      "unit": "°C",
+      "range": [
+        0,
+        45
+      ],
+      "source": "b.plan",
+      "year": 2026,
+      "uncertainty": null,
+      "references": [
+        "radishtrial"
+      ]
+    },
+    "bio.purslane.gdd": {
+      "value": 425,
+      "unit": "°C·gün",
+      "range": [
+        1,
+        50000
+      ],
+      "source": "b.plan",
+      "year": 2026,
+      "uncertainty": null,
+      "references": [
+        "b.plan",
+        "harvest.mdpi_purslane"
+      ]
+    },
+    "bio.purslane.base": {
+      "value": 4,
+      "unit": "°C",
+      "range": [
+        -5,
+        25
+      ],
+      "source": "b.plan",
+      "year": 2026,
+      "uncertainty": null
+    },
+    "bio.purslane.cap": {
+      "value": 29,
+      "unit": "°C",
+      "range": [
+        10,
+        50
+      ],
+      "source": "b.plan",
+      "year": 2026,
+      "uncertainty": null
+    },
+    "bio.purslane.stage": {
+      "value": [
+        0.25,
+        0.72
+      ],
+      "unit": "oran",
+      "range": [
+        0,
+        1
+      ],
+      "source": "b.plan",
+      "year": 2026,
+      "uncertainty": null
+    },
+    "bio.purslane.ref": {
+      "value": 21,
+      "unit": "°C",
+      "range": [
+        0,
+        45
+      ],
+      "source": "b.plan",
+      "year": 2026,
+      "uncertainty": null,
+      "references": [
+        "purslanetrial"
+      ]
+    },
+    "bio.dill.gdd": {
+      "value": 512,
+      "unit": "°C·gün",
+      "range": [
+        1,
+        50000
+      ],
+      "source": "b.plan",
+      "year": 2026,
+      "uncertainty": null,
+      "references": [
+        "b.plan",
+        "harvest.uga"
+      ]
+    },
+    "bio.dill.base": {
+      "value": 6,
+      "unit": "°C",
+      "range": [
+        -5,
+        25
+      ],
+      "source": "b.plan",
+      "year": 2026,
+      "uncertainty": null
+    },
+    "bio.dill.cap": {
+      "value": 28,
+      "unit": "°C",
+      "range": [
+        10,
+        50
+      ],
+      "source": "b.plan",
+      "year": 2026,
+      "uncertainty": null
+    },
+    "bio.dill.stage": {
+      "value": [
+        0.25,
+        0.72
+      ],
+      "unit": "oran",
+      "range": [
+        0,
+        1
+      ],
+      "source": "b.plan",
+      "year": 2026,
+      "uncertainty": null
+    },
+    "bio.dill.ref": {
+      "value": 22,
+      "unit": "°C",
+      "range": [
+        0,
+        45
+      ],
+      "source": "b.plan",
+      "year": 2026,
+      "uncertainty": null,
+      "references": [
+        "herbtrial"
+      ]
+    },
+    "bio.asparagus.gdd": {
+      "value": 7117.5,
+      "unit": "°C·gün",
+      "range": [
+        1,
+        50000
+      ],
+      "source": "b.plan",
+      "year": 2026,
+      "uncertainty": null,
+      "references": [
+        "b.thermalFAO",
+        "harvest.review"
+      ]
+    },
+    "bio.asparagus.base": {
+      "value": 4.5,
+      "unit": "°C",
+      "range": [
+        -5,
+        25
+      ],
+      "source": "b.thermalFAO",
+      "year": 2025,
+      "uncertainty": null
+    },
+    "bio.asparagus.cap": {
+      "value": 35,
+      "unit": "°C",
+      "range": [
+        10,
+        50
+      ],
+      "source": "b.thermalFAO",
+      "year": 2025,
+      "uncertainty": null
+    },
+    "bio.asparagus.stage": {
+      "value": [
+        0.25,
+        0.72
+      ],
+      "unit": "oran",
+      "range": [
+        0,
+        1
+      ],
+      "source": "b.plan",
+      "year": 2026,
+      "uncertainty": null
+    },
+    "bio.asparagus.ref": {
+      "value": 24,
+      "unit": "°C",
+      "range": [
+        0,
+        45
+      ],
+      "source": "b.plan",
+      "year": 2026,
+      "uncertainty": null,
+      "references": [
+        "review"
+      ]
+    },
+    "bio.mustard.gdd": {
+      "value": 420,
+      "unit": "°C·gün",
+      "range": [
+        1,
+        50000
+      ],
+      "source": "b.plan",
+      "year": 2026,
+      "uncertainty": null,
+      "references": [
+        "b.plan",
+        "harvest.cornell_leafy"
+      ]
+    },
+    "bio.mustard.base": {
+      "value": 4,
+      "unit": "°C",
+      "range": [
+        -5,
+        25
+      ],
+      "source": "b.plan",
+      "year": 2026,
+      "uncertainty": null
+    },
+    "bio.mustard.cap": {
+      "value": 26,
+      "unit": "°C",
+      "range": [
+        10,
+        50
+      ],
+      "source": "b.plan",
+      "year": 2026,
+      "uncertainty": null
+    },
+    "bio.mustard.stage": {
+      "value": [
+        0.25,
+        0.72
+      ],
+      "unit": "oran",
+      "range": [
+        0,
+        1
+      ],
+      "source": "b.plan",
+      "year": 2026,
+      "uncertainty": null
+    },
+    "bio.mustard.ref": {
+      "value": 18,
+      "unit": "°C",
+      "range": [
+        0,
+        45
+      ],
+      "source": "b.plan",
+      "year": 2026,
+      "uncertainty": null,
+      "references": [
+        "mustardtrial"
+      ]
+    },
+    "bio.lettuce.areaBounds": {
+      "value": [
+        0.053979,
+        0.098476
+      ],
+      "unit": "m²/bitki",
+      "range": [
+        0,
+        1
+      ],
+      "source": "b.romaine",
+      "year": 2023,
+      "uncertainty": null
+    },
+    "bio.lettuce.gs": {
+      "value": [
+        0.11,
+        0.68
+      ],
+      "unit": "mol/m²/s",
+      "range": [
+        0.01,
+        2
+      ],
+      "source": "b.romaine",
+      "year": 2023,
+      "uncertainty": null
+    },
+    "bio.basil.tempNodes": {
+      "value": [
+        23,
+        35.7
+      ],
+      "unit": "°C",
+      "range": [
+        0,
+        45
+      ],
+      "source": "b.herbs",
+      "year": 2023,
+      "uncertainty": null
+    },
+    "bio.basil.lightNodes": {
+      "value": [
+        5.5,
+        13.2
+      ],
+      "unit": "mol/m²/gün",
+      "range": [
+        0,
+        50
+      ],
+      "source": "b.herbs",
+      "year": 2023,
+      "uncertainty": null
+    },
+    "bio.basil.massResponse": {
+      "value": [
+        0.112,
+        0.448,
+        0.336,
+        1
+      ],
+      "unit": "oran",
+      "range": [
+        0,
+        1
+      ],
+      "source": "b.herbs",
+      "year": 2023,
+      "uncertainty": null,
+      "name": "Yayımlanmış değişimlerden yaklaşık bağıl kütle, dört köşe"
+    },
+    "bio.sage.lightNodes": {
+      "value": [
+        4.9,
+        18.3
+      ],
+      "unit": "mol/m²/gün",
+      "range": [
+        0,
+        50
+      ],
+      "source": "b.herbs",
+      "year": 2023,
+      "uncertainty": null
+    },
+    "bio.sage.lightRatio": {
+      "value": 0.4166666666666667,
+      "unit": "oran",
+      "range": [
+        0,
+        1
+      ],
+      "source": "b.herbs",
+      "year": 2023,
+      "uncertainty": null
+    },
+    "bio.oyster.straw.be": {
+      "value": [
+        40.65,
+        43.15
+      ],
+      "unit": "% BE",
+      "range": [
+        0,
+        300
+      ],
+      "source": "b.straw",
+      "year": 2025,
+      "uncertainty": null
+    },
+    "bio.oyster.straw.first": {
+      "value": 35.5,
+      "unit": "gün",
+      "range": [
+        1,
+        400
+      ],
+      "source": "b.straw",
+      "year": 2025,
+      "uncertainty": null
+    },
+    "bio.shiitake.wood.be": {
+      "value": [
+        94.2,
+        94.2
+      ],
+      "unit": "% BE",
+      "range": [
+        0,
+        300
+      ],
+      "source": "b.shiitake",
+      "year": 2023,
+      "uncertainty": null
+    },
+    "bio.shiitake.wood.first": {
+      "value": 43,
+      "unit": "gün",
+      "range": [
+        1,
+        400
+      ],
+      "source": "b.shiitake",
+      "year": 2023,
+      "uncertainty": null
+    },
+    "bio.tomato.lai": {
+      "value": [
+        1,
+        3.3,
+        4.05
+      ],
+      "unit": "m²/m²",
+      "range": [
+        0,
+        12
+      ],
+      "source": "b.tomatolai",
+      "year": 2018,
+      "uncertainty": null
+    },
+    "bio.tomato.lateLai": {
+      "value": 2.93,
+      "unit": "m²/m²",
+      "range": [
+        0,
+        12
+      ],
+      "source": "b.tomatolai",
+      "year": 2018,
+      "uncertainty": null
+    },
+    "bio.shiitake.straw.be": {
+      "value": [
+        68.7,
+        68.7
+      ],
+      "unit": "% BE",
+      "range": [
+        0,
+        300
+      ],
+      "source": "b.shiitake",
+      "year": 2023,
+      "uncertainty": null
+    },
+    "bio.shiitake.straw.first": {
+      "value": 7,
+      "unit": "gün",
+      "range": [
+        1,
+        400
+      ],
+      "source": "b.shiitake",
+      "year": 2023,
+      "uncertainty": null
+    },
+    "bio.shiitake.straw.incubation": {
+      "value": 0,
+      "unit": "gün",
+      "range": [
+        0,
+        365
+      ],
+      "source": "b.shiitake",
+      "year": 2023,
+      "uncertainty": null
+    },
+    "bio.enoki.cotton.be": {
+      "value": [
+        69.27,
+        69.27
+      ],
+      "unit": "% BE",
+      "range": [
+        0,
+        300
+      ],
+      "source": "b.enoki",
+      "year": 2025,
+      "uncertainty": null
+    },
+    "bio.enoki.compost.be": {
+      "value": [
+        0,
+        0
+      ],
+      "unit": "% BE",
+      "range": [
+        0,
+        300
+      ],
+      "source": "b.enoki",
+      "year": 2025,
+      "uncertainty": null
+    },
+    "bio.oyster.straw.incubation": {
+      "value": 24.5,
+      "unit": "gün",
+      "range": [
+        0,
+        365
+      ],
+      "source": "b.straw",
+      "year": 2025,
+      "uncertainty": null
+    },
+    "bio.shiitake.wood.incubation": {
+      "value": 33,
+      "unit": "gün",
+      "range": [
+        0,
+        365
+      ],
+      "source": "b.shiitake",
+      "year": 2023,
+      "uncertainty": null
+    },
+    "bio.shiitake.wood.co2": {
+      "value": 0.08964,
+      "unit": "g CO₂/kg yaş/sa",
+      "range": [
+        0,
+        10
+      ],
+      "source": "b.resp",
+      "year": 2023,
+      "uncertainty": null,
+      "name": "21 °C, 24,9 µg/s/kg yaş substrat"
+    },
+    "bio.shiitake.wood.heat": {
+      "value": 0.02,
+      "unit": "W/kg yaş",
+      "range": [
+        0,
+        30
+      ],
+      "source": "b.resp",
+      "year": 2023,
+      "uncertainty": null
+    },
+    "bioTune.base": {
+      "value": 4,
+      "unit": "°C",
+      "range": [
+        -5,
+        24
+      ],
+      "source": "b.plan",
+      "year": 2026,
+      "uncertainty": null,
+      "step": 0.1,
+      "name": "Gelişim tabanı"
+    },
+    "bioTune.first": {
+      "value": 686,
+      "unit": "°C·gün",
+      "range": [
+        1,
+        50000
+      ],
+      "source": "b.plan",
+      "year": 2026,
+      "uncertainty": null,
+      "step": 1,
+      "name": "İlk hasat eşiği"
+    },
+    "bio.responsePower": {
+      "value": 1,
+      "unit": "üs",
+      "range": [
+        0.1,
+        5
+      ],
+      "source": "b.plan",
+      "year": 2026,
+      "uncertainty": null,
+      "name": "Doğrudan ölçümü olmayan ölçütlerin varsayılan tepki üssü"
+    },
+    "bio.tomato.ecNodes": {
+      "value": [
+        2.3,
+        5
+      ],
+      "unit": "dS/m",
+      "range": [
+        0,
+        8
+      ],
+      "source": "b.tomatoec",
+      "year": 2023,
+      "uncertainty": null
+    },
+    "bio.tomato.ecRatio": {
+      "value": 0.8,
+      "unit": "oran",
+      "range": [
+        0,
+        1
+      ],
+      "source": "b.tomatoec",
+      "year": 2023,
+      "uncertainty": null
+    },
+    "bio.lettuce.ecNodes": {
+      "value": [
+        1.2,
+        1.6
+      ],
+      "unit": "dS/m",
+      "range": [
+        0,
+        8
+      ],
+      "source": "b.lettuceec",
+      "year": 2024,
+      "uncertainty": null
+    },
+    "bio.lettuce.ecRatio": {
+      "value": 1,
+      "unit": "oran",
+      "range": [
+        0,
+        1
+      ],
+      "source": "b.lettuceec",
+      "year": 2024,
+      "uncertainty": null
+    },
+    "bioInput.blockWater": {
+      "value": 0,
+      "unit": "L/kg kuru/gün",
+      "range": [
+        0,
+        3
+      ],
+      "source": "b.plan",
+      "year": 2026,
+      "uncertainty": null,
+      "name": "Günlük substrat sulaması",
+      "step": 0.01
+    },
+    "bio.reishi.wood.be": {
+      "value": [
+        30.68,
+        30.68
+      ],
+      "unit": "% BE",
+      "range": [
+        0,
+        300
+      ],
+      "source": "b.reishi",
+      "year": 2022,
+      "uncertainty": null
+    },
+    "bio.reishi.wood.first": {
+      "value": 89,
+      "unit": "gün",
+      "range": [
+        1,
+        400
+      ],
+      "source": "b.reishi",
+      "year": 2022,
+      "uncertainty": null
+    },
+    "bio.reishi.wood.incubation": {
+      "value": 24.83,
+      "unit": "gün",
+      "range": [
+        0,
+        365
+      ],
+      "source": "b.reishi",
+      "year": 2022,
+      "uncertainty": null
+    },
+    "bio.reishi.wood.picks": {
+      "value": 3,
+      "unit": "tur",
+      "range": [
+        1,
+        100
+      ],
+      "source": "b.reishi",
+      "year": 2022,
+      "uncertainty": null
+    },
+    "bio.reishi.straw.be": {
+      "value": [
+        28.74,
+        28.74
+      ],
+      "unit": "% BE",
+      "range": [
+        0,
+        300
+      ],
+      "source": "b.reishi",
+      "year": 2022,
+      "uncertainty": null
+    },
+    "bio.reishi.straw.first": {
+      "value": 83.83,
+      "unit": "gün",
+      "range": [
+        1,
+        400
+      ],
+      "source": "b.reishi",
+      "year": 2022,
+      "uncertainty": null
+    },
+    "bio.reishi.straw.incubation": {
+      "value": 25.5,
+      "unit": "gün",
+      "range": [
+        0,
+        365
+      ],
+      "source": "b.reishi",
+      "year": 2022,
+      "uncertainty": null
+    },
+    "bio.reishi.straw.picks": {
+      "value": 3,
+      "unit": "tur",
+      "range": [
+        1,
+        100
+      ],
+      "source": "b.reishi",
+      "year": 2022,
+      "uncertainty": null
+    },
+    "bio.lions_mane.wood.be": {
+      "value": [
+        25.5,
+        30.1
+      ],
+      "unit": "% BE",
+      "range": [
+        0,
+        300
+      ],
+      "source": "b.lion",
+      "year": 2019,
+      "uncertainty": null
+    },
+    "bio.lions_mane.wood.first": {
+      "value": 34.6,
+      "unit": "gün",
+      "range": [
+        1,
+        400
+      ],
+      "source": "b.lion",
+      "year": 2019,
+      "uncertainty": null
+    },
+    "bio.lions_mane.wood.incubation": {
+      "value": 25.2,
+      "unit": "gün",
+      "range": [
+        0,
+        365
+      ],
+      "source": "b.lion",
+      "year": 2019,
+      "uncertainty": null
+    },
+    "bio.lions_mane.wood.picks": {
+      "value": 2,
+      "unit": "tur",
+      "range": [
+        1,
+        100
+      ],
+      "source": "b.lion",
+      "year": 2019,
+      "uncertainty": null
+    },
+    "bio.lions_mane.wood.shares": {
+      "value": [
+        0.5997942386831275,
+        0.4002057613168724
+      ],
+      "unit": "oran",
+      "range": [
+        0,
+        1
+      ],
+      "source": "b.lion",
+      "year": 2019,
+      "uncertainty": null
+    },
+    "bio.maitake.wood.be": {
+      "value": [
+        29.18,
+        35.66
+      ],
+      "unit": "% BE",
+      "range": [
+        0,
+        300
+      ],
+      "source": "b.maitake",
+      "year": 2018,
+      "uncertainty": null
+    },
+    "bio.maitake.wood.first": {
+      "value": 63,
+      "unit": "gün",
+      "range": [
+        1,
+        400
+      ],
+      "source": "b.maitake",
+      "year": 2018,
+      "uncertainty": null
+    },
+    "bio.maitake.wood.picks": {
+      "value": 1,
+      "unit": "tur",
+      "range": [
+        1,
+        100
+      ],
+      "source": "b.maitake",
+      "year": 2018,
+      "uncertainty": null
+    },
+    "bio.king_oyster.wood.be": {
+      "value": [
+        73.5,
+        73.5
+      ],
+      "unit": "% BE",
+      "range": [
+        0,
+        300
+      ],
+      "source": "b.kingwood",
+      "year": 2010,
+      "uncertainty": null
+    },
+    "bio.button.compost.be": {
+      "value": [
+        113.68,
+        166.65
+      ],
+      "unit": "% BE",
+      "range": [
+        0,
+        300
+      ],
+      "source": "b.button",
+      "year": null,
+      "uncertainty": null
+    },
+    "bio.oyster.straw.picks": {
+      "value": 1,
+      "unit": "tur",
+      "range": [
+        1,
+        100
+      ],
+      "source": "b.plan",
+      "year": 2026,
+      "uncertainty": null,
+      "references": [
+        "b.straw"
+      ]
+    },
+    "bioInput.measuredFae": {
+      "value": 0,
+      "unit": "1",
+      "range": [
+        0,
+        1
+      ],
+      "source": "b.plan",
+      "year": 2026,
+      "uncertainty": null,
+      "name": "Mantar odasında ölçülen taze hava değerini kullan",
+      "step": 1
     }
   },
   "groups": {
@@ -11783,6 +14616,23 @@
       "Hours",
       "Start",
       "HeatPercent"
+    ],
+    "bioInput": [
+      "outRh",
+      "outCo2",
+      "mistRate",
+      "dryRate",
+      "dryKwh",
+      "openWater",
+      "rewater",
+      "laiScale",
+      "rsScale",
+      "blockWater",
+      "measuredFae"
+    ],
+    "bioTune": [
+      "base",
+      "first"
     ]
   },
   "views": {
@@ -13820,7 +16670,8 @@
         "straw": "Buğday samanı peleti",
         "wood": "Sert ağaç talaşı",
         "compost": "Kompost / örtü toprağı",
-        "mixed": "Diğer karışım"
+        "mixed": "Diğer karışım",
+        "cotton": "Pamuk çırçır atığı"
       }
     },
     "cities": {
@@ -13949,6 +16800,909 @@
         "Start": "@device.base.Start",
         "HeatPercent": "@device.base.HeatPercent"
       }
-    ]
+    ],
+    "biophysics": {
+      "Plants": {
+        "lettuce": {
+          "Base": "@bio.lettuce.base",
+          "Cap": "@bio.lettuce.cap",
+          "First": "@bio.lettuce.gdd",
+          "Lai": "@bio.leaf.lai",
+          "Rs": "@bio.leaf.rs",
+          "LightShape": "@bio.leaf.lightShape",
+          "Note": "Dört tarla denemesinin son hasatları 481–793 °C·gün. Başlangıç eşiği dört gözlemin medyanıdır. NFT ve çeşide aktarım kalibrasyon gerektirir.",
+          "Source": "b.lettuce",
+          "LightSource": "b.plan",
+          "Stage": "@bio.lettuce.stage",
+          "Reference": "@bio.lettuce.ref",
+          "Impact": {
+            "ph": "@bio.responsePower",
+            "ec": "@bio.responsePower",
+            "water": "@bio.responsePower",
+            "oxygen": "@bio.responsePower",
+            "alk": "@bio.responsePower",
+            "flow": "@bio.responsePower",
+            "drain": "@bio.responsePower",
+            "N": "@bio.responsePower",
+            "P": "@bio.responsePower",
+            "K": "@bio.responsePower",
+            "Ca": "@bio.responsePower",
+            "Mg": "@bio.responsePower",
+            "Fe": "@bio.responsePower",
+            "air": "@bio.responsePower",
+            "humidity": "@bio.responsePower",
+            "co2": "@bio.responsePower"
+          },
+          "EcSource": "b.lettuceec",
+          "EcNodes": "@bio.lettuce.ecNodes",
+          "EcRatio": "@bio.lettuce.ecRatio"
+        },
+        "basil": {
+          "Base": "@bio.basil.base",
+          "Cap": "@bio.basil.cap",
+          "First": "@bio.basil.gdd",
+          "Lai": "@bio.herb.lai",
+          "Rs": "@bio.herb.rs",
+          "LightShape": "@bio.herb.lightShape",
+          "Note": "11 °C taban yayımlanmıştır. İlk hasat eşiği kayıtlı referans günden türetilmiştir.",
+          "Source": "b.basil",
+          "LightSource": "b.herbs",
+          "Stage": "@bio.basil.stage",
+          "Reference": "@bio.basil.ref",
+          "Impact": {
+            "ph": "@bio.responsePower",
+            "ec": "@bio.responsePower",
+            "water": "@bio.responsePower",
+            "oxygen": "@bio.responsePower",
+            "alk": "@bio.responsePower",
+            "flow": "@bio.responsePower",
+            "drain": "@bio.responsePower",
+            "N": "@bio.responsePower",
+            "P": "@bio.responsePower",
+            "K": "@bio.responsePower",
+            "Ca": "@bio.responsePower",
+            "Mg": "@bio.responsePower",
+            "Fe": "@bio.responsePower",
+            "air": "@bio.responsePower",
+            "humidity": "@bio.responsePower",
+            "co2": "@bio.responsePower"
+          },
+          "EcSource": "b.plan"
+        },
+        "tomato": {
+          "Base": "@bio.tomato.base",
+          "Cap": "@bio.tomato.cap",
+          "First": "@bio.tomato.gdd",
+          "Lai": "@bio.tomato.lai",
+          "Rs": "@bio.fruit.rs",
+          "LightShape": "@bio.fruit.lightShape",
+          "Note": "Big Beef çeşidinde 3–5 yapraklı fideden ilk olgun ürünlere. 45 °F = 7,22 °C.",
+          "Source": "b.tomato",
+          "LightSource": "b.plan",
+          "Stage": "@bio.tomato.stage",
+          "Reference": "@bio.tomato.ref",
+          "LateLai": "@bio.tomato.lateLai",
+          "Impact": {
+            "ph": "@bio.responsePower",
+            "ec": "@bio.responsePower",
+            "water": "@bio.responsePower",
+            "oxygen": "@bio.responsePower",
+            "alk": "@bio.responsePower",
+            "flow": "@bio.responsePower",
+            "drain": "@bio.responsePower",
+            "N": "@bio.responsePower",
+            "P": "@bio.responsePower",
+            "K": "@bio.responsePower",
+            "Ca": "@bio.responsePower",
+            "Mg": "@bio.responsePower",
+            "Fe": "@bio.responsePower",
+            "air": "@bio.responsePower",
+            "humidity": "@bio.responsePower",
+            "co2": "@bio.responsePower"
+          },
+          "EcSource": "b.tomatoec",
+          "EcNodes": "@bio.tomato.ecNodes",
+          "EcRatio": "@bio.tomato.ecRatio"
+        },
+        "spinach": {
+          "Base": "@bio.spinach.base",
+          "Cap": "@bio.spinach.cap",
+          "First": "@bio.spinach.gdd",
+          "Lai": "@bio.leaf.lai",
+          "Rs": "@bio.leaf.rs",
+          "LightShape": "@bio.leaf.lightShape",
+          "Note": "Alt ve üst sıcaklıklar FAO56rev tür tablosundandır. İlk hasat eşiği, referans yetiştirme sıcaklığı ve katalog süresinden türetilmiştir. Yerel çeşit için planlama değeridir.",
+          "Source": "b.thermalFAO",
+          "LightSource": "b.plan",
+          "Stage": "@bio.spinach.stage",
+          "Reference": "@bio.spinach.ref",
+          "Impact": {
+            "ph": "@bio.responsePower",
+            "ec": "@bio.responsePower",
+            "water": "@bio.responsePower",
+            "oxygen": "@bio.responsePower",
+            "alk": "@bio.responsePower",
+            "flow": "@bio.responsePower",
+            "drain": "@bio.responsePower",
+            "N": "@bio.responsePower",
+            "P": "@bio.responsePower",
+            "K": "@bio.responsePower",
+            "Ca": "@bio.responsePower",
+            "Mg": "@bio.responsePower",
+            "Fe": "@bio.responsePower",
+            "air": "@bio.responsePower",
+            "humidity": "@bio.responsePower",
+            "co2": "@bio.responsePower"
+          },
+          "EcSource": "b.plan"
+        },
+        "cabbage": {
+          "Base": "@bio.cabbage.base",
+          "Cap": "@bio.cabbage.cap",
+          "First": "@bio.cabbage.gdd",
+          "Lai": "@bio.leaf.lai",
+          "Rs": "@bio.leaf.rs",
+          "LightShape": "@bio.leaf.lightShape",
+          "Note": "Alt ve üst sıcaklıklar FAO56rev tür tablosundandır. İlk hasat eşiği, referans yetiştirme sıcaklığı ve katalog süresinden türetilmiştir. Yerel çeşit için planlama değeridir.",
+          "Source": "b.thermalFAO",
+          "LightSource": "b.plan",
+          "Stage": "@bio.cabbage.stage",
+          "Reference": "@bio.cabbage.ref",
+          "Impact": {
+            "ph": "@bio.responsePower",
+            "ec": "@bio.responsePower",
+            "water": "@bio.responsePower",
+            "oxygen": "@bio.responsePower",
+            "alk": "@bio.responsePower",
+            "flow": "@bio.responsePower",
+            "drain": "@bio.responsePower",
+            "N": "@bio.responsePower",
+            "P": "@bio.responsePower",
+            "K": "@bio.responsePower",
+            "Ca": "@bio.responsePower",
+            "Mg": "@bio.responsePower",
+            "Fe": "@bio.responsePower",
+            "air": "@bio.responsePower",
+            "humidity": "@bio.responsePower",
+            "co2": "@bio.responsePower"
+          },
+          "EcSource": "b.plan"
+        },
+        "broccoli": {
+          "Base": "@bio.broccoli.base",
+          "Cap": "@bio.broccoli.cap",
+          "First": "@bio.broccoli.gdd",
+          "Lai": "@bio.leaf.lai",
+          "Rs": "@bio.leaf.rs",
+          "LightShape": "@bio.leaf.lightShape",
+          "Note": "Green Magic tarla denemesi. Baş oluşumu 810, ilk hasat 1168 °C·gün.",
+          "Source": "b.broccoli",
+          "LightSource": "b.plan",
+          "Stage": "@bio.broccoli.stage",
+          "Reference": "@bio.broccoli.ref",
+          "Impact": {
+            "ph": "@bio.responsePower",
+            "ec": "@bio.responsePower",
+            "water": "@bio.responsePower",
+            "oxygen": "@bio.responsePower",
+            "alk": "@bio.responsePower",
+            "flow": "@bio.responsePower",
+            "drain": "@bio.responsePower",
+            "N": "@bio.responsePower",
+            "P": "@bio.responsePower",
+            "K": "@bio.responsePower",
+            "Ca": "@bio.responsePower",
+            "Mg": "@bio.responsePower",
+            "Fe": "@bio.responsePower",
+            "air": "@bio.responsePower",
+            "humidity": "@bio.responsePower",
+            "co2": "@bio.responsePower"
+          },
+          "EcSource": "b.plan"
+        },
+        "leek": {
+          "Base": "@bio.leek.base",
+          "Cap": "@bio.leek.cap",
+          "First": "@bio.leek.gdd",
+          "Lai": "@bio.leaf.lai",
+          "Rs": "@bio.leaf.rs",
+          "LightShape": "@bio.leaf.lightShape",
+          "Note": "Taban ve evreler ürün grubundan aktarılmıştır. İlk eşik katalog gün sayısı ve referans sıcaklıktan türetilmiştir.",
+          "Source": "b.plan",
+          "LightSource": "b.plan",
+          "Stage": "@bio.leek.stage",
+          "Reference": "@bio.leek.ref",
+          "Impact": {
+            "ph": "@bio.responsePower",
+            "ec": "@bio.responsePower",
+            "water": "@bio.responsePower",
+            "oxygen": "@bio.responsePower",
+            "alk": "@bio.responsePower",
+            "flow": "@bio.responsePower",
+            "drain": "@bio.responsePower",
+            "N": "@bio.responsePower",
+            "P": "@bio.responsePower",
+            "K": "@bio.responsePower",
+            "Ca": "@bio.responsePower",
+            "Mg": "@bio.responsePower",
+            "Fe": "@bio.responsePower",
+            "air": "@bio.responsePower",
+            "humidity": "@bio.responsePower",
+            "co2": "@bio.responsePower"
+          },
+          "EcSource": "b.plan"
+        },
+        "pakchoi": {
+          "Base": "@bio.pakchoi.base",
+          "Cap": "@bio.pakchoi.cap",
+          "First": "@bio.pakchoi.gdd",
+          "Lai": "@bio.leaf.lai",
+          "Rs": "@bio.leaf.rs",
+          "LightShape": "@bio.leaf.lightShape",
+          "Note": "Taban ve evreler ürün grubundan aktarılmıştır. İlk eşik katalog gün sayısı ve referans sıcaklıktan türetilmiştir.",
+          "Source": "b.plan",
+          "LightSource": "b.plan",
+          "Stage": "@bio.pakchoi.stage",
+          "Reference": "@bio.pakchoi.ref",
+          "Impact": {
+            "ph": "@bio.responsePower",
+            "ec": "@bio.responsePower",
+            "water": "@bio.responsePower",
+            "oxygen": "@bio.responsePower",
+            "alk": "@bio.responsePower",
+            "flow": "@bio.responsePower",
+            "drain": "@bio.responsePower",
+            "N": "@bio.responsePower",
+            "P": "@bio.responsePower",
+            "K": "@bio.responsePower",
+            "Ca": "@bio.responsePower",
+            "Mg": "@bio.responsePower",
+            "Fe": "@bio.responsePower",
+            "air": "@bio.responsePower",
+            "humidity": "@bio.responsePower",
+            "co2": "@bio.responsePower"
+          },
+          "EcSource": "b.plan"
+        },
+        "parsley": {
+          "Base": "@bio.parsley.base",
+          "Cap": "@bio.parsley.cap",
+          "First": "@bio.parsley.gdd",
+          "Lai": "@bio.herb.lai",
+          "Rs": "@bio.herb.rs",
+          "LightShape": "@bio.herb.lightShape",
+          "Note": "Alt ve üst sıcaklıklar FAO56rev tür tablosundandır. İlk hasat eşiği, referans yetiştirme sıcaklığı ve katalog süresinden türetilmiştir. Yerel çeşit için planlama değeridir.",
+          "Source": "b.thermalFAO",
+          "LightSource": "b.plan",
+          "Stage": "@bio.parsley.stage",
+          "Reference": "@bio.parsley.ref",
+          "Impact": {
+            "ph": "@bio.responsePower",
+            "ec": "@bio.responsePower",
+            "water": "@bio.responsePower",
+            "oxygen": "@bio.responsePower",
+            "alk": "@bio.responsePower",
+            "flow": "@bio.responsePower",
+            "drain": "@bio.responsePower",
+            "N": "@bio.responsePower",
+            "P": "@bio.responsePower",
+            "K": "@bio.responsePower",
+            "Ca": "@bio.responsePower",
+            "Mg": "@bio.responsePower",
+            "Fe": "@bio.responsePower",
+            "air": "@bio.responsePower",
+            "humidity": "@bio.responsePower",
+            "co2": "@bio.responsePower"
+          },
+          "EcSource": "b.plan"
+        },
+        "sage": {
+          "Base": "@bio.sage.base",
+          "Cap": "@bio.sage.cap",
+          "First": "@bio.sage.gdd",
+          "Lai": "@bio.herb.lai",
+          "Rs": "@bio.herb.rs",
+          "LightShape": "@bio.herb.lightShape",
+          "Note": "Taban ve evreler ürün grubundan aktarılmıştır. İlk eşik katalog gün sayısı ve referans sıcaklıktan türetilmiştir.",
+          "Source": "b.plan",
+          "LightSource": "b.herbs",
+          "Stage": "@bio.sage.stage",
+          "Reference": "@bio.sage.ref",
+          "Impact": {
+            "ph": "@bio.responsePower",
+            "ec": "@bio.responsePower",
+            "water": "@bio.responsePower",
+            "oxygen": "@bio.responsePower",
+            "alk": "@bio.responsePower",
+            "flow": "@bio.responsePower",
+            "drain": "@bio.responsePower",
+            "N": "@bio.responsePower",
+            "P": "@bio.responsePower",
+            "K": "@bio.responsePower",
+            "Ca": "@bio.responsePower",
+            "Mg": "@bio.responsePower",
+            "Fe": "@bio.responsePower",
+            "air": "@bio.responsePower",
+            "humidity": "@bio.responsePower",
+            "co2": "@bio.responsePower"
+          },
+          "EcSource": "b.plan"
+        },
+        "strawberry": {
+          "Base": "@bio.strawberry.base",
+          "Cap": "@bio.strawberry.cap",
+          "First": "@bio.strawberry.gdd",
+          "Lai": "@bio.fruit.lai",
+          "Rs": "@bio.fruit.rs",
+          "LightShape": "@bio.fruit.lightShape",
+          "Note": "Alt ve üst sıcaklıklar FAO56rev tür tablosundandır. İlk hasat eşiği, referans yetiştirme sıcaklığı ve katalog süresinden türetilmiştir. Yerel çeşit için planlama değeridir.",
+          "Source": "b.thermalFAO",
+          "LightSource": "b.plan",
+          "Stage": "@bio.strawberry.stage",
+          "Reference": "@bio.strawberry.ref",
+          "Impact": {
+            "ph": "@bio.responsePower",
+            "ec": "@bio.responsePower",
+            "water": "@bio.responsePower",
+            "oxygen": "@bio.responsePower",
+            "alk": "@bio.responsePower",
+            "flow": "@bio.responsePower",
+            "drain": "@bio.responsePower",
+            "N": "@bio.responsePower",
+            "P": "@bio.responsePower",
+            "K": "@bio.responsePower",
+            "Ca": "@bio.responsePower",
+            "Mg": "@bio.responsePower",
+            "Fe": "@bio.responsePower",
+            "air": "@bio.responsePower",
+            "humidity": "@bio.responsePower",
+            "co2": "@bio.responsePower"
+          },
+          "EcSource": "b.plan"
+        },
+        "pepper": {
+          "Base": "@bio.pepper.base",
+          "Cap": "@bio.pepper.cap",
+          "First": "@bio.pepper.gdd",
+          "Lai": "@bio.fruit.lai",
+          "Rs": "@bio.fruit.rs",
+          "LightShape": "@bio.fruit.lightShape",
+          "Note": "King Arthur olgun biberi. Belgenin Tablo 1 başlığındaki 52/100 °F sınırları kullanılır.",
+          "Source": "b.pepper",
+          "LightSource": "b.plan",
+          "Stage": "@bio.pepper.stage",
+          "Reference": "@bio.pepper.ref",
+          "Impact": {
+            "ph": "@bio.responsePower",
+            "ec": "@bio.responsePower",
+            "water": "@bio.responsePower",
+            "oxygen": "@bio.responsePower",
+            "alk": "@bio.responsePower",
+            "flow": "@bio.responsePower",
+            "drain": "@bio.responsePower",
+            "N": "@bio.responsePower",
+            "P": "@bio.responsePower",
+            "K": "@bio.responsePower",
+            "Ca": "@bio.responsePower",
+            "Mg": "@bio.responsePower",
+            "Fe": "@bio.responsePower",
+            "air": "@bio.responsePower",
+            "humidity": "@bio.responsePower",
+            "co2": "@bio.responsePower"
+          },
+          "EcSource": "b.plan"
+        },
+        "cucumber": {
+          "Base": "@bio.cucumber.base",
+          "Cap": "@bio.cucumber.cap",
+          "First": "@bio.cucumber.gdd",
+          "Lai": "@bio.fruit.lai",
+          "Rs": "@bio.fruit.rs",
+          "LightShape": "@bio.fruit.lightShape",
+          "Note": "Marketmore 76 dikim fidesi. İlk dişi çiçek 191, ilk hasat 447 °C·gün.",
+          "Source": "b.cuke",
+          "LightSource": "b.plan",
+          "Stage": "@bio.cucumber.stage",
+          "Reference": "@bio.cucumber.ref",
+          "Impact": {
+            "ph": "@bio.responsePower",
+            "ec": "@bio.responsePower",
+            "water": "@bio.responsePower",
+            "oxygen": "@bio.responsePower",
+            "alk": "@bio.responsePower",
+            "flow": "@bio.responsePower",
+            "drain": "@bio.responsePower",
+            "N": "@bio.responsePower",
+            "P": "@bio.responsePower",
+            "K": "@bio.responsePower",
+            "Ca": "@bio.responsePower",
+            "Mg": "@bio.responsePower",
+            "Fe": "@bio.responsePower",
+            "air": "@bio.responsePower",
+            "humidity": "@bio.responsePower",
+            "co2": "@bio.responsePower"
+          },
+          "EcSource": "b.plan"
+        },
+        "eggplant": {
+          "Base": "@bio.eggplant.base",
+          "Cap": "@bio.eggplant.cap",
+          "First": "@bio.eggplant.gdd",
+          "Lai": "@bio.fruit.lai",
+          "Rs": "@bio.fruit.rs",
+          "LightShape": "@bio.fruit.lightShape",
+          "Note": "Alt ve üst sıcaklıklar FAO56rev tür tablosundandır. İlk hasat eşiği, referans yetiştirme sıcaklığı ve katalog süresinden türetilmiştir. Yerel çeşit için planlama değeridir.",
+          "Source": "b.thermalFAO",
+          "LightSource": "b.plan",
+          "Stage": "@bio.eggplant.stage",
+          "Reference": "@bio.eggplant.ref",
+          "Impact": {
+            "ph": "@bio.responsePower",
+            "ec": "@bio.responsePower",
+            "water": "@bio.responsePower",
+            "oxygen": "@bio.responsePower",
+            "alk": "@bio.responsePower",
+            "flow": "@bio.responsePower",
+            "drain": "@bio.responsePower",
+            "N": "@bio.responsePower",
+            "P": "@bio.responsePower",
+            "K": "@bio.responsePower",
+            "Ca": "@bio.responsePower",
+            "Mg": "@bio.responsePower",
+            "Fe": "@bio.responsePower",
+            "air": "@bio.responsePower",
+            "humidity": "@bio.responsePower",
+            "co2": "@bio.responsePower"
+          },
+          "EcSource": "b.plan"
+        },
+        "courgette": {
+          "Base": "@bio.courgette.base",
+          "Cap": "@bio.courgette.cap",
+          "First": "@bio.courgette.gdd",
+          "Lai": "@bio.fruit.lai",
+          "Rs": "@bio.fruit.rs",
+          "LightShape": "@bio.fruit.lightShape",
+          "Note": "Alt ve üst sıcaklıklar FAO56rev tür tablosundandır. İlk hasat eşiği, referans yetiştirme sıcaklığı ve katalog süresinden türetilmiştir. Yerel çeşit için planlama değeridir.",
+          "Source": "b.thermalFAO",
+          "LightSource": "b.plan",
+          "Stage": "@bio.courgette.stage",
+          "Reference": "@bio.courgette.ref",
+          "Impact": {
+            "ph": "@bio.responsePower",
+            "ec": "@bio.responsePower",
+            "water": "@bio.responsePower",
+            "oxygen": "@bio.responsePower",
+            "alk": "@bio.responsePower",
+            "flow": "@bio.responsePower",
+            "drain": "@bio.responsePower",
+            "N": "@bio.responsePower",
+            "P": "@bio.responsePower",
+            "K": "@bio.responsePower",
+            "Ca": "@bio.responsePower",
+            "Mg": "@bio.responsePower",
+            "Fe": "@bio.responsePower",
+            "air": "@bio.responsePower",
+            "humidity": "@bio.responsePower",
+            "co2": "@bio.responsePower"
+          },
+          "EcSource": "b.plan"
+        },
+        "celery": {
+          "Base": "@bio.celery.base",
+          "Cap": "@bio.celery.cap",
+          "First": "@bio.celery.gdd",
+          "Lai": "@bio.leaf.lai",
+          "Rs": "@bio.leaf.rs",
+          "LightShape": "@bio.leaf.lightShape",
+          "Note": "Alt ve üst sıcaklıklar FAO56rev tür tablosundandır. İlk hasat eşiği, referans yetiştirme sıcaklığı ve katalog süresinden türetilmiştir. Yerel çeşit için planlama değeridir.",
+          "Source": "b.thermalFAO",
+          "LightSource": "b.plan",
+          "Stage": "@bio.celery.stage",
+          "Reference": "@bio.celery.ref",
+          "Impact": {
+            "ph": "@bio.responsePower",
+            "ec": "@bio.responsePower",
+            "water": "@bio.responsePower",
+            "oxygen": "@bio.responsePower",
+            "alk": "@bio.responsePower",
+            "flow": "@bio.responsePower",
+            "drain": "@bio.responsePower",
+            "N": "@bio.responsePower",
+            "P": "@bio.responsePower",
+            "K": "@bio.responsePower",
+            "Ca": "@bio.responsePower",
+            "Mg": "@bio.responsePower",
+            "Fe": "@bio.responsePower",
+            "air": "@bio.responsePower",
+            "humidity": "@bio.responsePower",
+            "co2": "@bio.responsePower"
+          },
+          "EcSource": "b.plan"
+        },
+        "arugula": {
+          "Base": "@bio.arugula.base",
+          "Cap": "@bio.arugula.cap",
+          "First": "@bio.arugula.gdd",
+          "Lai": "@bio.leaf.lai",
+          "Rs": "@bio.leaf.rs",
+          "LightShape": "@bio.leaf.lightShape",
+          "Note": "Taban ve evreler ürün grubundan aktarılmıştır. İlk eşik katalog gün sayısı ve referans sıcaklıktan türetilmiştir.",
+          "Source": "b.plan",
+          "LightSource": "b.plan",
+          "Stage": "@bio.arugula.stage",
+          "Reference": "@bio.arugula.ref",
+          "Impact": {
+            "ph": "@bio.responsePower",
+            "ec": "@bio.responsePower",
+            "water": "@bio.responsePower",
+            "oxygen": "@bio.responsePower",
+            "alk": "@bio.responsePower",
+            "flow": "@bio.responsePower",
+            "drain": "@bio.responsePower",
+            "N": "@bio.responsePower",
+            "P": "@bio.responsePower",
+            "K": "@bio.responsePower",
+            "Ca": "@bio.responsePower",
+            "Mg": "@bio.responsePower",
+            "Fe": "@bio.responsePower",
+            "air": "@bio.responsePower",
+            "humidity": "@bio.responsePower",
+            "co2": "@bio.responsePower"
+          },
+          "EcSource": "b.plan"
+        },
+        "kale": {
+          "Base": "@bio.kale.base",
+          "Cap": "@bio.kale.cap",
+          "First": "@bio.kale.gdd",
+          "Lai": "@bio.leaf.lai",
+          "Rs": "@bio.leaf.rs",
+          "LightShape": "@bio.leaf.lightShape",
+          "Note": "Taban ve evreler ürün grubundan aktarılmıştır. İlk eşik katalog gün sayısı ve referans sıcaklıktan türetilmiştir.",
+          "Source": "b.plan",
+          "LightSource": "b.plan",
+          "Stage": "@bio.kale.stage",
+          "Reference": "@bio.kale.ref",
+          "Impact": {
+            "ph": "@bio.responsePower",
+            "ec": "@bio.responsePower",
+            "water": "@bio.responsePower",
+            "oxygen": "@bio.responsePower",
+            "alk": "@bio.responsePower",
+            "flow": "@bio.responsePower",
+            "drain": "@bio.responsePower",
+            "N": "@bio.responsePower",
+            "P": "@bio.responsePower",
+            "K": "@bio.responsePower",
+            "Ca": "@bio.responsePower",
+            "Mg": "@bio.responsePower",
+            "Fe": "@bio.responsePower",
+            "air": "@bio.responsePower",
+            "humidity": "@bio.responsePower",
+            "co2": "@bio.responsePower"
+          },
+          "EcSource": "b.plan"
+        },
+        "cilantro": {
+          "Base": "@bio.cilantro.base",
+          "Cap": "@bio.cilantro.cap",
+          "First": "@bio.cilantro.gdd",
+          "Lai": "@bio.herb.lai",
+          "Rs": "@bio.herb.rs",
+          "LightShape": "@bio.herb.lightShape",
+          "Note": "Alt ve üst sıcaklıklar FAO56rev tür tablosundandır. İlk hasat eşiği, referans yetiştirme sıcaklığı ve katalog süresinden türetilmiştir. Yerel çeşit için planlama değeridir.",
+          "Source": "b.thermalFAO",
+          "LightSource": "b.plan",
+          "Stage": "@bio.cilantro.stage",
+          "Reference": "@bio.cilantro.ref",
+          "Impact": {
+            "ph": "@bio.responsePower",
+            "ec": "@bio.responsePower",
+            "water": "@bio.responsePower",
+            "oxygen": "@bio.responsePower",
+            "alk": "@bio.responsePower",
+            "flow": "@bio.responsePower",
+            "drain": "@bio.responsePower",
+            "N": "@bio.responsePower",
+            "P": "@bio.responsePower",
+            "K": "@bio.responsePower",
+            "Ca": "@bio.responsePower",
+            "Mg": "@bio.responsePower",
+            "Fe": "@bio.responsePower",
+            "air": "@bio.responsePower",
+            "humidity": "@bio.responsePower",
+            "co2": "@bio.responsePower"
+          },
+          "EcSource": "b.plan"
+        },
+        "mint": {
+          "Base": "@bio.mint.base",
+          "Cap": "@bio.mint.cap",
+          "First": "@bio.mint.gdd",
+          "Lai": "@bio.herb.lai",
+          "Rs": "@bio.herb.rs",
+          "LightShape": "@bio.herb.lightShape",
+          "Note": "Alt ve üst sıcaklıklar FAO56rev tür tablosundandır. İlk hasat eşiği, referans yetiştirme sıcaklığı ve katalog süresinden türetilmiştir. Yerel çeşit için planlama değeridir.",
+          "Source": "b.thermalFAO",
+          "LightSource": "b.plan",
+          "Stage": "@bio.mint.stage",
+          "Reference": "@bio.mint.ref",
+          "Impact": {
+            "ph": "@bio.responsePower",
+            "ec": "@bio.responsePower",
+            "water": "@bio.responsePower",
+            "oxygen": "@bio.responsePower",
+            "alk": "@bio.responsePower",
+            "flow": "@bio.responsePower",
+            "drain": "@bio.responsePower",
+            "N": "@bio.responsePower",
+            "P": "@bio.responsePower",
+            "K": "@bio.responsePower",
+            "Ca": "@bio.responsePower",
+            "Mg": "@bio.responsePower",
+            "Fe": "@bio.responsePower",
+            "air": "@bio.responsePower",
+            "humidity": "@bio.responsePower",
+            "co2": "@bio.responsePower"
+          },
+          "EcSource": "b.plan"
+        },
+        "radish": {
+          "Base": "@bio.radish.base",
+          "Cap": "@bio.radish.cap",
+          "First": "@bio.radish.gdd",
+          "Lai": "@bio.leaf.lai",
+          "Rs": "@bio.leaf.rs",
+          "LightShape": "@bio.leaf.lightShape",
+          "Note": "Alt ve üst sıcaklıklar FAO56rev tür tablosundandır. İlk hasat eşiği, referans yetiştirme sıcaklığı ve katalog süresinden türetilmiştir. Yerel çeşit için planlama değeridir.",
+          "Source": "b.thermalFAO",
+          "LightSource": "b.plan",
+          "Stage": "@bio.radish.stage",
+          "Reference": "@bio.radish.ref",
+          "Impact": {
+            "ph": "@bio.responsePower",
+            "ec": "@bio.responsePower",
+            "water": "@bio.responsePower",
+            "oxygen": "@bio.responsePower",
+            "alk": "@bio.responsePower",
+            "flow": "@bio.responsePower",
+            "drain": "@bio.responsePower",
+            "N": "@bio.responsePower",
+            "P": "@bio.responsePower",
+            "K": "@bio.responsePower",
+            "Ca": "@bio.responsePower",
+            "Mg": "@bio.responsePower",
+            "Fe": "@bio.responsePower",
+            "air": "@bio.responsePower",
+            "humidity": "@bio.responsePower",
+            "co2": "@bio.responsePower"
+          },
+          "EcSource": "b.plan"
+        },
+        "purslane": {
+          "Base": "@bio.purslane.base",
+          "Cap": "@bio.purslane.cap",
+          "First": "@bio.purslane.gdd",
+          "Lai": "@bio.leaf.lai",
+          "Rs": "@bio.leaf.rs",
+          "LightShape": "@bio.leaf.lightShape",
+          "Note": "Taban ve evreler ürün grubundan aktarılmıştır. İlk eşik katalog gün sayısı ve referans sıcaklıktan türetilmiştir.",
+          "Source": "b.plan",
+          "LightSource": "b.plan",
+          "Stage": "@bio.purslane.stage",
+          "Reference": "@bio.purslane.ref",
+          "Impact": {
+            "ph": "@bio.responsePower",
+            "ec": "@bio.responsePower",
+            "water": "@bio.responsePower",
+            "oxygen": "@bio.responsePower",
+            "alk": "@bio.responsePower",
+            "flow": "@bio.responsePower",
+            "drain": "@bio.responsePower",
+            "N": "@bio.responsePower",
+            "P": "@bio.responsePower",
+            "K": "@bio.responsePower",
+            "Ca": "@bio.responsePower",
+            "Mg": "@bio.responsePower",
+            "Fe": "@bio.responsePower",
+            "air": "@bio.responsePower",
+            "humidity": "@bio.responsePower",
+            "co2": "@bio.responsePower"
+          },
+          "EcSource": "b.plan"
+        },
+        "dill": {
+          "Base": "@bio.dill.base",
+          "Cap": "@bio.dill.cap",
+          "First": "@bio.dill.gdd",
+          "Lai": "@bio.herb.lai",
+          "Rs": "@bio.herb.rs",
+          "LightShape": "@bio.herb.lightShape",
+          "Note": "Taban ve evreler ürün grubundan aktarılmıştır. İlk eşik katalog gün sayısı ve referans sıcaklıktan türetilmiştir.",
+          "Source": "b.plan",
+          "LightSource": "b.plan",
+          "Stage": "@bio.dill.stage",
+          "Reference": "@bio.dill.ref",
+          "Impact": {
+            "ph": "@bio.responsePower",
+            "ec": "@bio.responsePower",
+            "water": "@bio.responsePower",
+            "oxygen": "@bio.responsePower",
+            "alk": "@bio.responsePower",
+            "flow": "@bio.responsePower",
+            "drain": "@bio.responsePower",
+            "N": "@bio.responsePower",
+            "P": "@bio.responsePower",
+            "K": "@bio.responsePower",
+            "Ca": "@bio.responsePower",
+            "Mg": "@bio.responsePower",
+            "Fe": "@bio.responsePower",
+            "air": "@bio.responsePower",
+            "humidity": "@bio.responsePower",
+            "co2": "@bio.responsePower"
+          },
+          "EcSource": "b.plan"
+        },
+        "asparagus": {
+          "Base": "@bio.asparagus.base",
+          "Cap": "@bio.asparagus.cap",
+          "First": "@bio.asparagus.gdd",
+          "Lai": "@bio.leaf.lai",
+          "Rs": "@bio.leaf.rs",
+          "LightShape": "@bio.leaf.lightShape",
+          "Note": "Alt ve üst sıcaklıklar FAO56rev tür tablosundandır. İlk hasat eşiği, referans yetiştirme sıcaklığı ve katalog süresinden türetilmiştir. Yerel çeşit için planlama değeridir.",
+          "Source": "b.thermalFAO",
+          "LightSource": "b.plan",
+          "Stage": "@bio.asparagus.stage",
+          "Reference": "@bio.asparagus.ref",
+          "Impact": {
+            "ph": "@bio.responsePower",
+            "ec": "@bio.responsePower",
+            "water": "@bio.responsePower",
+            "oxygen": "@bio.responsePower",
+            "alk": "@bio.responsePower",
+            "flow": "@bio.responsePower",
+            "drain": "@bio.responsePower",
+            "N": "@bio.responsePower",
+            "P": "@bio.responsePower",
+            "K": "@bio.responsePower",
+            "Ca": "@bio.responsePower",
+            "Mg": "@bio.responsePower",
+            "Fe": "@bio.responsePower",
+            "air": "@bio.responsePower",
+            "humidity": "@bio.responsePower",
+            "co2": "@bio.responsePower"
+          },
+          "EcSource": "b.plan"
+        },
+        "mustard": {
+          "Base": "@bio.mustard.base",
+          "Cap": "@bio.mustard.cap",
+          "First": "@bio.mustard.gdd",
+          "Lai": "@bio.leaf.lai",
+          "Rs": "@bio.leaf.rs",
+          "LightShape": "@bio.leaf.lightShape",
+          "Note": "Taban ve evreler ürün grubundan aktarılmıştır. İlk eşik katalog gün sayısı ve referans sıcaklıktan türetilmiştir.",
+          "Source": "b.plan",
+          "LightSource": "b.plan",
+          "Stage": "@bio.mustard.stage",
+          "Reference": "@bio.mustard.ref",
+          "Impact": {
+            "ph": "@bio.responsePower",
+            "ec": "@bio.responsePower",
+            "water": "@bio.responsePower",
+            "oxygen": "@bio.responsePower",
+            "alk": "@bio.responsePower",
+            "flow": "@bio.responsePower",
+            "drain": "@bio.responsePower",
+            "N": "@bio.responsePower",
+            "P": "@bio.responsePower",
+            "K": "@bio.responsePower",
+            "Ca": "@bio.responsePower",
+            "Mg": "@bio.responsePower",
+            "Fe": "@bio.responsePower",
+            "air": "@bio.responsePower",
+            "humidity": "@bio.responsePower",
+            "co2": "@bio.responsePower"
+          },
+          "EcSource": "b.plan"
+        }
+      },
+      "Pairs": {
+        "oyster.straw": {
+          "BE": "@bio.oyster.straw.be",
+          "First": "@bio.oyster.straw.first",
+          "Source": "b.straw",
+          "Note": "Saf saman kontrolü, ortalama ±1 standart sapma. Pelet ve katkılı reçeteye aktarım belirsizdir. Yayında görülen ilk flaş referans alınır. Ek flaşların dağılımı kullanıcı varsayımıdır.",
+          "Incubation": "@bio.oyster.straw.incubation",
+          "Picks": "@bio.oyster.straw.picks"
+        },
+        "shiitake.wood": {
+          "BE": "@bio.shiitake.wood.be",
+          "First": "@bio.shiitake.wood.first",
+          "Source": "b.shiitake",
+          "Note": "Sulandırılmış ticari talaş bloğu, tek deney ortalaması. Çalışmada flaşlar arasında yeniden sulama vardır.",
+          "Incubation": "@bio.shiitake.wood.incubation",
+          "IncCO2Wet": "@bio.shiitake.wood.co2",
+          "IncHeatWet": "@bio.shiitake.wood.heat"
+        },
+        "shiitake.straw": {
+          "BE": "@bio.shiitake.straw.be",
+          "First": "@bio.shiitake.straw.first",
+          "Incubation": "@bio.shiitake.straw.incubation",
+          "Source": "b.shiitake",
+          "Note": "Önceden kolonize saman bloğunda suya daldırmadan meyve evresinde ilk hasat 7 gün. Tam kolonizasyon süresi bu denemede verilmemiştir."
+        },
+        "enoki.cotton": {
+          "BE": "@bio.enoki.cotton.be",
+          "First": null,
+          "Incubation": null,
+          "Source": "b.enoki",
+          "Note": "Saf pamuk çırçır atığı, EN141 hibriti için çalışma ortalaması. Katalog takvimi aktarılmıştır."
+        },
+        "enoki.compost": {
+          "BE": "@bio.enoki.compost.be",
+          "First": null,
+          "Incubation": null,
+          "Source": "b.enoki",
+          "Note": "Denemedeki kompost karışımlarında misel gelişmedi. Yerel parti ölçümü varsa hasat planında kullanılabilir."
+        },
+        "reishi.wood": {
+          "BE": "@bio.reishi.wood.be",
+          "First": "@bio.reishi.wood.first",
+          "Incubation": "@bio.reishi.wood.incubation",
+          "Picks": "@bio.reishi.wood.picks",
+          "Shares": null,
+          "Source": "b.reishi",
+          "Note": "Meşe talaşında üç hasadın toplam ortalaması. İlk hasat aşılamadan 89 gün sonra."
+        },
+        "reishi.straw": {
+          "BE": "@bio.reishi.straw.be",
+          "First": "@bio.reishi.straw.first",
+          "Incubation": "@bio.reishi.straw.incubation",
+          "Picks": "@bio.reishi.straw.picks",
+          "Shares": null,
+          "Source": "b.reishi",
+          "Note": "Buğday samanında üç hasadın toplam ortalaması. İlk hasat aşılamadan 83,83 gün sonra."
+        },
+        "lions_mane.wood": {
+          "BE": "@bio.lions_mane.wood.be",
+          "First": "@bio.lions_mane.wood.first",
+          "Incubation": "@bio.lions_mane.wood.incubation",
+          "Picks": "@bio.lions_mane.wood.picks",
+          "Shares": "@bio.lions_mane.wood.shares",
+          "Source": "b.lion",
+          "Note": "Katkısız meşe talaşı kontrolü, iki flaş toplam BE ortalaması ± bildirilen dağılım. Flaş payları 58,3 ve 38,9 g ölçümünden."
+        },
+        "maitake.wood": {
+          "BE": "@bio.maitake.wood.be",
+          "First": "@bio.maitake.wood.first",
+          "Incubation": null,
+          "Picks": "@bio.maitake.wood.picks",
+          "Shares": null,
+          "Source": "b.maitake",
+          "Note": "Kepekli talaş (CK) kontrolü, ilk flaşın BE ortalaması ±1 SS. Kaynak bir flaşı kapsar. İlave flaşlara dağıtım kullanıcı varsayımıdır."
+        },
+        "king_oyster.wood": {
+          "BE": "@bio.king_oyster.wood.be",
+          "First": null,
+          "Incubation": null,
+          "Picks": null,
+          "Shares": null,
+          "Source": "b.kingwood",
+          "Note": "Pe-1 suşunun talaş ortamında bildirilen ortalaması. Takvim tür kataloğundan gelir."
+        },
+        "button.compost": {
+          "BE": "@bio.button.compost.be",
+          "First": null,
+          "Incubation": null,
+          "Picks": null,
+          "Shares": null,
+          "Source": "b.button",
+          "Note": "Faz III kompost üzerinde farklı örtü uygulamalarının gözlenen aralığı. İşletmenin örtü reçetesi sonuca etki eder."
+        }
+      }
+    }
   }
 }

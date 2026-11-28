@@ -180,6 +180,7 @@ namespace HidroLab {
         public Device Device;public int Units;public double Hours,UnitWatts,Kw,Kwh;
     }
     public sealed class EnergyResult {
+        public BioYear BioYear;public BioDay BioSample;public double[] Humidity,Carbon;public int OperatingDays;
         public Celsius FinalTemperature;
         public double Heat,Cool,HeatElectric,CoolElectric,DeviceElectric,Monthly,PeakHeat,PeakCool,MinIndoor,MaxIndoor,HoursOff,End,ReachHour=-1,ToReach,FullDaySolar;
         public double HoldHeat,HoldCool,PeakRequiredHeat,PeakRequiredCool,StoredDifference,LatentCool,TranspirationLitersPerDay,IndoorVpdKpa,MetabolicHeat,MetabolicCo2GramsPerHour,MonthlyLow,MonthlyHigh;
@@ -223,6 +224,7 @@ namespace HidroLab {
             return Math.Min(1,total/Dt);
         }
         public static EnergyResult Run(StudioCase s,LayoutResult a){
+            if(s.ModelRevision==8)return BioYear.EnergyWithSensitivity(s,a);
             var baseRes=RunCore(s,a,1.0,0.0,1.0,-1,0,false);
             double du=(s.House.ContainsKey("uUncertainty")?s.House["uUncertainty"]:Catalog.Number("climate.uUncertainty"))/100.0;
             double dt=s.House.ContainsKey("tempUncertainty")?s.House["tempUncertainty"]:Catalog.Number("climate.tempUncertainty");
@@ -250,14 +252,21 @@ namespace HidroLab {
         }
         // Periodic spin-up (max 60 days until |T_end - T_start| < 0.05 C); only the converged final day is recorded.
         public static EnergyResult RunRepresentativeDay(StudioCase s,LayoutResult a,int monthIndex){
+            if(s.ModelRevision==8){var selected=s.AsRevision(8);selected.Month=monthIndex+1;return BioYear.Calculate(selected,a).Display;}
             return RunCore(s,a,1.0,0.0,1.0,monthIndex,60,true);
         }
         public static Celsius OperatingDays(StudioCase s,LayoutResult layout,int month,int count,Celsius start,Action<ElectricityUse> record){
             if(month<1||month>12||count<1||count>31)throw new ArgumentOutOfRangeException("count");
+            if(s.ModelRevision==8){
+                var engine=new BioClimate(s,layout,start.Value);var date=new DateTime(s.Harvest.Start().Year,month,1);BioDay last=null;
+                for(int i=0;i<count;i++){last=engine.Advance(date.AddDays(i),null,i==count-1);if(record!=null)record(last.Use);}
+                return last.Trace.FinalTemperature;
+            }
             return RunCore(s,layout,1,0,1,month-1,count,false,start,record).FinalTemperature;
         }
         public static EnergyResult RunDay(StudioCase s,LayoutResult layout,int month,Celsius start){
             if(month<1||month>12)throw new ArgumentOutOfRangeException("month");
+            if(s.ModelRevision==8)return new BioClimate(s,layout,start.Value).Advance(new DateTime(s.Harvest.Start().Year,month,1),null,true).Trace;
             return RunCore(s,layout,1,0,1,month-1,1,false,start);
         }
         static EnergyResult RunCore(StudioCase s,LayoutResult a,double uScale,double shiftDelta,double respScale,int monthOverride=-1,int daysOverride=0,bool spinUp=false,Celsius? initial=null,Action<ElectricityUse> record=null){
@@ -362,8 +371,10 @@ namespace HidroLab {
         }
     }
     public sealed class DayFit {
+        public BioYear BioYear;
         public int MeanScore,AnnualMeanScore;public double AirHours;public int[] MonthlyScores=new int[12];
         public static DayFit EvaluateYear(StudioCase s,LayoutResult layout,EnergyResult selectedMonthEnergy){
+            if(s.ModelRevision==8)return (selectedMonthEnergy.BioYear??BioYear.Calculate(s,layout)).Fit;
             if(!s.Mushroom&&Model.Evaluate(s.Plant).Error!=null)return null;
             var current=Evaluate(s,selectedMonthEnergy);
             double weightedSum=0;int totalDays=0;
@@ -378,6 +389,7 @@ namespace HidroLab {
             return current;
         }
         public static DayFit Evaluate(StudioCase s,EnergyResult energy){
+            if(s.ModelRevision==8&&energy.BioSample!=null)return new DayFit{MeanScore=(int)Math.Round(energy.BioSample.Fit),AirHours=energy.BioSample.AirHours,BioYear=energy.BioYear};
             var result=new DayFit();double accumulated=0;
             var p=s.Plant;var sample=new Scenario{Plant=p.Plant,Lamp=p.Lamp,System=p.System,LightMode=p.LightMode,Values=new Dictionary<string,double>(p.Values)};
             var f=s.Fungus;var targets=s.Mushroom?f.Bands():null;var tempBand=s.Mushroom?targets.First(b=>b.Key=="air"):null;

@@ -43,20 +43,26 @@ namespace HidroLab {
         public CalibrationRecord Record;
     }
     public static class CalibrationEngine {
-        static double[] Predict(StudioCase scenario,ObservationSeries data,CancellationToken token){
+        static double[] Predict(StudioCase scenario,ObservationSeries data,CancellationToken token,bool alignPlan=false){
             if(data.Points.Count==0)throw new InvalidDataException("Geçerli sıcaklık ölçümü bulunamadı.");
             var prediction=new double[data.Points.Count];var layout=LayoutResult.Solve(scenario);
             DateTime date=data.Points[0].LocalTime.Date;
+            DateTime planStart=scenario.Harvest.Start();
+            if((scenario.ModelRevision==8||alignPlan)&&date>=planStart&&date<planStart.AddYears(1))date=planStart;
+            var engine=scenario.ModelRevision==8?new BioClimate(scenario,layout):null;
             var initial=new Celsius(scenario.House["start"]);
             int index=0;
             while(index<data.Points.Count){
                 token.ThrowIfCancellationRequested();
                 DateTime next=data.Points[index].LocalTime.Date;
                 if(date<next){
+                    if(engine!=null){engine.Advance(date,null,false);date=date.AddDays(1);continue;}
                     int days=Math.Min((next-date).Days,DateTime.DaysInMonth(date.Year,date.Month)-date.Day+1);
                     initial=Energy.OperatingDays(scenario,layout,date.Month,days,initial,null);date=date.AddDays(days);continue;
                 }
-                var day=Energy.RunDay(scenario,layout,date.Month,initial);
+                if(engine!=null&&!scenario.Harvest.YearRound&&date>=planStart.AddDays(scenario.Harvest.SeasonDays)&&date<planStart.AddYears(1))
+                    throw new InvalidDataException("Ölçüm gününde sera işletme takviminde kapalı görünüyor. Pilot senaryosunun tarihlerini kontrol edin.");
+                var day=engine!=null?engine.Advance(date,null,true).Trace:Energy.RunDay(scenario,layout,date.Month,initial);
                 while(index<data.Points.Count&&data.Points[index].LocalTime.Date==date){
                     double position=data.Points[index].LocalTime.TimeOfDay.TotalHours*4;
                     int left=Math.Min(95,(int)Math.Floor(position));double fraction=position-left;
@@ -71,6 +77,9 @@ namespace HidroLab {
             return new CalibrationEvaluation{Predictions=prediction,Statistics=FitStatistics.Compare(series,prediction,0,prediction.Length)};
         }
         public static FitStatistics Validate(StudioCase scenario,ObservationSeries series){return Compare(scenario,series,CancellationToken.None).Statistics;}
+        public static FitStatistics[] CompareVersions(StudioCase scenario,ObservationSeries series,CancellationToken token){
+            return new[]{7,8}.Select(v=>FitStatistics.Compare(series,Predict(scenario.AsRevision(v),series,token,true),0,series.Points.Count)).ToArray();
+        }
         // The loss table is computed once. Each resample draws whole local training days.
         static double Minimum(double[,] loss,int[] counts,double lower,double step){
             int n=loss.GetLength(0);var scores=new double[n];
@@ -117,7 +126,7 @@ namespace HidroLab {
                 Before=FitStatistics.Compare(data,before,split,before.Length),Training=FitStatistics.Compare(data,best.Predictions,0,split),
                 Holdout=FitStatistics.Compare(data,best.Predictions,split,best.Predictions.Length),
                 FirstDate=dates[0].ToString("yyyy-MM-dd"),HoldoutStart=dates[trainingDays].ToString("yyyy-MM-dd"),LastDate=dates.Last().ToString("yyyy-MM-dd"),
-                FileHash=data.FileHash,ModelVersion=Catalog.Data.modelVersion,DataVersion=Catalog.Data.dataVersion,
+                FileHash=data.FileHash,ModelVersion=scenario.ModelRevision+".0",DataVersion=Catalog.Data.dataVersion,
                 InputZone=data.Options.InputIsTurkey?"Europe/Istanbul":"UTC dakika "+data.Options.UtcOffsetMinutes.ToString(CultureInfo.InvariantCulture),
                 ReferenceDate=data.Options.ReferenceDate.ToString("yyyy-MM-dd"),DelayMinutes=data.Options.SensorDelayMinutes,SampleMinutes=data.Options.SampleMinutes};
             best.Record.Check();return best;

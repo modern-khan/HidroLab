@@ -35,7 +35,7 @@ static class HidroLabTests {
         Between("Denklem zamanı • Kasım", Ankara.EquationOfTime(10), 14, 17);
 
         // 4) Zarf alanı ve hacim: 8 m × 16 m, saçak 3,2 m, çatı yükselmesi 1,6 m.
-        var s = new StudioCase();
+        var s = new StudioCase{ModelRevision=7};
         s.House["width"] = 8; s.House["length"] = 16; s.House["eave"] = 3.2; s.House["rise"] = 1.6;
         var layout = LayoutResult.Solve(s);
         double envelope = 2 * 3.2 * (8 + 16) + 8 * 1.6 + 2 * 16 * Math.Sqrt(8 * 8 / 4.0 + 1.6 * 1.6);
@@ -83,8 +83,8 @@ static class HidroLabTests {
         s.Fungus.Stage = "fruiting";
 
         // 10) Yüksek ısıl kütlede (500 000 kg) spin-up soğuk başlangıç bağımsızlığı
-        var sCold = new StudioCase(); sCold.House["mass"] = 500000; sCold.House["start"] = -10;
-        var sHot  = new StudioCase(); sHot.House["mass"]  = 500000; sHot.House["start"]  = 35;
+        var sCold = new StudioCase{ModelRevision=7}; sCold.House["mass"] = 500000; sCold.House["start"] = -10;
+        var sHot  = new StudioCase{ModelRevision=7}; sHot.House["mass"]  = 500000; sHot.House["start"]  = 35;
         var repCold = Energy.RunRepresentativeDay(sCold, LayoutResult.Solve(sCold), 0);
         var repHot  = Energy.RunRepresentativeDay(sHot,  LayoutResult.Solve(sHot),  0);
         Check("Yüksek ısıl kütlede (500 t) spin-up başlangıç bağımsızlığı",
@@ -104,7 +104,7 @@ static class HidroLabTests {
 
         int okMush = 0;
         foreach (var mk in Mycology.Profiles.Keys) {
-            var sm = new StudioCase();
+            var sm = new StudioCase{ModelRevision=7};
             sm.Mushroom = true; sm.Fungus.Species = mk; sm.Fungus.Stage = "fruiting";
             foreach (var band in sm.Fungus.Bands()) {
                 sm.Fungus.Values[band.Key] = band.Ceiling ? Math.Max(0, band.High * 0.5) : (band.Low + band.High) / 2.0;
@@ -116,14 +116,14 @@ static class HidroLabTests {
         Check("Tüm 8 mantar profili (hedefte puan == 100) + harvest.json bütünlüğü", okMush == Mycology.Profiles.Count, okMush + "/" + Mycology.Profiles.Count);
 
         // 12) Yıllık uyum puanı, hasat ölçeklemesi ve fit==null uyarısı
-        var sGood = new StudioCase(); sGood.Mushroom = false; sGood.Plant.Plant = "lettuce";
+        var sGood = new StudioCase{ModelRevision=7}; sGood.Mushroom = false; sGood.Plant.Plant = "lettuce";
         var layGood = LayoutResult.Solve(sGood);
         var fitGood = DayFit.EvaluateYear(sGood, layGood, Energy.Run(sGood, layGood));
         var hrGood = Harvest.Estimate(sGood, layGood, fitGood);
         var hrNull = Harvest.Estimate(sGood, layGood, null);
         Check("fit==null durumunda SuitabilityMissing bayrağı açık", hrNull.SuitabilityMissing && !hrGood.SuitabilityMissing, "Bayrak yanlış");
 
-        var sBad = new StudioCase(); sBad.Mushroom = false; sBad.Plant.Plant = "lettuce"; sBad.Plant.Values["ph"] = 3.5;
+        var sBad = new StudioCase{ModelRevision=7}; sBad.Mushroom = false; sBad.Plant.Plant = "lettuce"; sBad.Plant.Values["ph"] = 3.5;
         var layBad = LayoutResult.Solve(sBad);
         var fitBad = DayFit.EvaluateYear(sBad, layBad, Energy.Run(sBad, layBad));
         var hrBad = Harvest.Estimate(sBad, layBad, fitBad);
@@ -141,8 +141,8 @@ static class HidroLabTests {
         } finally { if (File.Exists(tmpPath)) File.Delete(tmpPath); }
 
         // 14) Çoklu şehir iklimi (Antalya Ocak ayı Ankara'dan belirgin sıcak & düşük ısıtma)
-        var sAnk = new StudioCase { City = "ankara", Month = 1 };
-        var sAnt = new StudioCase { City = "antalya", Month = 1 };
+        var sAnk = new StudioCase{ModelRevision=7, City = "ankara", Month = 1 };
+        var sAnt = new StudioCase{ModelRevision=7, City = "antalya", Month = 1 };
         var enAnk = Energy.Run(sAnk, LayoutResult.Solve(sAnk));
         var enAnt = Energy.Run(sAnt, LayoutResult.Solve(sAnt));
         Check("Çoklu şehir iklimi: Antalya Ocak ısıtma < Ankara", enAnt.Heat < enAnk.Heat, "Antalya=" + enAnt.Heat.ToString("0.0") + " vs Ankara=" + enAnk.Heat.ToString("0.0"));
@@ -179,7 +179,7 @@ static class HidroLabTests {
               "RepDay=" + repJan.Monthly.ToString("0.0") + " kWh vs 1-gün ref=" + singleDayRef.ToString("0.0") + " kWh");
 
         // 20) Mantar RespUncertaintyPct belirsizlik bandına gerçek etkisi (U=0, dT=0 iken bile)
-        var sResp = new StudioCase { Mushroom = true, Month = 7 };
+        var sResp = new StudioCase{ModelRevision=7, Mushroom = true, Month = 7 };
         sResp.Fungus.Values["batchKg"] = 500;
         sResp.House["uUncertainty"] = 0; sResp.House["tempUncertainty"] = 0;
         var enResp = Energy.Run(sResp, LayoutResult.Solve(sResp));
@@ -191,7 +191,7 @@ static class HidroLabTests {
         bool allProv = ClimateCatalog.Cities.Values.All(c => !string.IsNullOrEmpty(c.TempSource) && !string.IsNullOrEmpty(c.RadiationSource));
         Check("Tüm 5 ilde ayrı TempSource ve RadiationSource provenansı", allProv, "Eksik kaynak etiketi");
 
-        var optical = new StudioCase();
+        var optical = new StudioCase{ModelRevision=7};
         optical.Plant.LightMode = "map";
         optical.Plant.Values["farDistance"] = optical.Plant.Values["reference"];
         var opticalLayout = LayoutResult.Solve(optical);
@@ -205,7 +205,7 @@ static class HidroLabTests {
         var oldPath = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N") + ".sera");
         try {
             foreach (int version in new[] { 3, 4 }) {
-                var older = new StudioCase { Format = version, Month = 4 };
+                var older = new StudioCase{ModelRevision=7, Format = version, Month = 4 };
                 older.House["width"] = 10;
                 older.House.Remove("uUncertainty");
                 older.House.Remove("tempUncertainty");

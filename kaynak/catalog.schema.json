@@ -14,8 +14,8 @@
     }},
     "parameters":{"type":"object","minProperties":1,"additionalProperties":{"$ref":"#/$defs/parameter"}},
     "groups":{"type":"object","additionalProperties":{"type":"array","items":{"type":"string"},"uniqueItems":true}},
-    "views":{"type":"object","required":["plant","harvest","mushrooms","fungusModes","cities","devices"],"additionalProperties":false,
-      "properties":{"plant":{"type":"object","required":["plants","systems","lamps","salts","initial"]},"harvest":{"type":"object","required":["Profiles"]},"mushrooms":{"type":"object"},"fungusModes":{"type":"object"},"cities":{"type":"object"},"devices":{"type":"array"}}}
+    "views":{"type":"object","required":["plant","harvest","mushrooms","fungusModes","cities","devices","biophysics"],"additionalProperties":false,
+      "properties":{"plant":{"type":"object","required":["plants","systems","lamps","salts","initial"]},"harvest":{"type":"object","required":["Profiles"]},"mushrooms":{"type":"object"},"fungusModes":{"type":"object"},"cities":{"type":"object"},"devices":{"type":"array"},"biophysics":{"type":"object","required":["Plants","Pairs"]}}}
   },
   "$defs":{
     "version":{"type":"string","pattern":"^[0-9]+[.][0-9]+$"},

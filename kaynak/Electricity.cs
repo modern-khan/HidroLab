@@ -21,7 +21,11 @@ namespace HidroLab {
         bool yearRound;
         public KilowattHour AverageOperatingDay {get{return new KilowattHour(OperatingDays==0?0:Year.Total.Value/OperatingDays);}}
         public bool Matches(HarvestPlan plan){return Start==plan.Start()&&SeasonEnd==Start.AddDays(plan.SeasonDays-1)&&yearRound==plan.YearRound;}
+        internal static ElectricityCalendar Empty(HarvestPlan plan){
+            var start=plan.Start();return new ElectricityCalendar{Start=start,SeasonEnd=start.AddDays(plan.SeasonDays-1),YearEnd=start.AddYears(1).AddDays(-1),yearRound=plan.YearRound};
+        }
         public static ElectricityCalendar Calculate(StudioCase scenario,LayoutResult layout){
+            if(scenario.ModelRevision==8)return BioYear.Calculate(scenario,layout,null,false).Electricity;
             var plan=scenario.Harvest;
             var result=new ElectricityCalendar{Start=plan.Start(),yearRound=plan.YearRound};
             result.SeasonEnd=result.Start.AddDays(plan.SeasonDays-1);

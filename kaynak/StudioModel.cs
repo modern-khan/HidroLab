@@ -63,7 +63,7 @@ namespace HidroLab {
     }
     public sealed class Device {
         public static readonly Dictionary<string,string> Roles=new Dictionary<string,string>{{"other","Ek cihaz"},{"lamp","Raf aydınlatması"},{"pump","Besin pompası"},{"air","DWC hava pompası"},
-            {"fan","İç dolaşım fanı"},{"vent","Egzoz fanı"},{"mist","Mantar nemlendiricisi"},{"base","Otomasyon"}};
+            {"fan","İç dolaşım fanı"},{"vent","Egzoz fanı"},{"mist","Mantar nemlendiricisi"},{"humidify","Bağıl nem kontrollü sisleme"},{"base","Otomasyon"}};
         public string Role,Name;
         public int Count;
         public double Watts,Hours,Start,HeatPercent;
@@ -72,7 +72,16 @@ namespace HidroLab {
         public static List<Device> Defaults(){return Catalog.View<List<Device>>("devices");}
     }
     public sealed class StudioCase {
-        public int Format=4,Month=1;
+        public int Format=5,Month=1,ModelRevision=8;
+        internal double RespirationScale=1;
+        public Dictionary<string,double> Bio=Input.Defaults(Catalog.Inputs("bioInput"));
+        public Dictionary<string,ThermalOverride> ThermalOverrides=new Dictionary<string,ThermalOverride>();
+        public ThermalOverride ThermalSettings(){
+            ThermalOverride value;if(ThermalOverrides.TryGetValue(Plant.Plant,out value))return value;
+            var p=BioCatalog.Data.Plants[Plant.Plant];return new ThermalOverride{Base=p.Base,First=p.First};
+        }
+        internal StudioCase AsRevision(int revision){var copy=(StudioCase)MemberwiseClone();copy.ModelRevision=revision;return copy;}
+        internal StudioCase Snapshot(){var serializer=new JavaScriptSerializer();return serializer.Deserialize<StudioCase>(serializer.Serialize(this));}
         public string City="ankara";
         public bool Mushroom=false,PumpHydraulic=false;
         public Scenario Plant=Model.Initial();
@@ -90,10 +99,14 @@ namespace HidroLab {
         public double Target(){return Mushroom?Fungus.Values["air"]:Plant.Values["air"];}
         public void Check(){
             Model.Validate(Plant);
-            if(Format!=4||Month<1||Month>12||Harvest==null||Fungus==null||!Mycology.Profiles.ContainsKey(Fungus.Species)||!Mycology.Stages.ContainsKey(Fungus.Stage)||
+            if(Format!=5||(ModelRevision!=7&&ModelRevision!=8)||Month<1||Month>12||Harvest==null||Fungus==null||!Mycology.Profiles.ContainsKey(Fungus.Species)||!Mycology.Stages.ContainsKey(Fungus.Stage)||
                 !Mycology.Systems.ContainsKey(Fungus.System)||!Mycology.Lamps.ContainsKey(Fungus.Lamp)||!Mycology.Substrates.ContainsKey(Fungus.Substrate))
                 throw new InvalidDataException("Sera senaryosunun türü, evresi veya sürümü geçersiz.");
-            Harvest.Check();Input.Check(House,Settings.Geometry.Concat(Settings.Climate));Input.Check(Fungus.Values,Settings.Fungi);
+            Harvest.Check();Input.Check(House,Settings.Geometry.Concat(Settings.Climate));Input.Check(Fungus.Values,Settings.Fungi);Input.Check(Bio,Catalog.Inputs("bioInput"));
+            if(Bio["measuredFae"]!=0&&Bio["measuredFae"]!=1)throw new InvalidDataException("Havalandırma yöntemi geçersiz.");
+            if(ThermalOverrides==null||ThermalOverrides.Any(x=>!BioCatalog.Data.Plants.ContainsKey(x.Key)||x.Value==null||
+                !Catalog.Allows("bioTune.base",x.Value.Base)||x.Value.Base>=BioCatalog.Data.Plants[x.Key].Cap||!Catalog.Allows("bioTune.first",x.Value.First)))
+                throw new InvalidDataException("Türe ait ısıl gelişim ayarları geçersiz.");
             if(Calibrations==null)throw new InvalidDataException("Kalibrasyon listesi eksik.");
             foreach(var record in Calibrations){if(record==null)throw new InvalidDataException("Boş kalibrasyon kaydı.");record.Check();}
             if(Devices==null||Devices.Count>80)throw new InvalidDataException("Cihaz listesi geçersiz.");
@@ -117,7 +130,9 @@ namespace HidroLab {
                 s=js.Deserialize<StudioCase>(json);
                 if(s.Format==3){s.Format=4;s.Harvest=new HarvestPlan();}
                 else if(!keys.ContainsKey("Harvest"))throw new InvalidDataException("Hasat planı eksik.");
+                if(s.Format==5&&(!keys.ContainsKey("Bio")||!keys.ContainsKey("ModelRevision")))throw new InvalidDataException("Biyofizik model ayarları eksik.");
                 if(s.Format==4&&s.House!=null){
+                    s.Format=5;s.ModelRevision=7;
                     foreach(var input in Settings.Climate.Where(i=>i.Key=="uUncertainty"||i.Key=="tempUncertainty"))
                         if(!s.House.ContainsKey(input.Key))s.House.Add(input.Key,input.Default);
                 }
