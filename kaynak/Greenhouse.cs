@@ -33,13 +33,17 @@ namespace HidroLab {
         static int Fit(double space,double pitch){return Math.Max(0,(int)Math.Floor(space/pitch+1e-8));}
     }
     public static class PhysicsConstants {
-        public const double AirDensity = 1.10;          // kg/m3
-        public const double AirCp = 1005.0;             // J/(kg*K)
-        public const double WaterCp = 4180.0;           // J/(kg*K)
-        public const double LatentHeatKwhPerL = 0.6806; // 2.45 MJ/kg -> kWh/L
-        public const double CanopyMaxFrac = 0.85;
-        public const double RadiativeTranspirationShare = 0.32;
-        public const double VpdTranspirationCoeff = 0.18; // L/(m2*day*kPa) aerodynamic term
+        public static readonly double AirDensity=Catalog.Number("constant.airDensity");
+        public static readonly double AirCp=Catalog.Number("constant.airCp");
+        public static readonly double WaterCp=Catalog.Number("constant.waterCp");
+        public static readonly double LatentHeatKwhPerL=Catalog.Number("constant.latent");
+        public static readonly double CanopyMaxFrac=Catalog.Number("constant.canopyMax");
+        public static readonly double RadiativeTranspirationShare=Catalog.Number("constant.transpirationShare");
+        public static readonly double VpdTranspirationCoeff=Catalog.Number("constant.vpdCoeff");
+        static readonly double VapourBase=Catalog.Number("constant.vapourBase"),VapourExponent=Catalog.Number("constant.vapourExponent"),VapourOffset=Catalog.Number("constant.vapourOffset");
+        public static double SaturationKpa(Celsius temperature){
+            return VapourBase*Math.Exp(VapourExponent*temperature.Value/(temperature.Value+VapourOffset));
+        }
     }
     public sealed class CityClimate {
         public string Key, Name, TempSource, RadiationSource;
@@ -47,55 +51,28 @@ namespace HidroLab {
         public double Lat, Lon;
         public double[] Mean, High, Low, Radiation;
         public double Outside(int m, double hour) {
-            double mid = (High[m] + Low[m]) / 2, phase = (hour - 15) * Math.PI / 12;
+            double mid = (High[m] + Low[m]) / 2, phase = (hour - Ankara.OutdoorPeakHour) * Math.PI / 12;
             return mid + (High[m] - mid) * Math.Cos(phase) + (Mean[m] - mid) * (1 - Math.Cos(2 * phase));
         }
         public double Daylight(int m) {
-            int day = 15 + Ankara.Days.Take(m).Sum(); double dec = .409 * Math.Sin(2 * Math.PI * day / 365 - 1.39);
+            int day = Ankara.RepresentativeDay + Ankara.Days.Take(m).Sum();
+            double dec = Catalog.Number("constant.declinationAmplitude")*Math.Sin(2*Math.PI*day/365-Catalog.Number("constant.declinationPhase"));
             return 24 / Math.PI * Math.Acos(-Math.Tan(Lat * Math.PI / 180) * Math.Tan(dec));
         }
         public double SolarNoon(int m) {
-            return 12.0 + (45.0 - Lon) * 4.0 / 60.0 - Ankara.EquationOfTime(m) / 60.0;
+            return 12.0 + (Ankara.StandardMeridian - Lon) * 4.0 / 60.0 - Ankara.EquationOfTime(m) / 60.0;
         }
     }
     public static class ClimateCatalog {
-        public static readonly Dictionary<string, CityClimate> Cities = new Dictionary<string, CityClimate> {
-            {"ankara", new CityClimate {
-                Key="ankara", Name="Ankara", Lat=39.93, Lon=32.86, TempSource="MGM 1991–2020 normalleri", RadiationSource="Ankara 14 yıllık ortalama (Tablo 1)",
-                Mean=new[]{.9,2.7,6.7,11.5,16.5,20.6,24.2,24.3,19.6,13.9,7.3,2.8},
-                High=new[]{4.7,7.4,12.2,17.5,22.8,27.3,31.0,31.0,26.5,20.3,13.0,6.7},
-                Low=new[]{-2.2,-1.2,1.9,6.0,10.5,14.1,17.2,17.4,13.1,8.4,2.7,-.3},
-                Radiation=new[]{6.28,9.61,13.57,17.30,21.86,24.25,24.91,21.92,17.62,12.13,7.64,5.45}
-            }},
-            {"antalya", new CityClimate {
-                Key="antalya", Name="Antalya", Lat=36.89, Lon=30.71, TempSource="MGM 1991–2020 normalleri", RadiationSource="Ön tasarım tahmini (yerel ışınım kaydıyla doğrulanmalı)",
-                Mean=new[]{10.0,10.7,12.9,16.4,20.9,25.8,28.9,28.8,25.2,20.5,15.3,11.4},
-                High=new[]{15.0,15.6,18.0,21.4,26.0,31.2,34.4,34.4,31.2,26.8,21.4,16.6},
-                Low=new[]{6.0,6.4,8.2,11.4,15.5,20.1,23.2,23.2,19.6,15.4,10.6,7.4},
-                Radiation=new[]{8.4,11.3,15.6,19.4,23.2,25.8,25.6,23.0,19.2,14.1,9.8,7.6}
-            }},
-            {"izmir", new CityClimate {
-                Key="izmir", Name="İzmir", Lat=38.42, Lon=27.14, TempSource="MGM 1991–2020 normalleri", RadiationSource="Ön tasarım tahmini (yerel ışınım kaydıyla doğrulanmalı)",
-                Mean=new[]{8.9,9.6,11.9,16.0,21.0,25.9,28.3,28.1,24.0,19.0,14.1,10.5},
-                High=new[]{12.6,13.6,16.4,20.9,26.1,31.0,33.4,33.2,29.3,24.0,18.5,14.1},
-                Low=new[]{5.9,6.3,8.1,11.6,16.0,20.6,23.1,23.1,19.1,14.8,10.4,7.4},
-                Radiation=new[]{7.6,10.5,14.8,18.9,22.8,25.4,25.5,22.8,18.5,13.2,8.9,6.8}
-            }},
-            {"konya", new CityClimate {
-                Key="konya", Name="Konya", Lat=37.87, Lon=32.48, TempSource="MGM 1991–2020 normalleri", RadiationSource="Ön tasarım tahmini (yerel ışınım kaydıyla doğrulanmalı)",
-                Mean=new[]{-0.2,1.5,5.9,11.1,16.0,20.4,23.8,23.6,19.0,13.0,6.2,1.5},
-                High=new[]{4.6,7.1,12.1,17.6,22.6,27.0,30.5,30.4,26.3,20.2,12.9,6.5},
-                Low=new[]{-4.2,-3.2,.3,4.7,9.0,13.2,16.4,16.2,11.6,6.4,.9,-2.4},
-                Radiation=new[]{7.4,10.8,15.1,18.9,23.0,25.6,26.1,23.4,19.0,13.5,8.8,6.5}
-            }},
-            {"istanbul", new CityClimate {
-                Key="istanbul", Name="İstanbul", Lat=41.01, Lon=28.98, TempSource="MGM 1991–2020 normalleri", RadiationSource="Ön tasarım tahmini (yerel ışınım kaydıyla doğrulanmalı)",
-                Mean=new[]{6.0,6.2,8.1,12.2,17.1,21.8,24.3,24.5,20.9,16.2,11.8,7.9},
-                High=new[]{8.8,9.4,11.9,16.5,21.5,26.2,28.7,28.8,25.0,19.9,15.1,10.7},
-                Low=new[]{3.6,3.6,5.1,8.7,13.4,17.9,20.5,20.9,17.4,13.2,9.0,5.5},
-                Radiation=new[]{5.4,8.2,12.1,16.4,20.5,22.8,23.0,20.1,15.6,10.4,6.5,4.6}
-            }}
-        };
+        public static readonly Dictionary<string,CityClimate> Cities=Catalog.View<Dictionary<string,CityClimate>>("cities");
+        static ClimateCatalog(){
+            foreach(var p in Cities){
+                var c=p.Value;
+                if(c.Key!=p.Key||new[]{c.Mean,c.High,c.Low,c.Radiation}.Any(a=>a==null||a.Length!=12)||
+                    Enumerable.Range(0,12).Any(i=>c.Low[i]>c.Mean[i]||c.Mean[i]>c.High[i]||c.Radiation[i]<0))
+                    throw new System.IO.InvalidDataException("Aylık iklim serisi geçersiz: "+p.Key);
+            }
+        }
         public static CityClimate For(string key) {
             CityClimate c;
             return (!string.IsNullOrEmpty(key) && Cities.TryGetValue(key, out c)) ? c : Cities["ankara"];
@@ -173,26 +150,23 @@ namespace HidroLab {
     }
     public static class Ankara {
         // Site: Ankara city centre, Turkey time (UTC+3, standard meridian 45°E).
-        public const double Latitude=39.93,Longitude=32.86,StandardMeridian=45;
+        public static readonly double Latitude=ClimateCatalog.For("ankara").Lat,Longitude=ClimateCatalog.For("ankara").Lon,StandardMeridian=Catalog.Number("constant.standardMeridian");
+        public static readonly int RepresentativeDay=(int)Catalog.Number("constant.representativeDay");
+        public static readonly double OutdoorPeakHour=Catalog.Number("constant.outdoorPeakHour");
         public static readonly string[] Months={"Ocak","Şubat","Mart","Nisan","Mayıs","Haziran","Temmuz","Ağustos","Eylül","Ekim","Kasım","Aralık"};
         public static readonly int[] Days={31,28,31,30,31,30,31,31,30,31,30,31};
-        public static readonly double[] Mean={.9,2.7,6.7,11.5,16.5,20.6,24.2,24.3,19.6,13.9,7.3,2.8};
-        public static readonly double[] High={4.7,7.4,12.2,17.5,22.8,27.3,31,31,26.5,20.3,13,6.7};
-        public static readonly double[] Low={-2.2,-1.2,1.9,6,10.5,14.1,17.2,17.4,13.1,8.4,2.7,-.3};
-        // Ankara 14-year SMS row, Table 1 (MJ/m²/day). Stored in January–December order.
-        public static readonly double[] Radiation={6.28,9.61,13.57,17.30,21.86,24.25,24.91,21.92,17.62,12.13,7.64,5.45};
+        public static readonly double[] Mean=ClimateCatalog.For("ankara").Mean,High=ClimateCatalog.For("ankara").High,Low=ClimateCatalog.For("ankara").Low,Radiation=ClimateCatalog.For("ankara").Radiation;
         public static double Outside(int m,double hour){
-            double mid=(High[m]+Low[m])/2,phase=(hour-15)*Math.PI/12;
-            return mid+(High[m]-mid)*Math.Cos(phase)+(Mean[m]-mid)*(1-Math.Cos(2*phase));
+            return ClimateCatalog.For("ankara").Outside(m,hour);
         }
         public static double Daylight(int m){
-            int day=15+Days.Take(m).Sum();double dec=.409*Math.Sin(2*Math.PI*day/365-1.39);
-            return 24/Math.PI*Math.Acos(-Math.Tan(Latitude*Math.PI/180)*Math.Tan(dec));
+            return ClimateCatalog.For("ankara").Daylight(m);
         }
         // Spencer/Duffett-Smith equation of time (minutes, apparent minus mean solar time) for the representative day.
         public static double EquationOfTime(int m){
-            int day=15+Days.Take(m).Sum();double b=2*Math.PI*(day-81)/364;
-            return 9.87*Math.Sin(2*b)-7.53*Math.Cos(b)-1.5*Math.Sin(b);
+            int day=RepresentativeDay+Days.Take(m).Sum();
+            double b=2*Math.PI*(day-Catalog.Number("constant.equationReferenceDay"))/Catalog.Number("constant.equationCycle");
+            return Catalog.Number("constant.equationSin2")*Math.Sin(2*b)-Catalog.Number("constant.equationCos")*Math.Cos(b)-Catalog.Number("constant.equationSin")*Math.Sin(b);
         }
         // Local clock hour of solar noon: longitude offset from the standard meridian plus equation of time.
         public static double SolarNoon(int m){
@@ -206,6 +180,7 @@ namespace HidroLab {
         public Device Device;public int Units;public double Hours,UnitWatts,Kw,Kwh;
     }
     public sealed class EnergyResult {
+        public Celsius FinalTemperature;
         public double Heat,Cool,HeatElectric,CoolElectric,DeviceElectric,Monthly,PeakHeat,PeakCool,MinIndoor,MaxIndoor,HoursOff,End,ReachHour=-1,ToReach,FullDaySolar;
         public double HoldHeat,HoldCool,PeakRequiredHeat,PeakRequiredCool,StoredDifference,LatentCool,TranspirationLitersPerDay,IndoorVpdKpa,MetabolicHeat,MetabolicCo2GramsPerHour,MonthlyLow,MonthlyHigh;
         public double Total {get{return HeatElectric+CoolElectric+DeviceElectric;}}
@@ -214,10 +189,10 @@ namespace HidroLab {
     }
     public static class Energy {
         const int Steps=288;const double Dt=24.0/Steps;
-        const double AirDensity=1.10,AirCp=1005;
+
         sealed class Interval {public double H,Gain,Outdoor,Solar;}
         public static double FlowRequired(StudioCase s,LayoutResult a){return !s.Mushroom&&s.Plant.System=="nft"?a.Lines*s.Plant.Values["flow"]:0;}
-        public static double PumpWatts(StudioCase s,LayoutResult a){return 1000*9.80665*(FlowRequired(s,a)/60000)*s.House["pumpHead"]/(s.House["pumpEfficiency"]/100);}
+        public static double PumpWatts(StudioCase s,LayoutResult a){return Catalog.Number("constant.waterDensity")*Catalog.Number("constant.gravity")*(FlowRequired(s,a)/60000)*s.House["pumpHead"]/(s.House["pumpEfficiency"]/100);}
         public static List<LoadLine> Equipment(StudioCase s,LayoutResult a){
             var loads=new List<LoadLine>();int pumps=s.Devices.Where(x=>x.Role=="pump").Sum(x=>x.Count);
             foreach(var d in s.Devices){
@@ -234,7 +209,8 @@ namespace HidroLab {
                     case "air":if(s.Mushroom||s.Plant.System!="dwc")n=0;break;
                     case "mist":if(!s.Mushroom)n=0;break;
                 }
-                double kw=n*watts/1000;loads.Add(new LoadLine{Device=d,Units=n,Hours=hours,UnitWatts=watts,Kw=kw,Kwh=kw*hours});
+                var power=Kilowatt.FromWatts(n*watts);
+                loads.Add(new LoadLine{Device=d,Units=n,Hours=hours,UnitWatts=watts,Kw=power.Value,Kwh=power.Over(new Hours(hours)).Value});
             }
             return loads;
         }
@@ -248,8 +224,8 @@ namespace HidroLab {
         }
         public static EnergyResult Run(StudioCase s,LayoutResult a){
             var baseRes=RunCore(s,a,1.0,0.0,1.0,-1,0,false);
-            double du=(s.House.ContainsKey("uUncertainty")?s.House["uUncertainty"]:15.0)/100.0;
-            double dt=s.House.ContainsKey("tempUncertainty")?s.House["tempUncertainty"]:1.5;
+            double du=(s.House.ContainsKey("uUncertainty")?s.House["uUncertainty"]:Catalog.Number("climate.uUncertainty"))/100.0;
+            double dt=s.House.ContainsKey("tempUncertainty")?s.House["tempUncertainty"]:Catalog.Number("climate.tempUncertainty");
             double dr=s.Mushroom?(Mycology.Profiles[s.Fungus.Species].RespUncertaintyPct/100.0):0.0;
             if(du<=0 && dt<=0 && dr<=0){
                 baseRes.MonthlyLow=baseRes.MonthlyHigh=baseRes.Monthly;
@@ -276,16 +252,24 @@ namespace HidroLab {
         public static EnergyResult RunRepresentativeDay(StudioCase s,LayoutResult a,int monthIndex){
             return RunCore(s,a,1.0,0.0,1.0,monthIndex,60,true);
         }
-        static EnergyResult RunCore(StudioCase s,LayoutResult a,double uScale,double shiftDelta,double respScale,int monthOverride=-1,int daysOverride=0,bool spinUp=false){
+        public static Celsius OperatingDays(StudioCase s,LayoutResult layout,int month,int count,Celsius start,Action<ElectricityUse> record){
+            if(month<1||month>12||count<1||count>31)throw new ArgumentOutOfRangeException("count");
+            return RunCore(s,layout,1,0,1,month-1,count,false,start,record).FinalTemperature;
+        }
+        public static EnergyResult RunDay(StudioCase s,LayoutResult layout,int month,Celsius start){
+            if(month<1||month>12)throw new ArgumentOutOfRangeException("month");
+            return RunCore(s,layout,1,0,1,month-1,1,false,start);
+        }
+        static EnergyResult RunCore(StudioCase s,LayoutResult a,double uScale,double shiftDelta,double respScale,int monthOverride=-1,int daysOverride=0,bool spinUp=false,Celsius? initial=null,Action<ElectricityUse> record=null){
             int m=monthOverride>=0?monthOverride:(s.Month-1);var h=s.House;var outp=new EnergyResult();outp.Loads=Equipment(s,a);
             outp.DeviceElectric=outp.Loads.Sum(x=>x.Kwh);
-            double c=(AirDensity*AirCp*a.Volume+4180*h["mass"])/3600000;
+            double c=(PhysicsConstants.AirDensity*PhysicsConstants.AirCp*a.Volume+PhysicsConstants.WaterCp*h["mass"])/3600000;
             var city=ClimateCatalog.For(s.City);
             double hg=h["groundU"]*a.Area/1000,ho=(h["u"]*uScale)*a.Envelope/1000,airK=PhysicsConstants.AirDensity*PhysicsConstants.AirCp/3600000;
             double canopyFrac=s.Mushroom?0:Math.Min(PhysicsConstants.CanopyMaxFrac,a.Surface/Math.Max(1.0,a.Area));
             double targetT=s.Target();
             double rhPct=s.Mushroom?s.Fungus.Values["humidity"]:s.Plant.Values["humidity"];
-            double esKpa=0.6108*Math.Exp(17.27*targetT/(targetT+237.3));
+            double esKpa=PhysicsConstants.SaturationKpa(new Celsius(targetT));
             outp.IndoorVpdKpa=Math.Max(0,esKpa*(1.0-Math.Max(0,Math.Min(100,rhPct))/100.0));
             double mushDryKg=s.Mushroom?Math.Max(0,s.Fungus.Values["batchKg"]):0;
             var mProf=s.Mushroom?Mycology.Profiles[s.Fungus.Species]:null;
@@ -316,7 +300,7 @@ namespace HidroLab {
                 outp.PeakRequiredHeat=Math.Max(outp.PeakRequiredHeat,required);outp.PeakRequiredCool=Math.Max(outp.PeakRequiredCool,-required);
                 outp.FullDaySolar+=solar*Dt;
             }
-            double temp=h["start"],target=s.Target(),heatCap=h["heat"],coolCap=h["cool"],copH=h["heatCOP"],copC=h["coolCOP"];
+            double temp=initial.HasValue?initial.Value.Value:h["start"],target=s.Target(),heatCap=h["heat"],coolCap=h["cool"],copH=h["heatCOP"],copC=h["coolCOP"];
             outp.StoredDifference=c*(target-temp);
             outp.Indoor[0]=temp;outp.Outdoor[0]=city.Outside(m,0)+h["shift"];outp.MinIndoor=outp.MaxIndoor=temp;
             if(Math.Abs(temp-target)<1e-8)outp.ReachHour=0;
@@ -324,7 +308,7 @@ namespace HidroLab {
             if(spinUp)temp=s.Target();
             for(int d=0;d<totalDays;d++){
                 double dayStartTemp=temp;
-                double daily=outp.DeviceElectric;
+                double heatingElectric=0,coolingElectric=0;
                 bool recordDay=spinUp || d==0;
                 if(spinUp){
                     outp.Heat=0;outp.Cool=0;outp.PeakHeat=0;outp.PeakCool=0;outp.HoursOff=0;outp.Monthly=0;
@@ -358,16 +342,19 @@ namespace HidroLab {
                         if(Math.Abs((before+end)/2-target)>.5)outp.HoursOff+=Dt;
                         if(i%3==2){int j=(i+1)/3;outp.Indoor[j]=end;outp.Outdoor[j]=city.Outside(m,(i+1)*Dt)+h["shift"];}
                     }
-                    temp=end;daily+=heat/copH+cool/copC;
+                    temp=end;heatingElectric+=heat/copH;coolingElectric+=cool/copC;
                 }
                 if(recordDay)outp.End=temp;
-                outp.Monthly+=daily;
+                var dayUse=new ElectricityUse(new KilowattHour(heatingElectric),new KilowattHour(coolingElectric),new KilowattHour(outp.DeviceElectric));
+                outp.Monthly+=dayUse.Total.Value;
+                if(record!=null)record(dayUse);
                 if(spinUp && d>=1 && Math.Abs(temp-dayStartTemp)<0.05)break;
             }
+            outp.FinalTemperature=new Celsius(temp);
             double vpdSum=0;
             for(int vi=0;vi<outp.Indoor.Length;vi++){
                 double ti=outp.Indoor[vi];
-                double esi=0.6108*Math.Exp(17.27*ti/(ti+237.3));
+                double esi=PhysicsConstants.SaturationKpa(new Celsius(ti));
                 vpdSum+=Math.Max(0,esi*(1.0-Math.Max(0,Math.Min(100,rhPct))/100.0));
             }
             outp.IndoorVpdKpa=vpdSum/outp.Indoor.Length;

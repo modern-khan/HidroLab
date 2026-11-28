@@ -12,8 +12,9 @@ namespace HidroLab {
         public bool Established, MeasuredBE;
         public HarvestValues Copy(){return (HarvestValues)MemberwiseClone();}
         public void Check(bool fungus){
-            if(FirstDays<1||FirstDays>1460||Interval<1||Interval>365||Picks<1||Picks>366||
-                !(Low>=0 && High>=Low && High<=(fungus?2000:200000))||!(Density>=0&&Density<=2000))
+            string yieldKey=fungus?"harvestInput.fungusYield":"harvestInput.plantYield";
+            if(!Catalog.Allows("harvestInput.first",FirstDays)||!Catalog.Allows("harvestInput.gap",Interval)||!Catalog.Allows("harvestInput.picks",Picks)||
+                !Catalog.Allows(yieldKey,Low)||!Catalog.Allows(yieldKey,High)||Low>High||!Catalog.Allows("harvestInput.density",Density))
                 throw new InvalidDataException("Hasat süresi, sıklığı, yoğunluğu veya verim aralığı geçersiz.");
         }
     }
@@ -29,15 +30,24 @@ namespace HidroLab {
         public Dictionary<string,string[]> Sources;
         public static readonly HarvestCatalog Data=Read();
         static HarvestCatalog Read(){
-            using(var stream=Model.Resource("harvest.json"))using(var reader=new StreamReader(stream))
-                return new JavaScriptSerializer().Deserialize<HarvestCatalog>(reader.ReadToEnd());
+            var catalog=Catalog.View<HarvestCatalog>("harvest");
+            catalog.Sources=Catalog.Bibliography;
+            var expected=Model.Data.plants.Keys.Concat(Mycology.Profiles.Keys);
+            if(!new HashSet<string>(expected).SetEquals(catalog.Profiles.Keys))throw new InvalidDataException("Tür kataloğu ile hasat profilleri uyuşmuyor.");
+            foreach(var pair in catalog.Profiles){
+                var p=pair.Value;p.Values.Check(Mycology.Profiles.ContainsKey(pair.Key));
+                if(p.Sources==null||p.Sources.Any(id=>!catalog.Sources.ContainsKey(id))||
+                    p.Shares!=null&&(p.Shares.Length!=p.Values.Picks||p.Shares.Any(v=>v<0||v>1)||Math.Abs(p.Shares.Sum()-1)>1e-8))
+                    throw new InvalidDataException("Hasat dağılımı veya kaynağı geçersiz: "+pair.Key);
+            }
+            return catalog;
         }
     }
     public sealed class HarvestPlan {
         public string StartDate=new DateTime(DateTime.Today.Year,1,1).ToString("yyyy-MM-dd",CultureInfo.InvariantCulture);
-        public int SeasonDays=180,Turnaround=1;
+        public int SeasonDays=(int)Catalog.Number("harvestInput.season"),Turnaround=(int)Catalog.Number("harvestInput.turn");
         public bool YearRound=true;
-        public double Occupancy=100,Loss=0,DryPerUnit=.5;
+        public double Occupancy=Catalog.Number("harvestInput.occupied"),Loss=Catalog.Number("harvestInput.loss"),DryPerUnit=Catalog.Number("harvestInput.perunit");
         public Dictionary<string,HarvestValues> Overrides=new Dictionary<string,HarvestValues>();
         public DateTime Start(){return DateTime.ParseExact(StartDate,"yyyy-MM-dd",CultureInfo.InvariantCulture);}
         public static string Key(StudioCase s){return s.Mushroom?s.Fungus.Species:s.Plant.Plant;}
@@ -48,8 +58,8 @@ namespace HidroLab {
         public void Check(){
             DateTime start;
             if(!DateTime.TryParseExact(StartDate,"yyyy-MM-dd",CultureInfo.InvariantCulture,DateTimeStyles.None,out start)||start.Year<1900||start.Year>9900||
-                SeasonDays<1||SeasonDays>365||Turnaround<0||Turnaround>365||!(Occupancy>=0&&Occupancy<=100)||!(Loss>=0&&Loss<=100)||
-                !(DryPerUnit>=.01&&DryPerUnit<=100)||Overrides==null)throw new InvalidDataException("Üretim takviminin tarihi veya kapasite ayarları geçersiz.");
+                !Catalog.Allows("harvestInput.season",SeasonDays)||!Catalog.Allows("harvestInput.turn",Turnaround)||!Catalog.Allows("harvestInput.occupied",Occupancy)||
+                !Catalog.Allows("harvestInput.loss",Loss)||!Catalog.Allows("harvestInput.perunit",DryPerUnit)||Overrides==null)throw new InvalidDataException("Üretim takviminin tarihi veya kapasite ayarları geçersiz.");
             foreach(var p in Overrides){
                 if(!HarvestCatalog.Data.Profiles.ContainsKey(p.Key)||p.Value==null)throw new InvalidDataException("Hasat profili tanınmıyor.");
                 p.Value.Check(Mycology.Profiles.ContainsKey(p.Key));

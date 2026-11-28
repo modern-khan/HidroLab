@@ -50,11 +50,12 @@ namespace HidroLab {
         public static readonly CultureInfo Culture = CultureInfo.GetCultureInfo("tr-TR");
         public static readonly string[] Groups = {"Su ve besin","İklim","Aydınlatma"};
         public static readonly string[] Minerals = {"N","P","K","Ca","Mg","Fe"};
+        static readonly double[] Weights={Catalog.Number("constant.weightWater"),Catalog.Number("constant.weightClimate"),Catalog.Number("constant.weightLight")};
         public static readonly Data Data;
         static Model() {
-            using (var stream=Resource("profiles.json"))
-            using (var reader=new StreamReader(stream,Encoding.UTF8))
-                Data=new JavaScriptSerializer().Deserialize<Data>(reader.ReadToEnd());
+            Data=Catalog.View<Data>("plant");
+            Data.fields=Catalog.Data.groups["plantInput"].ToDictionary(k=>k,k=>Catalog.Field("plantInput",k));
+            Data.sources=Catalog.Bibliography;
         }
         public static Stream Resource(string name) { return Assembly.GetExecutingAssembly().GetManifestResourceStream(name); }
         public static string F(double value) { return value.ToString("0.##",Culture); }
@@ -62,7 +63,7 @@ namespace HidroLab {
             var d=Data.initial;
             var s=new Scenario {Plant=(string)d["plant"], System=(string)d["system"], Lamp=(string)d["lamp"]};
             foreach (var key in Data.fields.Keys.Concat(new[]{"volume"})) s.Values[key]=Convert.ToDouble(d[key],CultureInfo.InvariantCulture);
-            foreach (var key in Data.salts.Keys) s.Values[key]=0;
+            foreach (var key in Data.salts.Keys) s.Values[key]=Catalog.Number("plantExtra."+key);
             return s;
         }
         public static double Number(object value) {return Convert.ToDouble(value,CultureInfo.InvariantCulture);}
@@ -90,12 +91,12 @@ namespace HidroLab {
                 }
                 ppfd=(ppfd+(v["farPPFD"]-ppfd)*(h-a)/(b-a))*v["dimmer"]/100;
             }
-            r.PPFD=ppfd;
-            r.DLI=ppfd*v["hours"]*.0036+(s.Lamp=="day"?0:v["solar"]);
+            var canopyLight=new PhotonFluxDensity(ppfd);
+            r.PPFD=canopyLight.MicromolesPerSquareMetreSecond;
+            r.DLI=canopyLight.Over(new Hours(v["hours"])).MolesPerSquareMetre+(s.Lamp=="day"?0:v["solar"]);
         }
         public static object[] Field(string key) {
-            if (key=="volume") return new object[]{"Tank hacmi","L",1,1000,1};
-            if (Data.salts.ContainsKey(key)) return new object[]{Data.salts[key].name,"g",0,1000,.1};
+            if(key=="volume"||Data.salts.ContainsKey(key))return Catalog.Field("plantExtra",key);
             return Data.fields[key];
         }
         public static void Validate(Scenario s) {
@@ -126,7 +127,7 @@ namespace HidroLab {
                 foreach(var key in new[]{"ppfd","distance","reference","farDistance","farPPFD","dimmer","solar","alk","drain","mkp","iron"})
                     s.Values[key]=defaults.Values[key];
                 s.LightMode=s.Lamp=="led"?"sensor":"lux";
-                if(s.Lamp=="led" && s.Values.ContainsKey("lux"))s.Values["ppfd"]=s.Values["lux"]*.015;
+                if(s.Lamp=="led" && s.Values.ContainsKey("lux"))s.Values["ppfd"]=s.Values["lux"]*Catalog.Number("constant.legacyLuxFactor");
                 s.Version=2;
             }
             Validate(s); return s;
@@ -156,10 +157,10 @@ namespace HidroLab {
                     Low=range[0],High=range[1],Score=Math.Max(0,1-distance/tolerance)});
             };
             foreach(var k in new[]{"ph","ec","water"}) add(0,k,v[k],p.Range(k),Number(Field(k)[5]));
-            add(0,"oxygen",v["oxygen"],s.System=="nft"&&p.oxygen!=null?p.oxygen:new[]{6.0,double.PositiveInfinity},Number(Field("oxygen")[5]));
-            add(0,"alk",v["alk"],new double[]{40,160},80);
-            if(s.System=="nft") add(0,"flow",v["flow"],new double[]{.94635,1.41953},1);
-            if(s.System=="drip" && (plantId??s.Plant)=="tomato") add(0,"drain",v["drain"],new double[]{10,25},20);
+            add(0,"oxygen",v["oxygen"],s.System=="nft"&&p.oxygen!=null?p.oxygen:new[]{Catalog.Number("constant.oxygenFloor"),double.PositiveInfinity},Number(Field("oxygen")[5]));
+            add(0,"alk",v["alk"],Catalog.Band("constant.alkalinity"),Catalog.Number("constant.alkTol"));
+            if(s.System=="nft") add(0,"flow",v["flow"],Catalog.Band("constant.nftFlow"),Catalog.Number("constant.nftFlowTol"));
+            if(s.System=="drip" && (plantId??s.Plant)=="tomato") add(0,"drain",v["drain"],Catalog.Band("constant.tomatoDrain"),Catalog.Number("constant.drainTol"));
             foreach(var k in Minerals){var band=p.Range(k);if(band!=null)add(0,k,Nutrient(s,k),band,band[0]);}
             foreach(var k in new[]{"air","humidity"}) add(1,k,v[k],p.Range(k),Number(Field(k)[5]));
             add(2,"dli",r.DLI,p.dliMinimum?new[]{p.dli[0],double.PositiveInfinity}:p.dli,p.dli[0]);
@@ -167,7 +168,7 @@ namespace HidroLab {
                 var scores=r.Items.Where(x=>x.Group==Groups[i]).Select(x=>x.Score);
                 r.Groups[i]=(scores.Average()+scores.Min())/2;
             }
-            r.Total=(int)Math.Round(100*(r.Groups[0]*.45+r.Groups[1]*.30+r.Groups[2]*.25)*Math.Sqrt(r.Worst.Score),MidpointRounding.AwayFromZero);
+            r.Total=(int)Math.Round(100*(r.Groups[0]*Weights[0]+r.Groups[1]*Weights[1]+r.Groups[2]*Weights[2])*Math.Sqrt(r.Worst.Score),MidpointRounding.AwayFromZero);
             return r;
         }
         public sealed class WeightSensitivity {
@@ -182,10 +183,11 @@ namespace HidroLab {
             double[] gScores = ev.Groups;
             double worstSqrt = Math.Sqrt(ev.Items.Min(x => x.Score));
             int minS = 100, maxS = 0; double sum = 0;
+            double variation=Catalog.Number("constant.weightVariation");
             for (int t = 0; t < trials; t++) {
-                double w0 = 0.45 * (0.8 + 0.4 * rng.NextDouble());
-                double w1 = 0.30 * (0.8 + 0.4 * rng.NextDouble());
-                double w2 = 0.25 * (0.8 + 0.4 * rng.NextDouble());
+                double w0 = Weights[0] * (1-variation+2*variation*rng.NextDouble());
+                double w1 = Weights[1] * (1-variation+2*variation*rng.NextDouble());
+                double w2 = Weights[2] * (1-variation+2*variation*rng.NextDouble());
                 double wSum = w0 + w1 + w2;
                 int sc = (int)Math.Round(100.0 * ((w0/wSum)*gScores[0] + (w1/wSum)*gScores[1] + (w2/wSum)*gScores[2]) * worstSqrt, MidpointRounding.AwayFromZero);
                 if (sc < minS) minS = sc;

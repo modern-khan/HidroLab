@@ -63,8 +63,7 @@ namespace HidroLab {
             new MetricCard(Color.FromArgb(32,101,72),Color.FromArgb(233,243,230)),
             new MetricCard(Color.FromArgb(127,82,42),Color.FromArgb(251,245,234)),
             new MetricCard(Color.FromArgb(28,89,68),Color.FromArgb(240,247,241)),
-            new MetricCard(Color.FromArgb(46,83,91),Color.White),
-            new MetricCard(Color.FromArgb(45,79,112),Color.White)
+            new MetricCard(Color.FromArgb(46,83,91),Color.White)
         };
         readonly Panel harvestFields=new Panel();
         readonly YieldChart yieldChart=new YieldChart();
@@ -113,35 +112,34 @@ namespace HidroLab {
             var date=new DateTimePicker{Format=DateTimePickerFormat.Custom,CustomFormat="dd.MM.yyyy",Dock=DockStyle.Fill,AccessibleName="Sezon başlangıcı",
                 MinDate=new DateTime(1900,1,1),MaxDate=new DateTime(9900,12,31),Value=plan.Start(),Font=Style.Font(13),Margin=new Padding(1,4,1,2)};
             panel.Field("Sezon başlangıcı",date);date.ValueChanged+=(o,e)=>{plan.StartDate=date.Value.ToString("yyyy-MM-dd",System.Globalization.CultureInfo.InvariantCulture);RefreshProduction();};
-            panel.Number(new Input("season","Sezon uzunluğu","gün",1,365,1,180),plan.SeasonDays,x=>{plan.SeasonDays=(int)x;RefreshProduction();});
+            panel.Number(Catalog.InputFor("harvestInput","season"),plan.SeasonDays,x=>{plan.SeasonDays=(int)x;RefreshProduction();});
             panel.Choice("Yıllık çalışma",new[]{Pair("full","Yıl boyu"),Pair("season","Yalnız sezonda")},plan.YearRound?"full":"season",x=>{plan.YearRound=x=="full";RefreshProduction();});
-            panel.Number(new Input("turn","Partiler arası hazırlık","gün",0,365,1,1),plan.Turnaround,x=>{plan.Turnaround=(int)x;RefreshProduction();});
+            panel.Number(Catalog.InputFor("harvestInput","turn"),plan.Turnaround,x=>{plan.Turnaround=(int)x;RefreshProduction();});
             panel.Group("Ürün takvimi");
             panel.Note(p.Origin+" • "+p.Method,37);
             if(p.Perennial)panel.Choice("Taçların durumu",new[]{Pair("new","Yeni dikim"),Pair("old","Hasada hazır")},v.Established?"old":"new",x=>{plan.Edit(key).Established=x=="old";BindHarvest();RefreshProduction();});
-            if(!(p.Perennial&&v.Established))panel.Number(new Input("first","İlk hasat günü","gün",1,1460,1,35),v.FirstDays,x=>{plan.Edit(key).FirstDays=(int)x;RefreshProduction();});
-            panel.Number(new Input("picks","Parti başına hasat turu","adet",1,366,1,1),v.Picks,x=>{plan.Edit(key).Picks=(int)x;RefreshProduction();});
-            panel.Number(new Input("gap","İki hasat arası","gün",1,365,1,7),v.Interval,x=>{plan.Edit(key).Interval=(int)x;RefreshProduction();});
+            if(!(p.Perennial&&v.Established))panel.Number(Catalog.InputFor("harvestInput","first"),v.FirstDays,x=>{plan.Edit(key).FirstDays=(int)x;RefreshProduction();});
+            panel.Number(Catalog.InputFor("harvestInput","picks"),v.Picks,x=>{plan.Edit(key).Picks=(int)x;RefreshProduction();});
+            panel.Number(Catalog.InputFor("harvestInput","gap"),v.Interval,x=>{plan.Edit(key).Interval=(int)x;RefreshProduction();});
             panel.Group(s.Mushroom?"Kuru substrat ve taze verim":"Kapasite ve taze verim");
-            panel.Number(new Input("occupied","Dikim yerlerinin kullanımı","%",0,100,1,100),plan.Occupancy,x=>{plan.Occupancy=x;RefreshProduction();});
-            panel.Number(new Input("density","Yoğunluk sınırı","adet/m²",0,2000,.1,0),v.Density,x=>{plan.Edit(key).Density=x;RefreshProduction();});
+            panel.Number(Catalog.InputFor("harvestInput","occupied"),plan.Occupancy,x=>{plan.Occupancy=x;RefreshProduction();});
+            panel.Number(Catalog.InputFor("harvestInput","density"),v.Density,x=>{plan.Edit(key).Density=x;RefreshProduction();});
             if(s.Mushroom){
-                targetControls["harvestBatch"]=panel.Number(new Input("available","Partiye ayrılan kuru karışım","kg",.01,100000,.1,10),s.Fungus.Values["batchKg"],x=>{s.Fungus.Values["batchKg"]=x;LinkedRefresh();});
-                panel.Number(new Input("perunit","Kap başına kuru substrat","kg",.01,100,.05,.5),plan.DryPerUnit,x=>{plan.DryPerUnit=x;RefreshProduction();});
-                panel.Choice("Verim dayanağı",new[]{Pair("source","Yayın değeri"),Pair("record","Girilen parti BE")},v.MeasuredBE?"record":"source",x=>{plan.Edit(key).MeasuredBE=x=="record";BindHarvest();RefreshProduction();});
+                targetControls["harvestBatch"]=panel.Number(Catalog.InputFor("fungus","batchKg","Partiye ayrılan kuru karışım"),s.Fungus.Values["batchKg"],x=>{s.Fungus.Values["batchKg"]=x;LinkedRefresh();});
+                panel.Number(Catalog.InputFor("harvestInput","perunit"),plan.DryPerUnit,x=>{plan.DryPerUnit=x;RefreshProduction();});
+                panel.Choice("Verim dayanağı",new[]{Pair("source","Katalog değeri"),Pair("record","Girilen parti BE")},v.MeasuredBE?"record":"source",x=>{plan.Edit(key).MeasuredBE=x=="record";BindHarvest();RefreshProduction();});
             }
             if(!s.Mushroom||!v.MeasuredBE){
-                string label=s.Mushroom?"Biyolojik etkinlik":"Parti toplamı",unit=s.Mushroom?"%":"g/bitki";
-                double max=s.Mushroom?2000:200000;
-                var low=panel.Number(new Input("low",label+" alt",unit,0,max,.1,0),v.Low,x=>{var edit=plan.Edit(key);edit.Low=x;RefreshProduction();});
-                var high=panel.Number(new Input("high",label+" üst",unit,0,max,.1,0),v.High,x=>{var edit=plan.Edit(key);edit.High=x;RefreshProduction();});
+                string label=s.Mushroom?"Biyolojik etkinlik":"Parti toplamı";
+                var low=panel.Number(Catalog.InputFor("harvestInput",s.Mushroom?"fungusYield":"plantYield",label+" alt"),v.Low,x=>{var edit=plan.Edit(key);edit.Low=x;RefreshProduction();});
+                var high=panel.Number(Catalog.InputFor("harvestInput",s.Mushroom?"fungusYield":"plantYield",label+" üst"),v.High,x=>{var edit=plan.Edit(key);edit.High=x;RefreshProduction();});
                 // A range is edited without replacing a user's opposite bound.
                 low.Maximum=high.Value;high.Minimum=low.Value;
                 low.ValueChanged+=(o,e)=>high.Minimum=low.Value;high.ValueChanged+=(o,e)=>low.Maximum=high.Value;
             }
-            panel.Number(new Input("loss","İlave ürün kaybı","%",0,100,1,0),plan.Loss,x=>{plan.Loss=x;RefreshProduction();});
+            panel.Number(Catalog.InputFor("harvestInput","loss"),plan.Loss,x=>{plan.Loss=x;RefreshProduction();});
             panel.Note("Yoğunluk 0 olduğunda yer sayısını sera planı belirler.",43);
-            var reset=Small("Türün yayın değerlerine dön",210,()=>{plan.Overrides.Remove(key);BindHarvest();RefreshProduction();});reset.Dock=DockStyle.Fill;panel.Wide(reset,36);
+            var reset=Small("Türün katalog değerlerine dön",210,()=>{plan.Overrides.Remove(key);BindHarvest();RefreshProduction();});reset.Dock=DockStyle.Fill;panel.Wide(reset,36);
         }
         void RefreshProduction(){
             if(binding||layout==null)return;production=Harvest.Estimate(s,layout,fit);var p=s.Harvest;var r=production;
@@ -150,7 +148,7 @@ namespace HidroLab {
             cards[1].Set("Yıllık hasat",r.Year.Events.Count+" tur · "+r.Year.Complete+" parti");
             cards[2].Set("Yıllık toplam verim",r.YieldText(r.Year.Low,r.Year.High));
             cards[3].Set("Yıllık uyum puanı",layout.Sites==0?"Yer yok":fit==null?"Geçersiz":fit.AnnualMeanScore+" / 100");
-            cards[4].Set(Ankara.Months[s.Month-1]+" · İlk gün elektriği",Kwh(energy.Total));
+            UpdateElectricity();
             harvestTitle.Text=name+" • Hasat planı";harvestDates.Text=r.Start.ToString("d MMM yyyy",Model.Culture)+" – "+r.SeasonEnd.ToString("d MMM yyyy",Model.Culture)+"   ·   "+p.SeasonDays+" gün   ·   "+(p.YearRound?"Yıl boyu işletme":"Yalnız seçili sezon");
             yieldChart.Set(r);yieldGrid.Rows.Clear();
             foreach(var m in r.Months)yieldGrid.Rows.Add(m.Month.ToString("MMM yyyy",Model.Culture),m.Season.Events.Count,r.YieldText(m.Season.Low,m.Season.High),m.Year.Events.Count,r.YieldText(m.Year.Low,m.Year.High));
@@ -175,8 +173,8 @@ namespace HidroLab {
                 string name=s.Mushroom?Mycology.Profiles[key].Name:Model.Data.plants[key].name;
                 string mass=s.Mushroom?"Taze ürün = kap sayısı × kap başına kuru kg × biyolojik etkinlik / 100.":"Taze ürün = kullanılabilen bitki sayısı × bitki başına tam parti gramı / 1000.";
                 txt.Text=name+" • "+profile.Method+"\n\n"+profile.Note+"\n\n"+
-                    "Yayın profili    "+profile.Values.FirstDays+" gün • tam partide "+Model.F(profile.Values.Low)+"–"+Model.F(profile.Values.High)+(s.Mushroom?" % BE":" g/bitki")+
-                    "\nGeçerli ayar    "+(s.Harvest.Overrides.ContainsKey(key)?"Bu senaryoda düzenlendi.":"Yayın ve açıklanan takvim varsayımları.")+"\n\n"+
+                    "Katalog profili    "+profile.Values.FirstDays+" gün • tam partide "+Model.F(profile.Values.Low)+"–"+Model.F(profile.Values.High)+(s.Mushroom?" % BE":" g/bitki")+
+                    "\nGeçerli ayar    "+(s.Harvest.Overrides.ContainsKey(key)?"Bu senaryoda düzenlendi.":"Katalog ve takvim varsayımları. Değerlerin kaynak durumu İnceleme bölümündeki Veri kataloğunda yer alır.")+"\n\n"+
                     mass+" Yoğunluk sınırı raf yüzeyine uygulanır. Geometri, doluluk ve mantarda partiye ayrılan kuru substrat kullanılabilen yer sayısını sınırlar. İlave kayıp son kütleden düşülür.\n\n"+
                     "Sezon    "+r.Start.ToString("dd.MM.yyyy")+" – "+r.SeasonEnd.ToString("dd.MM.yyyy")+"\nYıllık dönem    "+r.Start.ToString("dd.MM.yyyy")+" – "+r.YearEnd.ToString("dd.MM.yyyy")+
                     "\nBir tur aynı partideki tüm yerlerin tek toplamasıdır. İlk gün 1 sayılır. Bir parti son turunda tamamlanır. Takvim partileri peş peşe yerleştirir. Yılın yalnız bir bölümünde işletme seçilirse kalan günlerde üretim sıfırdır.\n\n"+

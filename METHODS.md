@@ -1,6 +1,29 @@
 # HidroLab • Yöntem, Varsayımlar ve Sınırlar
 
-Bu belge kodun gerçekte ne hesapladığını açıklar. Her formül, ilgili kaynak dosyasına ve sınıfa göre yazılmıştır. Bir değer burada yoksa, kodda kabul edilmiş bir varsayımdır ve sonuçlar bu varsayıma bağlıdır.
+## Model 7.0 ve veri 1.0
+
+**Elektrik dökümü.** Üst şeritte açık gün başına ortalama kWh, sezondaki toplam kWh ve yıllık toplam kWh gösterilir. “Döküm” düğmesi günleri ve ayları ısıtma, soğutma ve diğer cihazlara ayırır. Başlangıç günü hasat planından gelir. Sezon son günü dahildir. Yıllık dönem başlangıçtan bir sonraki yıl dönümüne kadardır. Motor her tarihi kendi ayının temsilî havasında beş dakikalık adımlarla çalıştırır ve iç sıcaklığı ertesi güne taşır. “Yalnız sezonda” seçeneğinde sezon dışı tüm yükler kapalı kabul edilir. “İklim ve enerji” sekmesindeki hedefe ilk erişim hesabı, seçilen ayın başlangıç deneyidir.
+
+**A1 · Bilimsel veri.** Çalıştırılabilir dosya tek bir sayısal katalog kullanır. `kaynak/assets/catalog.json` içindeki her parametre değer, birim, aralık, kaynak kaydı, kaynak yılı ve belirsizlik içerir. Bilinmeyen yıl ve belirsizlik JSON içinde `null` olarak saklanır. Ön tasarım varsayımlarının yılı model kaydına aittir. Hasat profillerine bağlı yayınlar, tek tek katsayıların doğrudan deneysel dayanağı teyit edilene kadar ilgili okuma olarak gösterilir. Arayüzden **İnceleme → Veri kataloğu** ile değer aranabilir ve kaydın ilişkili kaynakları açılabilir. JSON Şeması dosya yapısını, çalışma zamanı denetimi de aralıkları ve kaynak başvurularını doğrular.
+
+**A2 · Birimler.** Elektrik integrali ve dönem bütçeleri `Kilowatt`, `Hours` ve `KilowattHour` kullanır. Isıl çözücüye gün başlangıçları `Celsius` olarak geçer. Işık hesabında foton akı yoğunluğu, aydınlatma süresiyle çarpılarak günlük ışık integraline dönüşür. Eski senaryo dosyalarındaki sayılar yükleme sınırında dönüştürülür. Eski raporlama alanları ve çözümün iç nümerik adımları sayısal gösterimlerini korur.
+
+**A3 · Test ve saha doğrulaması.** `kaynak/build_tests.ps1` kurulan EXE'ye bağlanır. Analitik kontroller ısıl geçiş, güneş, pompa, ışık ve enerji integralini içerir. Üç sabit v6 senaryosunun girişleri ve sekizer beklenen çıktısı `tests/regression-v6.json` içindedir. Test sonucu, EXE'nin SHA256 özeti ve pilot ölçüm durumu sürümün yanındaki `Model-karti.txt` dosyasına yazılır. Arayüzde **İnceleme → Model kartı** ile açılır.
+
+Gerçek tesisin tarih damgalı gözlemleri `pilot/olcum.csv`, o tesise ait ayarlar `pilot/tesis.sera` adıyla yerleştirildiğinde test bunları her çalışmada kullanır. Farklı yollar için aşağıdaki komut kullanılabilir. Pilot tarihleri kalibrasyon döneminden ayrı tutulur. Veri bulunmadığında kart bunu belirtir. Varsayılan 1,5 °C RMSE eşiği örnek bir değerlendirme tercihidir ve değiştirilebilir.
+
+```powershell
+./kaynak/build.ps1
+./kaynak/build_tests.ps1 -PilotCsv C:/olcum/pilot.csv -PilotScenario C:/olcum/tesis.sera -MaxPilotRmse 1.5
+```
+
+**A4 · Sürüm ve Windows CI.** Model ve veri sürümleri birleşerek EXE sürümünü oluşturur. Örneğin model 7.0 ve veri 1.0 için sürüm 7.0.1.0'dır. Git deposundaki Windows iş akışı her push ve pull request için derleme, test ve model kartı üretir. Bu bilgisayardaki commit kancası aynı kontrolleri commit'e eklenecek dosyaların geçici bir kopyasında çalıştırır. Yeni bir klonda bu kanca `git config core.hooksPath .githooks` ile etkinleştirilir. Pilot klasörü sürüm kontrolü dışında tutulur.
+
+**A5 · Saha kalibrasyonu.** **İklim ve enerji → Saha Kalibrasyonu (CSV)** ekranına tarih/saat ve iç sıcaklık yüklenir. `zaman;sicaklik_C` başlığında sıcaklık ondalık virgül kullanabilir. Virgülle ayrılan dosyalarda ondalık nokta kullanılır. UTC farkı içeren ISO zaman damgaları, Türkiye yerel saati, UTC ve sabit UTC farkı desteklenir. Gecikme kayıt saatinden çıkarılır. Aynı andaki eş değer ölçümler birleştirilir, çelişenler ve eksik değerler ayrı sayılır. Modelin 15 dakikalık sıcaklıkları ölçüm anına doğrusal olarak enterpole edilir. Yalnız saat içeren eski dosyalar seçilen referans günüyle karşılaştırılabilir.
+
+En az dört tarihli günle, örtü U değeri veya sızıntı hava değişimi tek tek tahmin edilir. Günlerin ilk yaklaşık dörtte üçü eğitimde, sonraki günler hata değerlendirmesinde kullanılır. Diğer parametreler sabit tutulur. Katalog aralığında 49 adayın hata kareleri taranır ve en iyi aday civarında ikinci dereceden enterpolasyon yapılır. Eğitim günleri blok olarak 400 kez yeniden örneklenir. Ekrandaki yaklaşık %95 aralığı bu dağılımın 2,5 ve 97,5 yüzdeliklerinden gelir. Az sayıda gün, temsilî dış hava ve günler arası bağımlılık aralığın yorumunu sınırlar. Termostatla tamamen düzlenen veride katsayının etkisi ayırt edilemiyorsa tahmin uygulanmaz.
+
+**Senaryoya uygula** katsayıyı ve aralığını, eğitim ve ayrılan dönem hatalarını, ölçüm metninin özetini ve zaman ayarlarını senaryoya ekler. **Kaydet** ile bunlar `.sera` dosyasına yazılır. Tesis dış havası ayrıca ölçülmediyse katsayı, seçilen ilin temsilî havasına koşullu bir tahmindir.
 
 ## 1. Uygunluk puanı (`Model.cs`, `Model.Evaluate`)
 
@@ -22,22 +45,22 @@ Ağırlıklar (0,45 / 0,30 / 0,25) ve kök çarpanı bir tasarım tercihidir. Fi
 
 ### Tolerans değerleri
 
-Çoğu ölçüt için tolerans `profiles.json > fields` içindeki altıncı alandan gelir:
+Çoğu ölçüt için tolerans `catalog.json` içindeki ilgili `plantInput` kaydının `tolerance` alanından gelir.
 
 | Ölçüt | Tolerans | Kaynak |
 |---|---|---|
-| pH | 1,4 | profiles.json |
-| EC | 1,6 mS/cm | profiles.json |
-| Su sıcaklığı | 10 °C | profiles.json |
-| Hava sıcaklığı | 12 °C | profiles.json |
-| Bağıl nem | 35 % | profiles.json |
-| Kanal debisi | 1 L/dk | kodda sabit |
-| Alkalinite | 80 mg/L CaCO₃ | kodda sabit |
-| Drenaj | 20 % | kodda sabit |
+| pH | 1,4 | plantInput.ph |
+| EC | 1,6 mS/cm | plantInput.ec |
+| Su sıcaklığı | 10 °C | plantInput.water |
+| Hava sıcaklığı | 12 °C | plantInput.air |
+| Bağıl nem | 35 % | plantInput.humidity |
+| Kanal debisi | 1 L/dk | constant.nftFlowTol |
+| Alkalinite | 80 mg/L CaCO₃ | constant.alkTol |
+| Drenaj | 20 % | constant.drainTol |
 | Mineraller (N, P, K, Ca, Mg, Fe) | alt sınırın kendisi | kodda |
 | DLI | alt sınırın kendisi | kodda |
 
-**Çözünmüş oksijen toleransı:** `Model.Evaluate` artık `profiles.json` içindeki 5 mg/L toleransını doğrudan okur; önceki sabit 6 tutarsızlığı giderilmiştir.
+Çözünmüş oksijen toleransı `plantInput.oxygen` kaydından alınır ve varsayılanı 5 mg/L'dir.
 
 ## 2. Aydınlatma (`Model.CalculateLight`)
 

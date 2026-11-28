@@ -22,11 +22,11 @@ namespace HidroLab {
         string pathName;
         public StudioCase CurrentCase {get{return s;}}
         public StudioForm(){
-            Text="HidroLab v6 • Sera Stüdyosu";StartPosition=FormStartPosition.CenterScreen;try{Icon=Icon.ExtractAssociatedIcon(Application.ExecutablePath);}catch{}
+            Text="HidroLab • Sera Stüdyosu";StartPosition=FormStartPosition.CenterScreen;try{Icon=Icon.ExtractAssociatedIcon(Application.ExecutablePath);}catch{}
             AutoScaleMode=AutoScaleMode.None;BackColor=Style.Paper;Font=Style.Font(14);
             var work=Screen.FromPoint(Cursor.Position).WorkingArea;MinimumSize=new Size(Math.Min(875,work.Width),Math.Min(615,work.Height));Size=new Size(Math.Min(1370,work.Width),Math.Min(885,work.Height));
             var root=Style.Table(1,5);Controls.Add(root);Style.Column(root,100);
-            foreach(int h in new[]{56,63,70,-1,23})Style.Row(root,h);
+            foreach(int h in new[]{51,60,98,-1,23})Style.Row(root,h);
             root.Controls.Add(Header(),0,0);root.Controls.Add(Selectors(),0,1);root.Controls.Add(Metrics(),0,2);
             tabs.Dock=DockStyle.Fill;tabs.Margin=new Padding(12,1,12,1);tabs.Font=Style.Font(14,true);tabs.SizeMode=TabSizeMode.Fixed;tabs.ItemSize=new Size(146,36);
             tabs.DrawMode=TabDrawMode.OwnerDrawFixed;tabs.DrawItem+=(o,e)=>{
@@ -59,7 +59,7 @@ namespace HidroLab {
         static TableLayoutPanel GridTable(params float[] cols){var t=Style.Table(cols.Length,1);foreach(var c in cols)Style.Column(t,c);return t;}
         static Label Title(string txt){var lab=Style.Label(txt,18,true);lab.Padding=new Padding(4,0,2,0);return lab;}
         static FlowLayoutPanel Bar(){return new FlowLayoutPanel{Dock=DockStyle.Fill,FlowDirection=FlowDirection.LeftToRight,WrapContents=false,Margin=Padding.Empty,Padding=Padding.Empty};}
-        static Button Small(string name,int width,Action action){var b=Style.Button(name);b.Width=width;b.Height=30;b.Margin=new Padding(2);b.Click+=(o,e)=>action();return b;}
+        static Button Small(string name,int width,Action action=null){var b=Style.Button(name);b.Width=width;b.Height=30;b.Margin=new Padding(2);if(action!=null)b.Click+=(o,e)=>action();return b;}
         Control Header(){
             var t=Style.Table(6,1);t.BackColor=forest;t.Padding=new Padding(18,8,14,8);
             t.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute,165));Style.Column(t,100);
@@ -89,8 +89,10 @@ namespace HidroLab {
         }
         static KeyValuePair<string,string> Pair(string k,string v){return new KeyValuePair<string,string>(k,v);}
         Control Metrics(){
-            var t=GridTable(20,20,20,20,20);t.Padding=new Padding(12,0,12,5);
-            Style.Row(t,-1);for(int i=0;i<cards.Length;i++)t.Controls.Add(cards[i],i,0);return t;
+            var t=Style.Table(1,2);Style.Row(t,-1);Style.Row(t,35);t.Padding=new Padding(12,0,12,2);
+            var yields=GridTable(25,25,25,25);Style.Row(yields,-1);
+            for(int i=0;i<cards.Length;i++)yields.Controls.Add(cards[i],i,0);
+            t.Controls.Add(yields,0,0);t.Controls.Add(ElectricityStrip(),0,1);return t;
         }
         void BuildPlan(){
             var split=GridTable(63,37);planPage.Controls.Add(split);
@@ -134,7 +136,11 @@ namespace HidroLab {
                 int pos=0;foreach(string line in text.Lines){if((line.Length>1&&char.IsDigit(line[0])&&line.Take(3).Contains('.'))||pos==0||line=="Modelin dayanakları ve sınırları"){
                     text.Select(pos,line.Length);text.SelectionColor=forest;text.SelectionFont=head;}pos+=line.Length+1;}
             }
-            text.Select(0,0);text.ScrollToCaret();text.LinkClicked+=(o,e)=>OpenLink(e.LinkText);auditPage.Controls.Add(text);
+            text.Select(0,0);text.ScrollToCaret();text.LinkClicked+=(o,e)=>OpenLink(e.LinkText);
+            var page=Style.Table(1,2);Style.Row(page,38);Style.Row(page,-1);
+            var tools=Bar();tools.Controls.Add(Small("Veri kataloğu",140,ShowCatalog));tools.Controls.Add(Small("Model kartı",120,ShowModelCard));
+            tools.Controls.Add(Style.Label("Model "+Catalog.Data.modelVersion+"   ·   Veri "+Catalog.Data.dataVersion,13,true));
+            page.Controls.Add(tools,0,0);page.Controls.Add(text,0,1);auditPage.Controls.Add(page);
         }
         void OpenLink(string url){
             Uri u;if(!Uri.TryCreate(url,UriKind.Absolute,out u)||u.Scheme!="https")return;
@@ -184,11 +190,11 @@ namespace HidroLab {
                     plan.Number(i,s.House[i.Key],v=>{s.House[i.Key]=v;RefreshAll();});
                 }
                 var live=s.Mushroom?s.Fungus.Values:s.Plant.Values;
-                var distance=new Input("distance","Armatür–ürün aralığı","cm",1,s.Mushroom?300:500,.1,40);
+                var distance=Catalog.InputFor(s.Mushroom?"fungus":"plantInput","distance","Armatür–ürün aralığı");
                 targetControls["planDistance"]=plan.Number(distance,live["distance"],v=>{live["distance"]=v;LinkedRefresh();});
                 plan.Note("Her hat ve her ürün için merkez aralığının yarısı iki uçta ayrılır. Raflar saçak kotunun altında kalır.",58);
                 var climate=new InputPane(climateFields);climate.Group("Termostat ve başlangıç");
-                var temp=new Input("air","Hedef iç sıcaklık","°C",0,s.Mushroom?45:50,.5,22);
+                var temp=Catalog.InputFor(s.Mushroom?"fungus":"plantInput","air","Hedef iç sıcaklık");
                 targetControls["climate"]=climate.Number(temp,s.Target(),v=>{live["air"]=v;LinkedRefresh();});
                 foreach(var i in Settings.Climate){
                     if((i.Key=="pumpHead"||i.Key=="pumpEfficiency") && (s.Mushroom||s.Plant.System!="nft"))continue;
@@ -234,7 +240,7 @@ namespace HidroLab {
         string LineName(){return s.Mushroom?"blok sırası":s.Plant.System=="nft"?"su kanalı":s.Plant.System=="dwc"?"sal sırası":"damlama hattı";}
         static string Kwh(double x){return x.ToString("N2",Model.Culture)+" kWh";}
         void RefreshAll(){
-            if(binding)return;layout=LayoutResult.Solve(s);energy=Energy.Run(s,layout);crop=s.Mushroom?null:Model.Evaluate(s.Plant);
+            if(binding)return;electricity=null;layout=LayoutResult.Solve(s);energy=Energy.Run(s,layout);crop=s.Mushroom?null:Model.Evaluate(s.Plant);
             bool err=!s.Mushroom&&crop.Error!=null;fit=err?null:DayFit.EvaluateYear(s,layout,energy);
             scene.ShowScene(s,layout);chart.Set(energy,s.Target());
             planSummary.Text=layout.Racks+" / "+Model.F(s.House["rows"]*s.House["bays"])+" raf   ·   "+layout.Levels+" kat   ·   "+layout.Lines+" "+LineName()+"   ·   "+layout.Sites.ToString("N0",Model.Culture)+" yer   ·   "+Model.F(layout.TotalLength)+" m hat\n"+
@@ -257,7 +263,7 @@ namespace HidroLab {
             int m=s.Month-1;var cty=ClimateCatalog.For(s.City);energySummary.Text=cty.Name+" ("+cty.Source+") • ortalama "+Model.F(cty.Mean[m])+" °C   ·   ışınım "+Model.F(cty.Radiation[m]/3.6)+" kWh/m²/gün   ·   öğle "+Ankara.Clock(cty.SolarNoon(m))+"\n"+
                 "İç sıcaklık "+Model.F(energy.MinIndoor)+" – "+Model.F(energy.MaxIndoor)+" °C   ·   hedef ±0,5 °C dışında "+Model.F(energy.HoursOff)+" saat";
             int old=flows.CurrentRow==null?-1:flows.CurrentRow.Index;flows.Rows.Clear();
-            Text="HidroLab v6 • "+cty.Name+" Sera Stüdyosu";
+            Text="HidroLab "+Catalog.Data.modelVersion+" • "+cty.Name+" Sera Stüdyosu";
             foreach(var x in energy.Loads)flows.Rows.Add(x.Device.Name,x.Units,Model.F(x.UnitWatts)+" W",Model.F(x.Hours)+" sa",Kwh(x.Kwh));
             if(old>=0 && old<flows.Rows.Count)flows.CurrentCell=flows.Rows[old].Cells[0];
             RefreshProduction();UpdateBiology(err);status.Text=cty.Name+"  •  "+Ankara.Months[m]+" temsilî günü      |      "+(pathName==null?"Çalışma senaryosu":Path.GetFileName(pathName))+"      |      "+cty.TempSource;
@@ -326,10 +332,8 @@ namespace HidroLab {
                 var t=Style.Table(2,9);Style.Column(t,55);Style.Column(t,45);t.Padding=new Padding(12);Controls.Add(t);
                 for(int i=0;i<8;i++)Style.Row(t,39);Style.Row(t,-1);var name=new TextBox{Dock=DockStyle.Fill,Text=d.Name,MaxLength=100};t.Controls.Add(Style.Label("Cihaz adı",14),0,0);t.Controls.Add(name,1,0);
                 var role=Style.Select(Device.Roles,d.Role);t.Controls.Add(Style.Label("Cihaz işlevi",14),0,1);t.Controls.Add(role,1,1);
-                var specs=new[]{new Input("count",d.Role=="lamp"?"Raf katı başına adet":"Adet","adet",0,500,1,d.Count),new Input("w","Birim priz gücü","W",0,100000,.1,d.Watts),
-                    new Input("hours","Çalışma süresi","sa/gün",0,24,.25,d.Hours),new Input("start","Başlangıç saati","saat",0,23.99,.25,d.Start),
-                    new Input("gain","İç ortama duyulur ısı","%",0,100,1,d.HeatPercent)};
-                var boxes=new List<NumericUpDown>();for(int j=0;j<specs.Length;j++){var i=specs[j];var n=Numeric(i,i.Default);n.Dock=DockStyle.Top;boxes.Add(n);
+                var specs=Catalog.Inputs("deviceInput");double[] current={d.Count,d.Watts,d.Hours,d.Start,d.HeatPercent};
+                var boxes=new List<NumericUpDown>();for(int j=0;j<specs.Length;j++){var i=specs[j];var n=Numeric(i,current[j]);n.Dock=DockStyle.Top;boxes.Add(n);
                     t.Controls.Add(Style.Label(i.Name+"  "+i.Unit,14),0,j+2);t.Controls.Add(n,1,j+2);}
                 var hint=Style.Label("",12);t.Controls.Add(hint,0,7);t.SetColumnSpan(hint,2);
                 Action showRole=()=>{bool lamp=(string)role.SelectedValue=="lamp";boxes[2].Enabled=!lamp;t.GetControlFromPosition(0,2).Text=lamp?"Raf katı başına adet":"Cihaz adedi";
@@ -340,34 +344,6 @@ namespace HidroLab {
             }
         }
 
-        void ShowCalibrationDialog(){
-            using(var d=new Form{Text="Saha Kalibrasyonu (CSV Sıcaklık Karşılaştırması)",Font=Style.Font(13),Size=new Size(680,480),StartPosition=FormStartPosition.CenterParent,BackColor=Color.White,Padding=new Padding(12)}){
-                var root=Style.Table(1,3);Style.Row(root,40);Style.Row(root,46);Style.Row(root,-1);d.Controls.Add(root);
-                var bar=Bar();
-                var summary=Style.Label("Biçim: noktalı virgül + Türkçe ondalık (14:30;21,5) veya virgül + nokta (14.5,21.5). CSV yükleyin:",12,true);
-                var grid=Grid("Saat","Ölçülen (°C)","Model (°C)","Fark (°C)");
-                bar.Controls.Add(Small("CSV Yükle",110,()=>{
-                    using(var ofd=new OpenFileDialog{Filter="CSV (*.csv;*.txt)|*.csv;*.txt"}){
-                        if(ofd.ShowDialog(d)!=DialogResult.OK)return;
-                        var cal=CalibrationResult.CompareCsv(File.ReadAllText(ofd.FileName),energy);
-                        grid.Rows.Clear();
-                        foreach(var row in cal.Rows)grid.Rows.Add(Model.F(row.Item1),Model.F(row.Item2),Model.F(row.Item3),Model.F(row.Item3-row.Item2));
-                        string skipTxt=cal.SkippedRows.Count==0?"":"  ·  Reddedilen ("+cal.SkippedRows.Count+"): "+string.Join(", ",cal.SkippedRows.Take(3));summary.Text=(cal.Points==0?"Geçerli satır bulunamadı.":"Okunan: "+cal.Points+" nokta  ·  RMSE: "+Model.F(cal.RmseC)+" °C  ·  MAE: "+Model.F(cal.MaeC)+" °C  ·  Sapma: "+Model.F(cal.BiasC)+" °C")+skipTxt;
-                    }
-                }));
-                bar.Controls.Add(Small("Örnek CSV Kaydet",145,()=>{
-                    using(var sfd=new SaveFileDialog{Filter="CSV (*.csv)|*.csv",FileName="ornek_kalibrasyon.csv"}){
-                        if(sfd.ShowDialog(d)!=DialogResult.OK)return;
-                        var sb=new System.Text.StringBuilder("saat,sicaklik_C\n");
-                        for(int h=0;h<=24;h+=2)sb.AppendLine(h+","+energy.Indoor[Math.Min(96,h*4)].ToString("0.0",System.Globalization.CultureInfo.InvariantCulture));
-                        File.WriteAllText(sfd.FileName,sb.ToString(),System.Text.Encoding.UTF8);
-                        summary.Text="Örnek CSV kaydedildi: "+Path.GetFileName(sfd.FileName);
-                    }
-                }));
-                root.Controls.Add(bar,0,0);root.Controls.Add(summary,0,1);root.Controls.Add(grid,0,2);
-                d.ShowDialog(this);
-            }
-        }
         void CompareScenariosDialog(){
             using(var ofd=new OpenFileDialog{Title="Karşılaştırılacak senaryoyu seçin",Filter="Sera Stüdyosu (*.sera)|*.sera|Eski biçimler (*.hidro;*.json)|*.hidro;*.json"}){
                 if(ofd.ShowDialog(this)!=DialogResult.OK)return;
@@ -387,7 +363,10 @@ namespace HidroLab {
                         g.Rows.Add("Sezonluk verim",production.YieldText(production.Season.Low,production.Season.High),hr2.YieldText(hr2.Season.Low,hr2.Season.High),comparable?Model.F(hr2.Season.High-production.Season.High)+" kg (üst)":"—");
                         g.Rows.Add("Yıllık toplam verim",production.YieldText(production.Year.Low,production.Year.High),hr2.YieldText(hr2.Year.Low,hr2.Year.High),comparable?Model.F(hr2.Year.High-production.Year.High)+" kg (üst)":"—");
                         g.Rows.Add("Yıllık hasat turu",production.Year.Events.Count+" tur",hr2.Year.Events.Count+" tur",(hr2.Year.Events.Count-production.Year.Events.Count).ToString("+0;-0;0"));
-                        g.Rows.Add("Günlük elektrik",Kwh(energy.Total),Kwh(en2.Total),Model.F(en2.Total-energy.Total)+" kWh");
+                        var budget2=ElectricityCalendar.Calculate(s2,lay2);
+                        AddElectricComparison(g,"Açık gün başına elektrik",electricity.AverageOperatingDay,budget2.AverageOperatingDay);
+                        AddElectricComparison(g,"Sezonluk elektrik",electricity.Season.Total,budget2.Season.Total);
+                        AddElectricComparison(g,"Yıllık elektrik",electricity.Year.Total,budget2.Year.Total);
                         g.Rows.Add("Aylık elektrik",Kwh(energy.Monthly),Kwh(en2.Monthly),Model.F(en2.Monthly-energy.Monthly)+" kWh");
                         d.Controls.Add(g);d.ShowDialog(this);
                     }
@@ -410,7 +389,9 @@ namespace HidroLab {
                 sb.AppendLine("<tr><td>Yıllık uyum puanı (0–100)</td><td>"+(fit==null?"Geçersiz":fit.AnnualMeanScore+" / 100")+"</td></tr>");
                 sb.AppendLine("<tr><td>Sezonluk taze verim ("+s.Harvest.SeasonDays+" gün)</td><td>"+production.YieldText(production.Season.Low,production.Season.High)+"</td></tr>");
                 sb.AppendLine("<tr><td>Yıllık hasat planı / toplam verim</td><td>"+production.Year.Events.Count+" tur ("+production.Year.Complete+" parti) · "+production.YieldText(production.Year.Low,production.Year.High)+"</td></tr>");
-                sb.AppendLine("<tr><td>Günlük / Aylık elektrik ("+Ankara.Months[s.Month-1]+")</td><td>"+Kwh(energy.Total)+" / "+Kwh(energy.Monthly)+"</td></tr>");
+                sb.AppendLine("<tr><td>Günlük ortalama elektrik ("+electricity.OperatingDays+" açık gün)</td><td>"+Kwh(electricity.AverageOperatingDay.Value)+"</td></tr>");
+                sb.AppendLine("<tr><td>Sezonluk elektrik ("+s.Harvest.SeasonDays+" gün)</td><td>"+Kwh(electricity.Season.Total.Value)+"</td></tr>");
+                sb.AppendLine("<tr><td>Yıllık elektrik ("+electricity.Start.ToString("dd.MM.yyyy")+" – "+electricity.YearEnd.ToString("dd.MM.yyyy")+")</td><td>"+Kwh(electricity.Year.Total.Value)+"</td></tr>");
                 sb.AppendLine("<tr><td>Aylık elektrik duyarlılık bandı</td><td>"+Kwh(energy.MonthlyLow)+" – "+Kwh(energy.MonthlyHigh)+" (U ±%"+Model.F(s.House["uUncertainty"])+", ±"+Model.F(s.House["tempUncertainty"])+" °C)</td></tr>");
                 if(!s.Mushroom)sb.AppendLine("<tr><td>Terleme &amp; VPD (günlük)</td><td>"+Model.F(energy.TranspirationLitersPerDay)+" L/gün · "+Kwh(energy.LatentCool)+" gizli ısı · VPD "+Model.F(energy.IndoorVpdKpa)+" kPa</td></tr>");
                 else sb.AppendLine("<tr><td>Mantar solunum ısısı ve CO₂</td><td>"+Kwh(energy.MetabolicHeat)+" ısıl/gün · "+Model.F(energy.MetabolicCo2GramsPerHour)+" g CO₂/sa</td></tr>");
