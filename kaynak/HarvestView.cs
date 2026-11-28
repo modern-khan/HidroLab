@@ -1,0 +1,190 @@
+using System;
+using System.Drawing;
+using System.Drawing.Drawing2D;
+using System.Linq;
+using System.Windows.Forms;
+
+namespace HidroLab {
+    sealed class MetricCard : Control {
+        public string Caption="",Value="";
+        readonly Color accent,background;
+        readonly ToolTip tip=new ToolTip();
+        public MetricCard(Color ink,Color paper){accent=ink;background=paper;DoubleBuffered=true;ResizeRedraw=true;Dock=DockStyle.Fill;Margin=new Padding(3,0,3,0);}
+        public void Set(string caption,string value){Caption=caption;Value=value;AccessibleName=caption;AccessibleDescription=value;tip.SetToolTip(this,caption+"  ·  "+value);Invalidate();}
+        protected override void OnPaint(PaintEventArgs e){
+            var g=e.Graphics;g.Clear(background);
+            using(var p=new Pen(Color.FromArgb(210,222,216)))g.DrawRectangle(p,0,0,Math.Max(0,Width-1),Math.Max(0,Height-1));
+            using(var b=new SolidBrush(accent))g.FillRectangle(b,0,0,4,Height);
+            var caps=new Rectangle(12,4,Math.Max(1,Width-20),Math.Max(17,Height/3-2));
+            var val=new Rectangle(12,caps.Bottom,Math.Max(1,Width-20),Math.Max(19,Height-caps.Bottom-3));
+            var flags=TextFormatFlags.Left|TextFormatFlags.VerticalCenter|TextFormatFlags.NoPadding|TextFormatFlags.SingleLine|TextFormatFlags.EndEllipsis;
+            using(var f=Style.Font(13,true))TextRenderer.DrawText(g,Caption,f,caps,Style.Muted,flags);
+            float sz=Math.Min(25,Math.Max(18,val.Height-4));
+            while(sz>13){using(var f=Style.Font(sz,true)){if(TextRenderer.MeasureText(g,Value,f,Size.Empty,TextFormatFlags.NoPadding).Width<=val.Width)break;}sz--;}
+            using(var f=Style.Font(sz,true))TextRenderer.DrawText(g,Value,f,val,accent,flags);
+        }
+        protected override void Dispose(bool disposing){if(disposing)tip.Dispose();base.Dispose(disposing);}
+    }
+
+    sealed class YieldChart : Control {
+        HarvestResult data;
+        public YieldChart(){DoubleBuffered=true;ResizeRedraw=true;Dock=DockStyle.Fill;AccessibleName="Aylık hasat miktarı grafiği";}
+        public void Set(HarvestResult r){data=r;AccessibleDescription="Sezon verimi · "+r.YieldText(r.Season.Low,r.Season.High);Invalidate();}
+        protected override void OnPaint(PaintEventArgs e){
+            var g=e.Graphics;g.Clear(Color.FromArgb(246,249,244));if(data==null||Width<160||Height<76)return;
+            if(data.SuitabilityMissing){
+                using(var font=Style.Font(14,true))TextRenderer.DrawText(g,"Verim tahmini için ışık ölçümünü düzeltin.",font,ClientRectangle,Style.Ink,TextFormatFlags.HorizontalCenter|TextFormatFlags.VerticalCenter|TextFormatFlags.WordBreak);
+                return;
+            }
+            var fg=Color.FromArgb(37,102,77);var off=Color.FromArgb(134,160,170);
+            int x0=53,x1=Width-13,y0=24,y1=Height-25;
+            double max=Math.Max(.01,data.Months.Max(m=>m.Year.High));
+            double power=Math.Pow(10,Math.Floor(Math.Log10(max)));double ceiling=Math.Ceiling(max/power*2)*power/2;
+            using(var f=Style.Font(11))using(var b=new SolidBrush(Style.Muted))using(var line=new Pen(Style.Line)){
+                g.DrawString("kg",f,b,8,2);g.DrawString("■ Sezon içi",f,Brushes.DarkGreen,x0,2);g.DrawString("■ Sezon sonrası",f,Brushes.SlateGray,x0+88,2);
+                if(Width>410)g.DrawString("Sütunlar üst tahmini gösterir",f,b,x0+202,2);
+                for(int i=0;i<=2;i++){int y=y1-(y1-y0)*i/2;g.DrawLine(line,x0,y,x1,y);
+                    string tick=(ceiling*i/2).ToString(ceiling<1?"0.##":"#,##0.#",Model.Culture);
+                    TextRenderer.DrawText(g,tick,f,new Rectangle(0,y-9,x0-5,18),Style.Muted,TextFormatFlags.Right|TextFormatFlags.VerticalCenter|TextFormatFlags.NoPadding);}
+                float slot=(x1-x0)/(float)data.Months.Count;
+                for(int i=0;i<data.Months.Count;i++){var m=data.Months[i];float x=x0+slot*(i+.5f),bar=slot*.58f;
+                    float inH=(float)(m.Season.High/ceiling*(y1-y0)),outH=(float)(m.Year.High/ceiling*(y1-y0));
+                    using(var a=new SolidBrush(off))if(outH>0)g.FillRectangle(a,x-bar/2,y1-outH,bar,outH);
+                    using(var a=new SolidBrush(fg))if(inH>0)g.FillRectangle(a,x-bar/2,y1-inH,bar,inH);
+                    string label=m.Month.ToString(slot>=31?"MMM":"MM",Model.Culture);
+                    TextRenderer.DrawText(g,label,f,new Rectangle((int)(x-slot/2),y1+2,(int)slot+1,20),Style.Muted,TextFormatFlags.HorizontalCenter|TextFormatFlags.NoPadding|TextFormatFlags.SingleLine);
+                }
+            }
+        }
+    }
+
+    public sealed partial class StudioForm {
+        readonly MetricCard[] cards={
+            new MetricCard(Color.FromArgb(32,101,72),Color.FromArgb(233,243,230)),
+            new MetricCard(Color.FromArgb(127,82,42),Color.FromArgb(251,245,234)),
+            new MetricCard(Color.FromArgb(28,89,68),Color.FromArgb(240,247,241)),
+            new MetricCard(Color.FromArgb(46,83,91),Color.White),
+            new MetricCard(Color.FromArgb(45,79,112),Color.White)
+        };
+        readonly Panel harvestFields=new Panel();
+        readonly YieldChart yieldChart=new YieldChart();
+        readonly DataGridView yieldGrid=Grid("Ay","Sezon turu","Sezon ürünü","Yılda tur","Yıllık planda ürün");
+        readonly Label harvestTitle=Title("Üretim takvimi"),harvestDates=Style.Label("",13),
+            harvestSummary=Style.Label("",13,true);
+        readonly TableLayoutPanel harvestSplit=GridTable(60,40);
+        readonly Panel calendarPane=new Panel{Dock=DockStyle.Fill},editPane=new Panel{Dock=DockStyle.Fill};
+        readonly Button compactSwitch=Style.Button("Plan ayarları"),eventButton=Style.Button("Hasat tarihleri"),referenceButton=Style.Button("Veri ve yöntem");
+        readonly ToolTip harvestTips=new ToolTip();
+        HarvestResult production;bool settingsOnSmall;
+        void BuildHarvest(){
+            var root=Style.Table(1,2);Style.Row(root,42);Style.Row(root,-1);harvestPage.Controls.Add(root);
+            var toolbar=Style.Table(4,1);Style.Column(toolbar,100);
+            toolbar.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));toolbar.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));toolbar.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+            toolbar.Controls.Add(harvestTitle,0,0);int col=1;foreach(Button b in new[]{eventButton,referenceButton,compactSwitch}){b.Width=130;b.Height=32;b.Margin=new Padding(4,3,2,3);toolbar.Controls.Add(b,col++,0);}
+            root.Controls.Add(toolbar,0,0);root.Controls.Add(harvestSplit,0,1);harvestSplit.Controls.Add(calendarPane,0,0);harvestSplit.Controls.Add(editPane,1,0);
+            var sheet=Style.Table(1,4);sheet.Padding=new Padding(2,0,8,0);Style.Row(sheet,30);sheet.RowStyles.Add(new RowStyle(SizeType.Percent,38));
+            sheet.RowStyles.Add(new RowStyle(SizeType.Percent,62));Style.Row(sheet,58);calendarPane.Controls.Add(sheet);
+            sheet.SizeChanged+=(o,e)=>{
+                var row=sheet.RowStyles[1];
+                bool small=sheet.ClientSize.Height<305;
+                var kind=small?SizeType.Absolute:SizeType.Percent;
+                float height=small?84:38;
+                if(row.SizeType!=kind||row.Height!=height){row.SizeType=kind;row.Height=height;}
+            };
+            sheet.Controls.Add(harvestDates,0,0);sheet.Controls.Add(yieldChart,0,1);yieldGrid.AccessibleName="Aylık hasat çizelgesi";sheet.Controls.Add(yieldGrid,0,2);sheet.Controls.Add(harvestSummary,0,3);
+            yieldGrid.Columns[0].FillWeight=78;yieldGrid.Columns[1].FillWeight=63;yieldGrid.Columns[2].FillWeight=106;yieldGrid.Columns[3].FillWeight=63;yieldGrid.Columns[4].FillWeight=106;
+            yieldGrid.ColumnHeadersHeight=39;yieldGrid.ColumnHeadersDefaultCellStyle.WrapMode=DataGridViewTriState.True;
+            harvestFields.Dock=DockStyle.Fill;editPane.Controls.Add(harvestFields);
+            eventButton.Click+=(o,e)=>ShowHarvestEvents();referenceButton.Click+=(o,e)=>ShowHarvestReference();
+            compactSwitch.Click+=(o,e)=>{settingsOnSmall=!settingsOnSmall;FitHarvest();};
+            harvestSplit.SizeChanged+=(o,e)=>FitHarvest();
+        }
+        void FitHarvest(){
+            if(harvestSplit.Width<5)return;bool compact=harvestSplit.Width<885;
+            compactSwitch.Visible=compact;compactSwitch.Text=settingsOnSmall?"Takvime dön":"Plan ayarları";
+            bool singleEdit=compact&&settingsOnSmall;
+            calendarPane.Visible=!singleEdit;editPane.Visible=!compact||singleEdit;
+            var cols=harvestSplit.ColumnStyles;float left=compact?(singleEdit?0:100):60;
+            if(cols[0].Width!=left){harvestSplit.SuspendLayout();cols[0].Width=left;cols[1].Width=100-left;harvestSplit.ResumeLayout(true);}
+        }
+        void BindHarvest(){
+            var panel=new InputPane(harvestFields);var plan=s.Harvest;string key=HarvestPlan.Key(s);var p=HarvestCatalog.Data.Profiles[key];var v=plan.For(key);
+            panel.Group("Sezon ve işletme");
+            var date=new DateTimePicker{Format=DateTimePickerFormat.Custom,CustomFormat="dd.MM.yyyy",Dock=DockStyle.Fill,AccessibleName="Sezon başlangıcı",
+                MinDate=new DateTime(1900,1,1),MaxDate=new DateTime(9900,12,31),Value=plan.Start(),Font=Style.Font(13),Margin=new Padding(1,4,1,2)};
+            panel.Field("Sezon başlangıcı",date);date.ValueChanged+=(o,e)=>{plan.StartDate=date.Value.ToString("yyyy-MM-dd",System.Globalization.CultureInfo.InvariantCulture);RefreshProduction();};
+            panel.Number(new Input("season","Sezon uzunluğu","gün",1,365,1,180),plan.SeasonDays,x=>{plan.SeasonDays=(int)x;RefreshProduction();});
+            panel.Choice("Yıllık çalışma",new[]{Pair("full","Yıl boyu"),Pair("season","Yalnız sezonda")},plan.YearRound?"full":"season",x=>{plan.YearRound=x=="full";RefreshProduction();});
+            panel.Number(new Input("turn","Partiler arası hazırlık","gün",0,365,1,1),plan.Turnaround,x=>{plan.Turnaround=(int)x;RefreshProduction();});
+            panel.Group("Ürün takvimi");
+            panel.Note(p.Origin+" • "+p.Method,37);
+            if(p.Perennial)panel.Choice("Taçların durumu",new[]{Pair("new","Yeni dikim"),Pair("old","Hasada hazır")},v.Established?"old":"new",x=>{plan.Edit(key).Established=x=="old";BindHarvest();RefreshProduction();});
+            if(!(p.Perennial&&v.Established))panel.Number(new Input("first","İlk hasat günü","gün",1,1460,1,35),v.FirstDays,x=>{plan.Edit(key).FirstDays=(int)x;RefreshProduction();});
+            panel.Number(new Input("picks","Parti başına hasat turu","adet",1,366,1,1),v.Picks,x=>{plan.Edit(key).Picks=(int)x;RefreshProduction();});
+            panel.Number(new Input("gap","İki hasat arası","gün",1,365,1,7),v.Interval,x=>{plan.Edit(key).Interval=(int)x;RefreshProduction();});
+            panel.Group(s.Mushroom?"Kuru substrat ve taze verim":"Kapasite ve taze verim");
+            panel.Number(new Input("occupied","Dikim yerlerinin kullanımı","%",0,100,1,100),plan.Occupancy,x=>{plan.Occupancy=x;RefreshProduction();});
+            panel.Number(new Input("density","Yoğunluk sınırı","adet/m²",0,2000,.1,0),v.Density,x=>{plan.Edit(key).Density=x;RefreshProduction();});
+            if(s.Mushroom){
+                targetControls["harvestBatch"]=panel.Number(new Input("available","Partiye ayrılan kuru karışım","kg",.01,100000,.1,10),s.Fungus.Values["batchKg"],x=>{s.Fungus.Values["batchKg"]=x;LinkedRefresh();});
+                panel.Number(new Input("perunit","Kap başına kuru substrat","kg",.01,100,.05,.5),plan.DryPerUnit,x=>{plan.DryPerUnit=x;RefreshProduction();});
+                panel.Choice("Verim dayanağı",new[]{Pair("source","Yayın değeri"),Pair("record","Girilen parti BE")},v.MeasuredBE?"record":"source",x=>{plan.Edit(key).MeasuredBE=x=="record";BindHarvest();RefreshProduction();});
+            }
+            if(!s.Mushroom||!v.MeasuredBE){
+                string label=s.Mushroom?"Biyolojik etkinlik":"Parti toplamı",unit=s.Mushroom?"%":"g/bitki";
+                double max=s.Mushroom?2000:200000;
+                var low=panel.Number(new Input("low",label+" alt",unit,0,max,.1,0),v.Low,x=>{var edit=plan.Edit(key);edit.Low=x;RefreshProduction();});
+                var high=panel.Number(new Input("high",label+" üst",unit,0,max,.1,0),v.High,x=>{var edit=plan.Edit(key);edit.High=x;RefreshProduction();});
+                // A range is edited without replacing a user's opposite bound.
+                low.Maximum=high.Value;high.Minimum=low.Value;
+                low.ValueChanged+=(o,e)=>high.Minimum=low.Value;high.ValueChanged+=(o,e)=>low.Maximum=high.Value;
+            }
+            panel.Number(new Input("loss","İlave ürün kaybı","%",0,100,1,0),plan.Loss,x=>{plan.Loss=x;RefreshProduction();});
+            panel.Note("Yoğunluk 0 olduğunda yer sayısını sera planı belirler.",43);
+            var reset=Small("Türün yayın değerlerine dön",210,()=>{plan.Overrides.Remove(key);BindHarvest();RefreshProduction();});reset.Dock=DockStyle.Fill;panel.Wide(reset,36);
+        }
+        void RefreshProduction(){
+            if(binding||layout==null)return;production=Harvest.Estimate(s,layout,fit);var p=s.Harvest;var r=production;
+            string key=HarvestPlan.Key(s),name=s.Mushroom?Mycology.Profiles[key].Name:Model.Data.plants[key].name;
+            cards[0].Set("Sezonluk verim",r.YieldText(r.Season.Low,r.Season.High));
+            cards[1].Set("Yıllık hasat",r.Year.Events.Count+" tur · "+r.Year.Complete+" parti");
+            cards[2].Set("Yıllık toplam verim",r.YieldText(r.Year.Low,r.Year.High));
+            cards[3].Set("Yıllık uyum puanı",layout.Sites==0?"Yer yok":fit==null?"Geçersiz":fit.AnnualMeanScore+" / 100");
+            cards[4].Set(Ankara.Months[s.Month-1]+" · İlk gün elektriği",Kwh(energy.Total));
+            harvestTitle.Text=name+" • Hasat planı";harvestDates.Text=r.Start.ToString("d MMM yyyy",Model.Culture)+" – "+r.SeasonEnd.ToString("d MMM yyyy",Model.Culture)+"   ·   "+p.SeasonDays+" gün   ·   "+(p.YearRound?"Yıl boyu işletme":"Yalnız seçili sezon");
+            yieldChart.Set(r);yieldGrid.Rows.Clear();
+            foreach(var m in r.Months)yieldGrid.Rows.Add(m.Month.ToString("MMM yyyy",Model.Culture),m.Season.Events.Count,r.YieldText(m.Season.Low,m.Season.High),m.Year.Events.Count,r.YieldText(m.Year.Low,m.Year.High));
+            yieldGrid.ClearSelection();
+            string cap=r.Planted.ToString("N0",Model.Culture)+(s.Mushroom?" kap  ·  "+Model.F(r.DryKg)+" kg kuru substrat":" bitki")+"/parti";
+            harvestSummary.Text=cap+"   •   Sezonda "+r.Season.Events.Count+" tur   •   Yılda "+r.Year.Complete+" tam parti\n"+
+                (r.Year.Events.Count>0?"Planlanan ilk hasat "+r.Year.Events[0].Date.ToString("dd MMM yyyy",Model.Culture)+"   •   Yıllık taze ürün "+r.YieldText(r.Year.Low,r.Year.High):r.Planted==0?"Üretime ayrılan yer veya substrat tam birime yetmiyor.":"İlk hasat işletmenin açık olduğu günlerin dışında kalıyor.");
+            harvestTips.SetToolTip(harvestSummary,harvestSummary.Text);eventButton.Enabled=r.Year.Events.Count>0;
+        }
+        void ShowHarvestEvents(){
+            using(var d=HarvestDialog("Hasat tarihleri")){
+                var grid=Grid("Tarih","Parti","Partideki tur","Dönem","Taze ürün");d.Controls.Add(grid);
+                foreach(var e in production.Year.Events)grid.Rows.Add(e.Date.ToString("dd MMM yyyy",Model.Culture),e.Batch,e.Pick,e.Date<=production.SeasonEnd?"Sezon":"Sezon sonrası",production.YieldText(e.Low,e.High));
+                d.ShowDialog(this);
+            }
+        }
+        Form HarvestDialog(string title){return new Form{Text=title,Font=Style.Font(14),Size=new Size(725,505),MinimumSize=new Size(435,300),ShowInTaskbar=false,StartPosition=FormStartPosition.CenterParent,Padding=new Padding(12),BackColor=Color.White};}
+        void ShowHarvestReference(){
+            string key=HarvestPlan.Key(s);var profile=HarvestCatalog.Data.Profiles[key];var v=s.Harvest.For(key);var r=production;
+            using(var d=HarvestDialog("Hasat verileri ve yöntem")){
+                var txt=new RichTextBox{Dock=DockStyle.Fill,ReadOnly=true,DetectUrls=true,BackColor=Color.White,BorderStyle=BorderStyle.None,Font=Style.Font(15)};
+                string name=s.Mushroom?Mycology.Profiles[key].Name:Model.Data.plants[key].name;
+                string mass=s.Mushroom?"Taze ürün = kap sayısı × kap başına kuru kg × biyolojik etkinlik / 100.":"Taze ürün = kullanılabilen bitki sayısı × bitki başına tam parti gramı / 1000.";
+                txt.Text=name+" • "+profile.Method+"\n\n"+profile.Note+"\n\n"+
+                    "Yayın profili    "+profile.Values.FirstDays+" gün • tam partide "+Model.F(profile.Values.Low)+"–"+Model.F(profile.Values.High)+(s.Mushroom?" % BE":" g/bitki")+
+                    "\nGeçerli ayar    "+(s.Harvest.Overrides.ContainsKey(key)?"Bu senaryoda düzenlendi.":"Yayın ve açıklanan takvim varsayımları.")+"\n\n"+
+                    mass+" Yoğunluk sınırı raf yüzeyine uygulanır. Geometri, doluluk ve mantarda partiye ayrılan kuru substrat kullanılabilen yer sayısını sınırlar. İlave kayıp son kütleden düşülür.\n\n"+
+                    "Sezon    "+r.Start.ToString("dd.MM.yyyy")+" – "+r.SeasonEnd.ToString("dd.MM.yyyy")+"\nYıllık dönem    "+r.Start.ToString("dd.MM.yyyy")+" – "+r.YearEnd.ToString("dd.MM.yyyy")+
+                    "\nBir tur aynı partideki tüm yerlerin tek toplamasıdır. İlk gün 1 sayılır. Bir parti son turunda tamamlanır. Takvim partileri peş peşe yerleştirir. Yılın yalnız bir bölümünde işletme seçilirse kalan günlerde üretim sıfırdır.\n\n"+
+                    ((profile.Shares!=null&&profile.Shares.Length==v.Picks)?"Partinin taze kütlesi kaynakta bildirilen dalga paylarıyla bölünür.":"Tam parti kütlesi toplama turlarına eşit bölünür. Dağılım bir planlama varsayımıdır.")+
+                    " Her hasat turunun kütlesi, o ayın simüle edilen uygunluk yüzdesiyle (aylık uyum % / 100) ölçeklenir; bu doğrusal bir ön tasarım yaklaşımıdır. Çeşit, ışık, sıcaklık ve işletme kayıpları gerçek hasadı etkiler.\n\n"+
+                    string.Join("\n\n",profile.Sources.Select(id=>string.Join("\n",HarvestCatalog.Data.Sources[id])));
+                txt.LinkClicked+=(o,e)=>OpenLink(e.LinkText);d.Controls.Add(txt);d.ShowDialog(this);
+            }
+        }
+    }
+}

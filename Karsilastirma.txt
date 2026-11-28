@@ -1,0 +1,66 @@
+HidroLab • Ankara Sera Stüdyosu
+İki Windows uygulamasının 10 ölçütte karşılaştırması
+
+İncelenen A, masaüstünden verilen HidroLab.exe (8.779.264 bayt, SHA-256 93873737FE0B474E9B000D2A895526AEB26C0A71C8C0C4C73096663A63C098F2). İncelenen B, proje klasörünün önceki HidroLab.exe sürümü (8.735.232 bayt, SHA-256 A03DF100CABFDDEB4FA7CBEF8CFB6FF52270E0884164E67DC0644228F287A015). A'nın gömülü katalogları, form/metotları ve senaryo alanları statik olarak incelendi. B için ayrıca proje kaynak kodu incelendi. Aşağıdaki değerlendirme gözlenen yetenekleri kapsar. Saha verisiyle doğrulanmış bir verim veya enerji başarım puanı verilmemiştir.
+
+1. Bitki çeşitliliği ve profil kapsamı
+A, 22 tür profili sunuyor. B, 15 tür ve üç hidroponik sistem sunuyor. A’nın çeşitliliği üstün. Yeni sürümde 25 bitki var. Dereotu, kuşkonmaz ve kahverengi hardal her iki kataloğa göre yeni. Dereotunda NFT deneyindeki yüksek ışık uygulaması, kişnişte Virginia Tech tür önerisi, hardalda yayımlanmış NFT deneyi kullanılıyor. Ortam koşulları aynı tutularak türler karşılaştırılabiliyor.
+
+2. Mantar türü ve gelişim evresi
+A’da yedi mantar, misel ve meyve gövdesi evreleri var. B’de mantar kataloğu bulunmuyor. A bu ölçütte daha kapsamlı. Yeni sürüm maitake ile sekiz türe ulaşıyor. Bir türün yalnız sıcaklık referansı biliniyorsa yüzde yanında değerlendirilen ölçüt sayısı gösteriliyor.
+
+3. Bilimsel izlenebilirlik ve uygunluk puanı
+Her iki uygulamada kaynak adları ve aralıklar var. A'daki bazı mantar nemi, hava değişimi ve substrat aralıklarının referansı genel bir sayfa. B, DLI ve su hedeflerinin kapsamını daha açık anlatıyor. Yeni sürümde mantar hedefi, evresi ve kaynak bağlantısı aynı satırda. Tür deneyi, genel besin reçetesi, iklim normali ve kullanıcı varsayımı ayrı tanımlı. Bir yüzde, senaryonun referansla uyuşmasını ölçer. Bitki ve mantar yüzdeleri farklı yöntemlerle hesaplanır.
+
+4. Besin, substrat ve hasat hesabı
+Her ikisi suda başlangıç minerallerini ve gübre eklemesini işliyor. A ayrıca mantarda parti ve biyolojik etkinlik hesabı içeriyor. Yeni sürüm gübrede element kütle dengesini, mantarda kuru karışım paylarını ve ölçülen biyolojik etkinliği koruyor. Hasat ve kuru substrat kütleleri aynı partiye ait olmalı. Başlangıç nemi için istiridye mantarındaki saman peleti çalışmasının kapsamı gözetiliyor.
+
+5. Armatür ve mesafe
+Her iki uygulama dokuz bitki ışık kaynağı, doğrudan ölçüm ve mesafe tabanlı seçenekler sunuyor. B, iki ölçüm yüksekliği dışında yapılan tahmini engelliyor. Yeni sürüm bu kontrolü koruyor. Ayarlanabilir LED panel, modüler LED tavan dizisi ve tek COB spotla 12 kaynak seçilebiliyor. LED dizileri için yaprak hizasındaki ölçüm veya iki yükseklikte kalibrasyon kullanılıyor. Raf kat yüksekliği, ürün yüksekliği ve fiziksel armatür boşluğu birlikte denetleniyor. Priz gücü ve foton ölçümü ayrı girdiler.
+
+6. Senaryonun tekrar kullanılabilirliği
+A bitki ve mantar ayarlarını, B sürümlü bitki senaryolarını kaydediyor. Yeni sürüm tek bir .sera dosyasında tür, evre, sera, cihazlar ve iklim ayarlarını birlikte saklıyor. Eski proje ve ekli uygulamanın .hidro biçimleri içe aktarılabiliyor. Önceki dosyalarda bulunmayan sera ve cihaz bilgileri açılış örneğinden tamamlanıyor.
+
+7. Üç boyutlu inceleme
+A, tür/sistem şemaları ile vektör bitki ve mantar çizimleri içeriyor. B’de bitki ve sistem için gömülü çizimler var. İkisinde de seranın ölçülerine bağlı bir kamera saptanmadı. Yeni sürüm gerçek boyutlu üç boyutlu koordinatları döndürerek yansıtıyor. Üstten ve eğik görünüm geçişi, yakınlaştırma ve klavye ile döndürme var. Yaprak ve ürünler örneklenerek çiziliyor.
+
+8. Raf, hat ve üretim kapasitesi
+A ve B’de yetiştirme sistemi seçiliyor. Sera ölçüsü, geçiş alanı veya istenen ile sığan raf sayısı hesaplanmıyor. Yeni sürüm kenar boşluğu, iki yönlü geçiş, kat aralığı ve saçak yüksekliğiyle kullanılabilen rafları buluyor. NFT kanalı, DWC sırası, damlama hattı ve mantar blok sırası birbirinden ayrılıyor. Sonuç geometrik yer kapasitesi. İşçilik, zemin taşıması, erişim yönetmeliği ve beklenen hasat ayrı incelemeler gerektirir.
+
+9. Ankara iklimi ve hedef sıcaklığa erişim
+A ve B’de iç ortam sıcaklığı bir senaryo girdisi. İkisinde de Ankara dış iklimine bağlı geçici ısı hesabı saptanmadı. Yeni sürüm MGM aylık sıcaklık normallerini ve Ankara’nın 14 yıllık ışınım ortalamasını kullanıyor. Başlangıç sıcaklığı, termal kütle, örtü, sızıntı ve cihaz kapasitesi hedefe erişim süresini ve o ana kadarki iklimlendirme elektriğini değiştiriyor. Kapasite yetersizse erişilemeyen hedef ve oluşan sıcaklık gösteriliyor.
+
+10. Toplam elektrik ve bileşenler
+İlk iki uygulamada cihazların priz gücüyle günlük elektrik bütçesi saptanmadı. Yeni sürüm her cihaz için adet × elektrik gücü × çalışma süresini kullanıyor. Armatür adedi kullanılabilen raf katlarıyla çarpılıyor. NFT pompasında ayrıca istenen toplam kanal debisi, toplam dinamik basma yüksekliği ve prizden suya verimle güç hesaplanabiliyor. Isıl yük COP ile elektrik tüketimine çevriliyor. Elektrik çizelgesi ısıtma, soğutma, aydınlatma, pompalar, iki fan türü, nemlendirici, otomasyon ve ek cihazları içeriyor. Aylık hesapta ilk çalıştırma bir kez yapılıyor.
+
+Modelin dayanakları ve sınırları
+Ana ekrandaki uygunluk yüzdesi, ilk günün 96 çeyrek saatinde simüle edilen ortalama iç sıcaklıkla hesaplanan uygunluk puanlarının zaman ortalamasıdır. Diğer yetiştirme girdileri senaryodaki değerlerinde kalır. Yetiştirme tablosunda termostata girilen sıcaklık altındaki ayrı referans puanı ve ürünün sıcaklık aralığında geçirilen süre gösterilir. Deneydeki sabit sıcaklık referansı dar olduğunda bu süre de dar bir aralığı ölçer.
+
+Ankara sıcaklığı, MGM 1991–2020 normalleri. Yatay güneş ışınımı, Measurement of Solar Radiation in Ankara, Turkey, Tablo 1, Ankara 14 yıllık ortalama satırı. İki seri farklı dönemlere ait. Temsilî günde sıcaklık aylık ortalama, ortalama en düşük ve ortalama en yükseği korur. En düşük 03.00, en yüksek 15.00 ve güneş öğlesi her ay için boylam farkı (Ankara 32,86°D, saat dilimi 45°D) ve denklem zamanı ile hesaplanır. Gündüz süresi FAO-56 Denklem 24–25 ve 34 ile hesaplanır. Gün ışınımı gündüze sinüs eğrisi ile dağıtılır.
+https://www.mgm.gov.tr/veridegerlendirme/Il-ve-Ilceler-Istatistik.aspx?k=H&m=ANKARA
+https://dergipark.org.tr/tr/download/article-file/400732
+https://www.fao.org/4/x0490e/x0490e07.htm
+
+Duyulur ısı dengesi. Örtü iletimi U × alan × sıcaklık farkı. Hava değişimi ρ × cp × hava debisi × sıcaklık farkı. Model dış hava sızıntısını ve zamanlanan egzoz fanını toplar. Zemin için ayrı U ve sıcaklık kullanılır. Tek hacmin ısı kapasitesi sera havası ve girilen su eşdeğeri kütleden oluşur. Sabit yaklaşık değerler ρhava = 1,10 kg/m³, cp,hava = 1005 J/kgK, cp,su = 4180 J/kgK. Beş dakikalık aralıklarda sabit kabul edilen yükler için sıcaklık analitik olarak ilerletilir. Aylık sonuçta aynı temsilî gün, önceki günün son sıcaklığı ile tekrarlanır. Şubat 28 gündür.
+ASAE EP406.4, Tablo 1 ve 2, örtü ve sızıntı. Çift polietilen 4,0 W/m²K, kızılötesi engelleyici çift polietilen 2,8 W/m²K, tek plastik 6,2 W/m²K.
+https://ceac.arizona.edu/sites/default/files/asae_-_heating_ventilating_and_cooling_greenhouses.pdf
+
+NFT için toplam debi = sığan su kanalı sayısı × tek kanal debisi. Alternatif pompa elektrik gücü ρgQH/η ile hesaplanır. Q, m³/s cinsindendir. H toplam dinamik basma yüksekliğidir ve boru sürtünmesini de içermelidir. Girilen toplam debi çalışır durumdaki tesisatın tasarım debisidir. Birden fazla pompanın eşit debi paylaştığı kabul edilir. Çalışma saati tüketimi belirler. İmalatçı eğrisiyle çalışma noktası ve gerçek debi ayrıca doğrulanabilir.
+https://content.ces.ncsu.edu/pumping-plant-performance
+
+Net güneş kazancı yüzdesi örtü, gölgeleme ve güneş enerjisinin duyulur ısıya dönüşen payını birleştirir. Cihaz etiket gücü, çalışma saati, ısıya dönüşen pay, COP, zemin ve etkin kütle değiştirilebilir proje varsayımlarıdır. Bağıl nem ve CO₂ ürün uygunluğunda kullanılır. Bitki terleme gizli ısısı ve mantar metabolik solunum ısısı birinci derece yaklaşıklıklarla enerji dengesine dahil edilir (bkz. METHODS.md); tam VPD/yoğuşma su dengesi, rüzgâr darbeleri, ısıl köprüler ve raflar arası sıcaklık farkı ise dinamik olarak çözülmez. Tüketim bir ön tasarım tahminidir. Sıcaklık ve sayaç kayıtlarıyla saha kalibrasyonu yapılmalıdır.
+
+Mantar iklimi ve evreler
+https://doi.org/10.1007/s42452-025-07517-w
+https://pmc.ncbi.nlm.nih.gov/articles/PMC3730573/
+https://doi.org/10.4489/MYCO.2004.32.1.011
+https://doi.org/10.2478/fhort-2023-0002
+
+Yeni bitki koşulları. Kontrollü ortam deneylerinin hedefleri çeşit ve evreye bağlıdır. Genel mineral reçeteleri ayrıca etiketlenmiştir. Tüm bitki satırlarının kaynakları bitki ayrıntılarında bulunur.
+https://doi.org/10.3390/agronomy9070389
+https://doi.org/10.3390/ai5030073
+https://doi.org/10.1371/journal.pone.0294905
+https://doi.org/10.3390/foods14111872
+https://doi.org/10.1007/s13580-018-0048-5
+https://doi.org/10.3390/plants12203622
+https://doi.org/10.3390/agronomy16191905

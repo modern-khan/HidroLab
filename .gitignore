@@ -1,0 +1,8 @@
+*.exe
+Windows/
+build/
+pilot/
+*.sera
+*.hidro
+Hasat-plani.png
+Inceleme.txt
