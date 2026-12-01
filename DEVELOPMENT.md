@@ -1,0 +1,30 @@
+# HidroLab · Geliştirici notları
+
+Windows Forms uygulaması .NET Framework derleyicisiyle oluşturulur. PowerShell 7 ile proje kökünden çalıştırın.
+
+```powershell
+./kaynak/build.ps1
+./kaynak/build_tests.ps1
+```
+
+Sürüm, bilimsel katalogdaki modelVersion ve dataVersion birleşimidir. Derleme şemayı doğrular, kaynakları EXE içine gömer. Testler dağıtılan EXE'ye bağlanır ve aynı dizinde Model-karti.txt oluşturur. Kartta EXE SHA256 özeti yer alır. Yerel commit kancası hazırlanan dosyaların bir kopyasında aynı kontrolleri çalıştırır. Yeni klonda etkinleştirmek için `git config core.hooksPath .githooks` kullanılır. Windows CI tanımı .github/workflows/windows.yml içindedir.
+
+Katalogdaki sayılar birim, aralık, belirsizlik ve kaynakla tanımlıdır. Birincil ölçüm, grup aktarımı ve planlama varsayımını ayırın. Varsayılanları değiştirirken veri sürümünü güncelleyin. Bitki/mantar profillerinin, fiziksel integrallerin, tarih aralıklarının ve dosya geçişlerinin testleri tests altında ve kaynak/HidroLabTests.cs içindedir. Format 6 yeni ekonomi ve biyofizik tercihlerini saklar. Sürüm 3–5 dosyaları okunurken uygun varsayılanlar eklenir.
+
+## İklim arşivini üretme
+
+NOAA GSOD Global Hourly istasyonlarından türetilmiş yıllık CSV dosyalarını `gsod-İSTASYON-YIL.csv` adıyla ve NASA POWER JSON yanıtlarını `hidrolab-power-İL.json` adıyla aynı dizine koyun. NASA sorgusunda parametre ALLSKY_SFC_SW_DWN, community RE, time-standard UTC, start 19910101, end 20201231, format JSON seçilir. Noktalar (en, boy) Ankara (40.1281, 32.9951), Antalya (36.8987, 30.8005), İzmir (38.2924, 27.1570), Konya (37.9790, 32.5619), İstanbul (40.9769, 28.8146) şeklindedir. Günlük sıcaklık ve çiy noktası ortalamalarının her birinde en az dört gözlem ve geçerli günlük uçlar gerekir. Boş ışınım değerleri elenir. Isı 0,1 °C, güneş 0,0001 kWh/m² çözünürlüğünde saklanır. [GSOD](https://www.ncei.noaa.gov/products/land-based-station/global-summary-of-the-day), [NASA POWER API](https://power.larc.nasa.gov/docs/services/api/temporal/daily/).
+
+```powershell
+node ci/pack-weather.mjs C:/veri/iklim kaynak/assets/daily-weather.gz
+```
+
+## Bağımsız pilot
+
+Sıcaklık, bağıl nem veya elektrik sayacının tarihli ölçümlerini ve ölçülen sera ayarlarını verin. Bir dosyadaki tanınan sütunlar ayrı ayrı değerlendirilir. Nem ve elektrik için hata kendi biriminde, elektrik için toplamdaki yüzde sapma da raporlanır. Kalibrasyon için kullanılan dosya ve dönem pilotla örtüşemez. Saat ayarları ve kabul eşiği parametrelerle değiştirilebilir. Varsayılan RMSE eşiği 1,5 °C proje tercihidir. Ölçüm yoksa kartın saha bölümünde durum açıkça bildirilir.
+
+```powershell
+./kaynak/build_tests.ps1 -PilotCsv C:/olcum/pilot.csv -PilotScenario C:/olcum/tesis.sera -MaxPilotRmse 1.5
+```
+
+pilot/olcum.csv ile pilot/tesis.sera birlikte mevcutsa test bunları kendiliğinden kullanır. Dosyalar sürüm kontrolü dışında kalır. Sentetik test verisi bağımsız saha ölçümü olarak kaydedilmez.

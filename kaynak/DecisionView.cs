@@ -1,0 +1,137 @@
+using System;
+using System.Collections.Generic;
+using System.Drawing;
+using System.IO;
+using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
+using System.Windows.Forms;
+
+namespace HidroLab {
+    public sealed partial class StudioForm {
+        readonly TabPage financePage=new TabPage("Ekonomi");
+        readonly DataGridView financeTotals=Grid("Kalem","Tutar veya sonuç");
+        readonly DataGridView cashGrid=Grid("Dönem","Satılan kg","Gelir TL","İşletme TL","Borç TL","Yenileme TL","Net nakit TL");
+        FinanceRisk latestFinanceRisk;int financeSeed;
+        readonly Label financeInfo=Style.Label("",13);
+        static string Amt(double value){return double.IsNaN(value)||double.IsInfinity(value)?"—":value.ToString("N2",Model.Culture);}
+        static TabPage Page(TabControl tabs,string title,Control content){
+            var p=new TabPage(title){Padding=new Padding(5),BackColor=Color.White};tabs.TabPages.Add(p);content.Dock=DockStyle.Fill;p.Controls.Add(content);return p;
+        }
+        void BuildFinance(){
+            var t=Style.Table(1,3);Style.Row(t,45);Style.Row(t,52);Style.Row(t,-1);financePage.Controls.Add(t);
+            var bar=Bar();bar.Controls.Add(Small("Fiyat ve giderler",137,EditFinance));bar.Controls.Add(Small("Kârlılık riski",117,()=>DecisionRuns(false)));
+            bar.Controls.Add(Small("Tasarım araması",138,()=>DecisionRuns(true)));bar.Controls.Add(Small("Senaryo kıyası",126,CompareScenariosDialog));t.Controls.Add(bar,0,0);
+            t.Controls.Add(financeInfo,0,1);var pages=new TabControl{Dock=DockStyle.Fill};Page(pages,"Yatırım ve sonuçlar",financeTotals);Page(pages,"Aylık nakit akışı",cashGrid);t.Controls.Add(pages,0,2);
+        }
+        void RefreshFinance(){
+            latestFinanceRisk=null;financeTotals.Rows.Clear();cashGrid.Rows.Clear();
+            if(energy.BioYear==null){financeInfo.Text="Ekonomi için Biyofizik → Model ayarları üzerinden Model 8 seçin.";return;}
+            var f=FinanceResult.Calculate(s,energy.BioYear);var inv=f.Investment;var q=s.Finance.Quote(s);
+            financeInfo.Text=q==null?"Bu ürün için satış fiyatı girin. Yatırım ve giderler aşağıda.":!f.HasPrice?"Ürün ve gelir için ışık ölçümü gerekli.":(q.Source=="c.hal"?"12 Kasım 2026 Ankara hal bülteni":"Kullanıcı satış fiyatı")+" · "+Amt(q.Low)+"–"+Amt(q.High)+" TL/"+q.Unit+" · "+s.Finance.Rates["horizon"]+" yıllık sabit satın alma gücüyle hesap";
+            Action<string,double> money=(label,n)=>financeTotals.Rows.Add(label,Amt(n)+" TL");
+            money("Başlangıç yatırımı",inv.Total);money("Sera / örtü / montaj",inv.Shell);money("Raflar",inv.Racks);money("Aydınlatma",inv.Lights);money("Pompalar",inv.Pumps);money("İklimlendirme",inv.Climate);money("Diğer yatırım",inv.Extra);
+            money("Başlangıç kredisi",f.Loan);money("Başlangıç özkaynağı",inv.Total-f.Loan);
+            var ms=f.Months;money("Yıl · elektrik",ms.Sum(m=>m.Power));money("Yıl · su",ms.Sum(m=>m.Water));money("Yıl · gübre",ms.Sum(m=>m.Fertilizer));
+            money("Yıl · tohum veya fide",ms.Sum(m=>m.Seed));money("Yıl · substrat",ms.Sum(m=>m.Substrate));money("Yıl · işçilik",ms.Sum(m=>m.Labour));
+            money("Yıl · bakım ve diğer gider",ms.Sum(m=>m.Maintenance+m.Other));money("Yıllık doğrusal amortisman",ms.Sum(m=>m.Depreciation));
+            money("Yıllık satış geliri",ms.Sum(m=>m.Revenue));money("Faaliyet nakdi (finansman öncesi)",f.OperatingProfit);money("Vergi öncesi muhasebe sonucu",f.AccountingProfit);money("Özkaynak net bugünkü değeri (NPV)",f.Npv);
+            financeTotals.Rows.Add("Özkaynak iç verim oranı (IRR)",double.IsNaN(f.Irr)?"Tek bir oran hesaplanamadı":Amt(f.Irr)+" %");
+            financeTotals.Rows.Add("Basit geri ödeme",double.IsNaN(f.Payback)?"Dönem içinde karşılanmadı / veri yok":Amt(f.Payback)+" yıl");
+            financeTotals.Rows.Add("İşletme başa baş fiyatı",Amt(f.BreakEven)+" TL / birinci kalite eşdeğer kg");
+            foreach(var m in f.Projection)cashGrid.Rows.Add(m.Start.ToString("dd.MM.yyyy"),Amt(m.Sold),Amt(m.Revenue),Amt(m.Operating),Amt(m.Debt),Amt(m.Renewal),Amt(m.Net));
+        }
+        void AppendFinanceReport(System.Text.StringBuilder report){
+            var f=FinanceResult.Calculate(s,energy.BioYear);
+            report.Append("<h2>Ekonomi</h2><p>Sabit satın alma gücüyle ").Append(s.Finance.Rates["horizon"]).Append(" yıl · başlangıç yatırımı ").Append(Amt(f.Investment.Total)).Append(" TL.");
+            if(f.HasPrice)report.Append(" İlk yıl satış geliri ").Append(Amt(f.Months.Sum(x=>x.Revenue))).Append(" TL · özkaynak NPV ").Append(Amt(f.Npv)).Append(" TL.");
+            else report.Append(" Gelir hesabı için geçerli ürün miktarı ve satış fiyatı gerekir.");
+            report.Append("</p>");
+            if(latestFinanceRisk!=null)report.Append("<p>").Append(latestFinanceRisk.Years).Append(" sentetik yılda, tohum ").Append(financeSeed)
+                .Append(" · pozitif NPV olasılığı %").Append(Amt(latestFinanceRisk.Probability)).Append(" · NPV P10 / medyan / P90 (TL) ")
+                .Append(string.Join(" / ",latestFinanceRisk.Npv.Select(Amt))).Append("</p>");
+        }
+        void EditFinance(){
+            using(var d=HarvestDialog("Ekonomi · fiyatlar ve işletme varsayımları")){
+                d.Size=new Size(820,620);var t=Style.Table(1,2);Style.Row(t,-1);Style.Row(t,42);d.Controls.Add(t);
+                var pages=new TabControl();t.Controls.Add(pages,0,0);pages.Dock=DockStyle.Fill;
+                var plan=s.Snapshot().Finance;var original=plan.Quote(s);var q=original==null?new MarketQuote():original.Copy();bool priceEdited=false;
+                var pricePanel=new Panel();Page(pages,"Ürün ve satış",pricePanel);var sale=new InputPane(pricePanel);
+                sale.Group("Satış fiyatı · "+(original==null?"Fiyat girilmesi gerekiyor":original.Source=="c.hal"?"Ankara Toptancı Hali, 12 Kasım 2026":"Kullanıcı kaydı"));
+                sale.Choice("Satış birimi",new[]{"kg","adet","bağ","paket"}.Select(x=>Pair(x,x)),q.Unit,x=>{q.Unit=x;priceEdited=true;});
+                sale.Number(new Input("q1","Alt fiyat","TL/satış birimi",0,1e7,.01,0),q.Low,x=>{q.Low=x;priceEdited=true;});
+                sale.Number(new Input("q2","Üst fiyat","TL/satış birimi",0,1e7,.01,0),q.High,x=>{q.High=x;priceEdited=true;});
+                sale.Number(new Input("size","Bir satış biriminin kütlesi","kg",.0001,1000,.001,1),q.UnitKg,x=>{q.UnitKg=x;priceEdited=true;});
+                sale.Choice("Satış kanalı",new[]{Pair("wholesale","Toptancı hali"),Pair("direct","Doğrudan satış"),Pair("contract","Sözleşmeli satış")},plan.Channel,x=>plan.Channel=x);
+                var ratesPanel=new Panel();Page(pages,"Maliyet ve finansman",ratesPanel);var rates=new InputPane(ratesPanel);
+                var sources=Grid("Girdi","Kaynak veya varsayım");Page(pages,"Fiyatların dayanağı",sources);
+                var refs=new List<string>();foreach(var p in Catalog.Inputs("finance")){
+                    var par=Catalog.Data.parameters["finance."+p.Key];bool market=new[]{"quality","second","demand","demandSpread","wholesale","direct","contract"}.Contains(p.Key);
+                    if(p.Key=="shell")rates.Group("Başlangıç yatırımı");if(p.Key=="electric")rates.Group("İşletme");if(p.Key=="horizon")rates.Group("Analiz ve kredi");
+                    (market?sale:rates).Number(p,plan.Rates[p.Key],v=>plan.Rates[p.Key]=v);
+                    var cite=Catalog.Data.sources[par.source];sources.Rows.Add(p.Name,cite.title);refs.Add(cite.url);
+                }
+                if(original!=null&&original.Source=="c.hal"){sources.Rows.Add("Ürün fiyatı",Catalog.Data.sources["c.hal"].title);refs.Add(Catalog.Data.sources["c.hal"].url);}
+                sources.CellDoubleClick+=(o,e)=>{if(e.RowIndex>=0&&!string.IsNullOrEmpty(refs[e.RowIndex]))OpenLink(refs[e.RowIndex]);};
+                var bar=Bar();var ok=Small("Senaryoya uygula",151);bar.Controls.Add(ok);var note=Style.Label("Kaynaklar Fiyatların dayanağı sekmesindedir.",12);bar.Controls.Add(note);t.Controls.Add(bar,0,1);
+                ok.Click+=(o,e)=>{try{if(priceEdited){if(q.Unit=="kg")q.UnitKg=1;q.Source="user";q.Check();plan.Quotes[HarvestPlan.Key(s)]=q;}plan.Check();s.Finance=plan;d.DialogResult=DialogResult.OK;}catch(Exception ex){note.Text=ex.Message;}};
+                if(d.ShowDialog(this)==DialogResult.OK)RefreshAll();
+            }
+        }
+        static Label InlineCaption(string text){
+            var label=Style.Label(text,13);label.Dock=DockStyle.None;label.AutoSize=true;label.Margin=new Padding(5,8,3,0);return label;
+        }
+        static NumericUpDown CountBox(string label,int min,int max,int val){return new NumericUpDown{AccessibleName=label,Minimum=min,Maximum=max,Value=val,Width=68};}
+        void DecisionRuns(bool design){
+            if(s.ModelRevision!=8){ShowBioSettings();return;}
+            using(var d=HarvestDialog(design?"Tasarım araması · Pareto cephesi":"Kârlılık ve nakit akışı riski")){
+                d.Size=new Size(980,615);var t=Style.Table(1,4);Style.Row(t,44);Style.Row(t,design?43:1);Style.Row(t,-1);Style.Row(t,54);d.Controls.Add(t);
+                var n=CountBox("Örnek yıl",5,design?100:500,design?10:50);var seed=CountBox("Tohum",0,999999,42);var run=Small("Hesapla",104);var stop=Small("Durdur",87);stop.Enabled=false;
+                var apply=Small("Seçili tasarımı uygula",176);apply.Enabled=false;var bar=Bar();bar.Controls.Add(InlineCaption("Örnek yıl"));bar.Controls.Add(n);bar.Controls.Add(InlineCaption("Tohum"));bar.Controls.Add(seed);bar.Controls.Add(run);bar.Controls.Add(stop);if(design)bar.Controls.Add(apply);t.Controls.Add(bar,0,0);
+                var bounds=new DesignBounds();var sizes=Bar();sizes.AutoScroll=true;bar.AutoScroll=true;if(design){
+                    Action<string,int,int,int,Action<int>> input=(label,min,max,val,change)=>{sizes.Controls.Add(InlineCaption(label));var box=CountBox(label,min,max,val);box.Width=53;box.ValueChanged+=(o,e)=>change((int)box.Value);sizes.Controls.Add(box);};
+                    input("En %",25,200,115,v=>bounds.WidthFactor=v/100.0);input("Boy %",25,200,125,v=>bounds.LengthFactor=v/100.0);input("Ek sıra",-10,10,1,v=>bounds.ExtraRows=v);
+                    input("Ek kat",-5,5,1,v=>bounds.ExtraTiers=v);input("Işık %",10,250,120,v=>bounds.LampFactor=v/100.0);input("İklim gücü %",10,250,125,v=>bounds.HvacFactor=v/100.0);t.Controls.Add(sizes,0,1);
+                }
+                var grid=design?Grid("Durum","Taban m²","Raf × kat","Işık kW","Isı / soğ. kW","Yatırım TL","P10 NPV","Medyan NPV","NPV ≤ 0 %","Medyan kg"):Grid("Ölçüt","P10","Medyan","P90");
+                t.Controls.Add(grid,0,2);var info=Style.Label(design?"Mevcut tasarım ve değiştirilen dört grubun 16 bileşimi taranır. Aynı armatür verimi ve dağılımıyla optik ölçüm güce orantılı ölçeklenir.":"Her örnekte hava ve hasat eşiği ile aylık fiyat ve talep birlikte uygulanır. Kârlılık ölçütü özkaynak NPV > 0’dır.",13);t.Controls.Add(info,0,3);
+                List<DesignOption> options=null;CancellationTokenSource active=null;
+                run.Click+=async(o,e)=>{
+                    if(active!=null)return;var cts=new CancellationTokenSource();active=cts;var token=cts.Token;var snapshot=s.Snapshot();int count=(int)n.Value,k=(int)seed.Value;
+                    run.Enabled=sizes.Enabled=n.Enabled=seed.Enabled=apply.Enabled=false;stop.Enabled=true;grid.Rows.Clear();options=null;info.Text="Hesaplanıyor…";
+                    var progress=new Progress<int>(v=>{if(!d.IsDisposed&&active==cts)info.Text=v+" / "+(design?16:count);});
+                    try{if(design){
+                        var rows=await Task.Run(()=>DesignSearch.Run(snapshot,bounds,count,k,token,((IProgress<int>)progress).Report),token);if(d.IsDisposed)return;
+                        options=rows;foreach(var x in rows)grid.Rows.Add(x.Pareto?"Pareto":"Baskılanan",Amt(x.Floor),x.Racks+" × "+x.Tiers,Amt(x.Lamp/1000),Amt(x.Scenario.House["heat"])+" / "+Amt(x.Scenario.House["cool"]),Amt(x.Capital),Amt(x.Npv10),Amt(x.Npv50),Amt(x.Loss),Amt(x.AnnualKg));
+                        apply.Enabled=rows.Count>0;info.Text=rows.Count(x=>x.Pareto)+" Pareto seçeneği · düşük yatırım, yüksek P10 ve medyan NPV · "+count+" ortak örnek yıl";
+                    }else{
+                        var r=await Task.Run(()=>FinanceRisk.Calculate(snapshot,count,k,token,((IProgress<int>)progress).Report),token);if(d.IsDisposed)return;
+                        Action<string,double[]> row=(label,v)=>{grid.Rows.Add(label,v==null?"—":Amt(v[0]),v==null?"—":Amt(v[1]),v==null?"—":Amt(v[2]));};
+                        row("Özkaynak NPV (TL)",r.Npv);row("IRR (%) · "+r.IrrCount+" tanımlı örnek",r.Irr);row("Geri ödeme (yıl) · "+r.PaybackCount+" ulaşılan örnek",r.Payback);
+                        row("İşletme başa başı (TL/eşd. kg)",r.BreakEven);row("İlk yıl net nakit (TL)",r.AnnualCash);row("Yıllık ürün (kg)",r.YearKg);
+                        latestFinanceRisk=r;financeSeed=k;for(int m=0;m<r.Monthly.Length;m++)row(snapshot.Harvest.Start().AddMonths(m).ToString("dd.MM.yyyy")+" · net TL",r.Monthly[m]);
+                        info.Text="Pozitif NPV olasılığı %"+Amt(r.Probability)+" · dönem içinde geri ödeme %"+Amt(r.PaybackProbability)+" · "+count+" ortak iklim, hasat ve pazar örneği";
+                    }}catch(OperationCanceledException){if(!d.IsDisposed)info.Text="Durduruldu.";}catch(Exception ex){if(!d.IsDisposed)info.Text=ex.GetBaseException().Message;}
+                    finally{active=null;cts.Dispose();if(!d.IsDisposed){run.Enabled=sizes.Enabled=n.Enabled=seed.Enabled=true;stop.Enabled=false;}}
+                };
+                apply.Click+=(o,e)=>{if(options==null||grid.CurrentRow==null)return;s=options[grid.CurrentRow.Index].Scenario.Snapshot();d.DialogResult=DialogResult.OK;};
+                stop.Click+=(o,e)=>{if(active!=null)active.Cancel();};d.FormClosing+=(o,e)=>{if(active!=null)active.Cancel();};if(d.ShowDialog(this)==DialogResult.OK)BindAll();
+            }
+        }
+        void ShowTornado(StudioCase other){
+            using(var d=HarvestDialog("Senaryo kıyası · kararı değiştiren girdiler")){
+                d.Size=new Size(920,590);var t=Style.Table(1,3);Style.Row(t,60);Style.Row(t,-1);Style.Row(t,45);d.Controls.Add(t);
+                var label=Style.Label("Hesaplanıyor…",14,true);t.Controls.Add(label,0,0);var g=Grid("Değişken","A","B","NPV etkisi (TL)","Etki yönü");g.Columns[4].FillWeight=170;t.Controls.Add(g,0,1);
+                t.Controls.Add(Style.Label("Her satırda yalnız o girdi A’dan B’ye geçirilir. Ortak etkiler nedeniyle satırların toplamı iki tasarım arasındaki farktan sapabilir.",13),0,2);
+                var cts=new CancellationTokenSource();var token=cts.Token;var a=s.Snapshot();double max=0;var effects=new List<ScenarioEffect>();
+                g.CellPainting+=(o,e)=>{if(e.RowIndex<0||e.ColumnIndex!=4||e.RowIndex>=effects.Count)return;e.PaintBackground(e.CellBounds,true);var b=e.CellBounds;int mid=b.Left+b.Width/2;
+                    e.Graphics.DrawLine(Pens.Gray,mid,b.Top+3,mid,b.Bottom-3);double v=effects[e.RowIndex].Impact;if(!double.IsNaN(v)&&max>0){int w=(int)((b.Width/2-5)*Math.Abs(v)/max);using(var brush=new SolidBrush(v<0?Color.Sienna:Style.Green))e.Graphics.FillRectangle(brush,v<0?mid-w:mid,b.Top+6,w,Math.Max(2,b.Height-12));}e.Handled=true;};
+                bool busy=true;d.Shown+=async(o,e)=>{try{var model=await Task.Run(()=>DecisionComparison.Compare(a,other,token),token);if(d.IsDisposed)return;effects=model.Changes;
+                    max=effects.Where(x=>!double.IsNaN(x.Impact)).Select(x=>Math.Abs(x.Impact)).DefaultIfEmpty(0).Max();
+                    foreach(var x in effects)g.Rows.Add(x.Title,x.Before,x.After,Amt(x.Impact),"");label.Text="Özkaynak NPV (TL)   A "+Amt(model.A.Npv)+"   ·   B "+Amt(model.B.Npv)+"   ·   B − A "+Amt(model.B.Npv-model.A.Npv);
+                }catch(OperationCanceledException){}catch(Exception ex){if(!d.IsDisposed)label.Text=ex.GetBaseException().Message;}finally{busy=false;cts.Dispose();}};
+                d.FormClosing+=(o,e)=>{if(busy)cts.Cancel();};d.ShowDialog(this);
+            }
+        }
+    }
+}

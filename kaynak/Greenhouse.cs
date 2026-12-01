@@ -180,7 +180,7 @@ namespace HidroLab {
         public Device Device;public int Units;public double Hours,UnitWatts,Kw,Kwh;
     }
     public sealed class EnergyResult {
-        public BioYear BioYear;public BioDay BioSample;public double[] Humidity,Carbon;public int OperatingDays;
+        public BioYear BioYear;public BioDay BioSample;public double[] Humidity,Carbon,Meter;public int OperatingDays;
         public Celsius FinalTemperature;
         public double Heat,Cool,HeatElectric,CoolElectric,DeviceElectric,Monthly,PeakHeat,PeakCool,MinIndoor,MaxIndoor,HoursOff,End,ReachHour=-1,ToReach,FullDaySolar;
         public double HoldHeat,HoldCool,PeakRequiredHeat,PeakRequiredCool,StoredDifference,LatentCool,TranspirationLitersPerDay,IndoorVpdKpa,MetabolicHeat,MetabolicCo2GramsPerHour,MonthlyLow,MonthlyHigh;

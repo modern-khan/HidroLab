@@ -17,21 +17,25 @@ namespace HidroLab {
         void AppendBioReport(StringBuilder report){
             report.Append("<h2>Hesap modeli ").Append(s.ModelRevision).Append("</h2>");
             if(s.ModelRevision!=8)return;
+            report.Append("<p>").Append(s.Mushroom?"Mantar biyolojik etkinlik modeli":s.LightYield?"Verim yöntemi · ışık yakalama ve LUE":"Verim yöntemi · sade çevresel tepki").Append("</p>");
+            AppendFinanceReport(report);
             report.Append("<p>").Append(System.Net.WebUtility.HtmlEncode(BioNotes()).Replace("\n","<br>")).Append("</p>");
             if(latestRisk==null){report.Append("<p>Bu senaryo için gözleme dayalı iklim dağılımı henüz hesaplanmadı.</p>");return;}
             report.Append("<h2>İklim riski</h2><p>").Append(System.Net.WebUtility.HtmlEncode(latestRisk.Station)).Append(" · ").Append(latestRisk.Years)
-                .Append(" sentetik yıl · tohum ").Append(latestRisk.Seed).Append(" · 7 günlük bloklar · aylık sabit ışınım</p><table><tr><th>Ölçüt</th><th>P10</th><th>Medyan</th><th>P90</th></tr>");
+                .Append(" sentetik yıl · tohum ").Append(latestRisk.Seed).Append(" · 7 günlük bloklar · aynı günün NOAA havası ve NASA POWER ışınımı</p><table><tr><th>Ölçüt</th><th>P10</th><th>Medyan</th><th>P90</th></tr>");
             Action<string,double[]> row=(title,v)=>{report.Append("<tr><td>").Append(title).Append("</td>");foreach(var n in v)report.Append("<td>").Append(Model.F(n)).Append("</td>");report.Append("</tr>");};
             row("Sezon elektriği (kWh)",latestRisk.SeasonElectric);row("Yıl elektriği (kWh)",latestRisk.Electric);
             if(latestRisk.YieldKnown){row("Sezon taze ürün orta değeri (kg)",latestRisk.SeasonYield);row("Yıl taze ürün orta değeri (kg)",latestRisk.YearYield);row("Yıllık hasat turu",latestRisk.Tours);}
+            if(latestRisk.Threshold!=null)row("İlk hasat eşiği (°C·gün)",latestRisk.Threshold);
+            if(latestRisk.FirstDays!=null)row("İlk hasat günü (hasat görülen "+latestRisk.YearsWithHarvest+" örnek)",latestRisk.FirstDays);
             report.Append("</table>");
         }
         void BuildBiophysics(){
-            var root=Style.Table(1,3);Style.Row(root,42);Style.Row(root,38);Style.Row(root,-1);bioPage.Controls.Add(root);
+            var root=Style.Table(1,4);Style.Row(root,38);Style.Row(root,37);Style.Row(root,35);Style.Row(root,-1);bioPage.Controls.Add(root);
             var bar=Bar();bar.Controls.Add(Small("Model ayarları",125,ShowBioSettings));bar.Controls.Add(Small("Günlük kayıtlar",126,ShowBioDays));
             bar.Controls.Add(Small("İklim riski",112,ShowWeatherRisk));bar.Controls.Add(Small("Sürüm kıyası",120,ShowVersionAudit));bar.Controls.Add(Small("Katsayılar",110,ShowBioSources));
-            root.Controls.Add(bar,0,0);root.Controls.Add(bioDate,0,1);
-            var split=GridTable(51,49);root.Controls.Add(split,0,2);split.Controls.Add(bioGrid,0,0);
+            root.Controls.Add(bar,0,0);var extra=Bar();extra.Controls.Add(Small("Hasat eşiğini kalibre et",182,ShowHarvestCalibration));extra.Controls.Add(Small("Verim yöntemlerini karşılaştır",216,ShowLightYield));root.Controls.Add(extra,0,1);root.Controls.Add(bioDate,0,2);
+            var split=GridTable(51,49);root.Controls.Add(split,0,3);split.Controls.Add(bioGrid,0,0);
             var right=Style.Table(1,2);Style.Row(right,35);Style.Row(right,-1);right.Padding=new Padding(12,0,0,0);split.Controls.Add(right,1,0);
             bioSignal.Items.AddRange(new object[]{"Bağıl nem (%)","CO₂ (ppm)","İç sıcaklık (°C)","VPD (kPa)"});bioSignal.SelectedIndex=0;bioSignal.AccessibleName="Saatlik değişken";
             bioSignal.SelectedIndexChanged+=(o,e)=>RefreshBioChart();right.Controls.Add(bioSignal,0,0);right.Controls.Add(bioChart,0,1);bioChart.Dock=DockStyle.Fill;
@@ -51,6 +55,7 @@ namespace HidroLab {
             var d=energy.BioYear.Selected;bioDate.Text=d.Date.ToString("d MMMM yyyy",Model.Culture)+"   ·   "+d.Stage;
             if(!d.Operating){bioGrid.Rows.Add("İşletme takvimi","Seçilen ayda kapalı");return;}
             Action<string,string> row=(k,v)=>bioGrid.Rows.Add(k,v);
+            row("Kanıt düzeyi",EvidenceLabel(s));if(!s.Mushroom)row("Verim yöntemi",s.LightYield?"Yakalanan ışık × ışık kullanım verimi":"Sade çevresel tepki");
             row("Ortalama iç hava",Model.F(d.MeanT)+" °C   ·   %"+Model.F(d.Rh)+" BN");
             row("VPD ve CO₂",Model.F(d.Vpd)+" kPa   ·   "+Model.F(d.Co2)+" ppm");
             row("Sisleme / nem alma",Model.F(d.Misted)+" / "+Model.F(d.Drained)+" L");
@@ -78,7 +83,7 @@ namespace HidroLab {
                 bool tuned=false;ThermalOverride tune=null,previous=null;
                 if(!s.Mushroom){
                     pane.Group("Türe özel ısı toplamı");var p=BioCatalog.Data.Plants[s.Plant.Plant];
-                    var source=s.ThermalSettings();tune=new ThermalOverride{Base=source.Base,First=source.First};
+                    var source=s.ThermalSettings();tune=new ThermalOverride{Base=source.Base,First=source.First,Samples=source.Samples,Provenance=source.Provenance,FirstDate=source.FirstDate,LastDate=source.LastDate};
                     tuned=s.ThermalOverrides.TryGetValue(s.Plant.Plant,out previous);
                     var use=new CheckBox{Text="Yerel eşikleri kullan",Checked=tuned,AutoSize=true,AccessibleName="Yerel ısıl eşikler"};pane.Wide(use,32);
                     var lower=pane.Number(Catalog.InputFor("bioTune","base"),tune.Base,x=>tune.Base=x);
@@ -90,13 +95,13 @@ namespace HidroLab {
                 var bar=Bar();bar.Controls.Add(ok);bar.Controls.Add(cancel);root.Controls.Add(bar,0,1);d.AcceptButton=ok;d.CancelButton=cancel;
                 if(d.ShowDialog(this)!=DialogResult.OK)return;
                 s.ModelRevision=revision;s.Bio=settings;
-                if(!s.Mushroom){if(tuned)s.ThermalOverrides[s.Plant.Plant]=tune;else s.ThermalOverrides.Remove(s.Plant.Plant);}BindAll();
+                if(!s.Mushroom){if(tuned){if(previous!=null&&(previous.Base!=tune.Base||previous.First!=tune.First)){tune.Samples=null;tune.Provenance=tune.FirstDate=tune.LastDate=null;}s.ThermalOverrides[s.Plant.Plant]=tune;}else s.ThermalOverrides.Remove(s.Plant.Plant);}BindAll();
             }
         }
         string BioNotes(){
-            var b=new StringBuilder();
+            var b=new StringBuilder();b.AppendLine("Kanıt düzeyi · "+EvidenceLabel(s));
             if(!s.Mushroom){
-                var p=BioCatalog.Data.Plants[s.Plant.Plant];var tune=s.ThermalSettings();var hp=HarvestCatalog.Data.Profiles[s.Plant.Plant].Values;
+                var p=BioCatalog.Data.Plants[s.Plant.Plant];var tune=s.ThermalSettings();if(!string.IsNullOrEmpty(tune.Provenance))b.AppendLine(tune.Provenance);var hp=HarvestCatalog.Data.Profiles[s.Plant.Plant].Values;
                 double first=s.ThermalOverrides.ContainsKey(s.Plant.Plant)?tune.First:tune.First*s.Harvest.For(s.Plant.Plant).FirstDays/hp.FirstDays;
                 b.AppendLine(Model.Data.plants[s.Plant.Plant].name+" · "+p.Note);
                 b.AppendLine("Etkin taban "+Model.F(tune.Base)+" °C · üst sınır "+Model.F(p.Cap)+" °C · ilk hasat "+Model.F(first)+" °C·gün"+(s.ThermalOverrides.ContainsKey(s.Plant.Plant)?" · yerel giriş":""));
@@ -117,9 +122,14 @@ namespace HidroLab {
                 b.AppendLine(pair!=null&&pair.IncCO2Wet.HasValue?"Misel evresinde CO₂ ve ısı katsayıları yaş talaş kütlesine göre deneyden gelir. Diğer evrelerde türün planlama katsayıları kullanılır.":"Bu eşleşmede solunum ve ısı için türün planlama katsayıları kullanılır.");
                 if(pair!=null)AppendSource(b,pair.Source);AppendSource(b,"b.resp");
             }
+            if(!s.Mushroom){b.AppendLine(s.Plant.Plant=="lettuce"?"LUE · ölçülmüş (marul, erken/geç), yenilebilir pay ve kuru madde planlama varsayımı.":"LUE · grup profili (marul deneyinden aktarım), yenilebilir pay ve kuru madde planlama varsayımı.");AppendSource(b,"c.lue");}
             return b.ToString();
         }
         static void AppendSource(StringBuilder b,string id){var z=Catalog.Data.sources[id];b.AppendLine().AppendLine(z.title);if(!string.IsNullOrEmpty(z.url))b.AppendLine(z.url);}
+        public static string EvidenceLabel(StudioCase scenario){
+            if(!scenario.Mushroom)return BioCatalog.Data.Plants[scenario.Plant.Plant].Evidence+" · ilk hasat eşiği ve gelişim profili";
+            return BioCatalog.Pair(scenario)==null?"grup profili · bu substrat için türden aktarım":"ölçülmüş · bu tür ve substratta biyolojik etkinlik";
+        }
         void ShowBioSources(){
             using(var d=HarvestDialog("Katsayıların dayanağı")){
                 var t=new RichTextBox{Dock=DockStyle.Fill,ReadOnly=true,BorderStyle=BorderStyle.None,BackColor=Color.White,Font=Style.Font(15),Text=BioNotes()};
@@ -146,12 +156,12 @@ namespace HidroLab {
                 var run=Small("Hesapla",105);var stop=Small("Durdur",88);stop.Enabled=false;
                 bar.Controls.Add(Style.Label("Yıl sayısı",13));bar.Controls.Add(years);bar.Controls.Add(Style.Label("Tohum",13));bar.Controls.Add(seed);bar.Controls.Add(run);bar.Controls.Add(stop);root.Controls.Add(bar,0,1);
                 var grid=Grid("Dönem ve ölçüt","P10","Medyan","P90");grid.Columns[0].FillWeight=170;root.Controls.Add(grid,0,2);
-                root.Controls.Add(Style.Label("Sıcaklık ve çiy noktası aynı takvim tarihinden başlayan 7 günlük gözlem bloklarından gelir. Işınım aylık ortalamadır. P10–P90, simülasyonların ortadaki %80’ini gösterir. Verimde her yılın kütle aralığının ortası kullanılır.",13),0,3);
+                root.Controls.Add(Style.Label("Sıcaklık, çiy noktası ve uydu kaynaklı ışınım aynı 7 günlük bloktan gelir. P10–P90 simülasyonların orta %80’idir. Taze ürün için her yılın kütle aralığının ortası kullanılır.",13),0,3);
                 var statusLabel=Style.Label("",13);root.Controls.Add(statusLabel,0,4);CancellationTokenSource active=null;
                 Action<ClimateRisk> show=r=>{grid.Rows.Clear();Action<string,double[]> add=(k,v)=>grid.Rows.Add(k,Model.F(v[0]),Model.F(v[1]),Model.F(v[2]));
                     add("Sezon elektriği (kWh)",r.SeasonElectric);add("Yıl elektriği (kWh)",r.Electric);
                     if(r.YieldKnown){add("Sezon taze ürünü (kg)",r.SeasonYield);add("Yıl taze ürünü (kg)",r.YearYield);add("Yılda hasat turu",r.Tours);}
-                    else grid.Rows.Add("Üretim","Işık ölçümü gerekli","—","—");statusLabel.Text=r.Years+" sentetik yıl   ·   tohum "+r.Seed;};
+                    else grid.Rows.Add("Üretim","Işık ölçümü gerekli","—","—");if(r.Threshold!=null)add("İlk hasat eşiği (°C·gün)",r.Threshold);if(r.FirstDays!=null)add("İlk hasat günü (hasatlı "+r.YearsWithHarvest+" yıl)",r.FirstDays);statusLabel.Text=r.Years+" sentetik yıl   ·   tohum "+r.Seed;};
                 if(latestRisk!=null)show(latestRisk);
                 run.Click+=async(o,e)=>{
                     active=new CancellationTokenSource();var cancel=active;var token=cancel.Token;int n=(int)years.Value,k=(int)seed.Value;
@@ -168,7 +178,7 @@ namespace HidroLab {
         }
         void ShowVersionAudit(){
             using(var d=HarvestDialog("Aynı sera için model 7 ve 8")){
-                var list=Grid("Aynı koşullarda","Model 7","Model 8","Fark (8 − 7)");list.Columns[0].FillWeight=155;
+                var list=Grid("Aynı koşullarda","Model 7","Model 8","Fark (8 − 7)","Neden değişti?");list.Columns[4].FillWeight=200;list.Columns[0].FillWeight=155;
                 var root=Style.Table(1,3);Style.Row(root,46);Style.Row(root,-1);Style.Row(root,62);d.Controls.Add(root);
                 var txt=Style.Label("Sürüm kıyası hesaplanıyor…",14,true);root.Controls.Add(txt,0,0);root.Controls.Add(list,0,1);
                 root.Controls.Add(Style.Label("Duyarlılık satırları tek bir girdiyi değiştirir. Bağımsız saha ölçümüyle karşılaştırma ve sensör zaman ayarları İklim ve enerji bölümünde bulunur.",13),0,2);

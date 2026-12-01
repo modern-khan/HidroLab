@@ -85,8 +85,15 @@ namespace HidroLab {
             using(var dialog=HarvestDialog("Model kartı")){
                 var path=Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"Model-karti.txt");
                 var body=new RichTextBox{Dock=DockStyle.Fill,ReadOnly=true,BorderStyle=BorderStyle.None,BackColor=Color.White,Font=Style.Font(14)};
-                try{body.Text=File.ReadAllText(path);}catch(IOException){body.Text="Bu dağıtımın test kartı bulunamadı.";}
-                dialog.Controls.Add(body);dialog.ShowDialog(this);
+                try{
+                    var text=File.ReadAllText(path);int split=text.IndexOf("2. Saha doğrulaması (",StringComparison.Ordinal);
+                    if(split>=0){
+                        var pages=new TabControl();body.Text=text.Substring(0,split).TrimEnd();Page(pages,"Matematiksel tutarlılık",body);
+                        var field=new RichTextBox{ReadOnly=true,BackColor=Color.White,BorderStyle=BorderStyle.None,Font=Style.Font(14),Text=text.Substring(split)};
+                        string fieldTitle=text.Substring(split).Split('\n')[0].Trim().Substring(3);Page(pages,fieldTitle,field);pages.Dock=DockStyle.Fill;dialog.Controls.Add(pages);
+                    }else{body.Text=text;dialog.Controls.Add(body);}
+                }catch(IOException){body.Text="Bu dağıtımın test kartı bulunamadı.";dialog.Controls.Add(body);}
+                dialog.ShowDialog(this);
             }
         }
     }

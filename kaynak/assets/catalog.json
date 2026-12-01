@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "modelVersion": "8.0",
-  "dataVersion": "2.0",
+  "modelVersion": "8.1",
+  "dataVersion": "3.0",
   "sources": {
     "osuph": {
       "title": "Oklahoma State · HLA-6722, Tablo 2",
@@ -382,6 +382,86 @@
       "title": "Faz III kültür mantarı, torf ve farklı örtü uygulamalarında deneysel BE, s. 157–158",
       "url": "https://bip.pcz.pl/plik%2C3556%2Crozprawa-doktorska.pdf",
       "year": null
+    },
+    "c.plan": {
+      "title": "Planlama varsayımı · tesis veya satış sözleşmesinden değiştirilebilir",
+      "url": null,
+      "year": 2026
+    },
+    "c.power": {
+      "title": "NASA POWER · ALLSKY_SFC_SW_DWN · günlük UTC, SRB ve CERES SYN1deg",
+      "url": "https://power.larc.nasa.gov/docs/services/api/temporal/daily/",
+      "year": null
+    },
+    "c.lue": {
+      "title": "C. Becker · NFT marullarda yakalanan foton başına erken ve geç kuru madde artışı, §4.3.2",
+      "url": "https://api-depositonce.tu-berlin.de/server/api/core/bitstreams/6ce9685c-a520-48f3-a735-9adfd158346b/content",
+      "year": 2014
+    },
+    "c.hal": {
+      "title": "Ankara Toptancı Hali ve ASEM KOM · 12 Kasım 2026 · günlük tahmini asgari ve azami",
+      "url": "https://www.asemkom.org.tr/wp-content/uploads/2026/11/12_11_2026.pdf",
+      "year": 2026
+    },
+    "c.sera": {
+      "title": "SerProfil 100 m² örnek polikarbon yapı, montaj ve sevk · 677.000 TL / 100 m², KDV hariç",
+      "url": "https://www.polikarbonsera.com/sera-fiyat-hesaplama/",
+      "year": 2026
+    },
+    "c.rack": {
+      "title": "Rafburada · beş kat 0,59 × 0,93 m, 4.288,52 TL liste. Üretim rafına aktarım yaklaşık.",
+      "url": "https://www.koctas.com.tr/rafburada/s/2020?page=50",
+      "year": 2026
+    },
+    "c.lamp": {
+      "title": "Growkent · Harvest Master 100 W, 8.643,63 TL KDV dahil, maliyet güce ölçeklenir",
+      "url": "https://www.growkent.com/urun/harvest-master-quantum-board-100w",
+      "year": 2026
+    },
+    "c.pump": {
+      "title": "Toprak ve Su · HX 6520, 1.774,08 TL/adet, benzer pompa için referans",
+      "url": "https://toprakvesu.com/collections/hidroponik-yetistiricilik/products/hailea-rdwc-su-pompasi-hx-6520",
+      "year": 2026
+    },
+    "c.hvac": {
+      "title": "Ankara Altındağ satıcı ilanı · 12 kW tersinir ısı pompası 170.000 TL. Montaj ve modele göre değişir.",
+      "url": "https://www.letgo.com/item/baymak-iotherm-12-kw-monoblock-hava-kaynakl-is-pompas-r-32-g-iid-1735530058",
+      "year": 2026
+    },
+    "c.powerPrice": {
+      "title": "EPDK · 4 Nisan 2026 · AG tarımsal, tek zamanlı enerji + dağıtım, vergiler hariç",
+      "url": "https://www.epdk.gov.tr/Detay/DownloadDocument?id=pI%2BXZjfJIU0%3D",
+      "year": 2026
+    },
+    "c.water": {
+      "title": "ASKİ · 4 Mayıs 2026 · işyeri su + atıksu 89,93 + 44,97 TL/m³, KDV hariç",
+      "url": "https://aski.gov.tr/Yukle/Dosya/SuTarifesi.pdf",
+      "year": 2026
+    },
+    "c.labor": {
+      "title": "ÇSGB 2026 diğer sektörler, iki puan indirimli işveren maliyeti 40.214,03 TL/ay",
+      "url": "https://www.csgb.gov.tr/poco-pages/asgari-ucret/",
+      "year": 2026
+    },
+    "c.seed": {
+      "title": "AlpAgro Yedikule marulu, 1.000 tohum paket 35,91 TL · diğer türler için temsilî",
+      "url": "https://www.yerliorganiktarim.com.tr/urun/yerli-dogal-yedikule-marul-tohumu-1000-adet-tohum",
+      "year": 2026
+    },
+    "c.fert": {
+      "title": "Akantarım, Efor kalsiyum nitrat 25 kg 1.249 TL. Karışım birim fiyatı için tek tuz vekili.",
+      "url": "https://www.akantarim.com/urun/efor-nutrients-kalsiyum-nitrat-granul-gubre-25-kg",
+      "year": 2026
+    },
+    "c.sub": {
+      "title": "Kar Mantar İstanbul · miselli 10 kg yaş istiridye bloğu, 150 TL. Diğer substratlar için teklif gerekir.",
+      "url": "https://harmanapps.com/ilan/istiridye-mantar-kompostu-10-kg-150-tl",
+      "year": 2026
+    },
+    "c.maint": {
+      "title": "Baymak · ısı pompası yıllık bakım paketi 4.800 TL, KDV dahil",
+      "url": "https://www.baymak.com.tr/ek-hizmetler",
+      "year": 2026
     }
   },
   "parameters": {
@@ -14502,6 +14582,979 @@
       "uncertainty": null,
       "name": "Mantar odasında ölçülen taze hava değerini kullan",
       "step": 1
+    },
+    "lightYield.early": {
+      "value": 0.4,
+      "unit": "g kuru/mol",
+      "range": [
+        0.01,
+        10
+      ],
+      "source": "c.lue",
+      "year": 2014,
+      "uncertainty": null,
+      "name": "Erken evre ışık kullanım verimi",
+      "step": 0.01
+    },
+    "lightYield.late": {
+      "value": 0.8,
+      "unit": "g kuru/mol",
+      "range": [
+        0.01,
+        10
+      ],
+      "source": "c.lue",
+      "year": 2014,
+      "uncertainty": null,
+      "name": "Geç evre ışık kullanım verimi",
+      "step": 0.01
+    },
+    "lightYield.edible": {
+      "value": 0.9,
+      "unit": "kesir",
+      "range": [
+        0.001,
+        1
+      ],
+      "source": "c.plan",
+      "year": 2026,
+      "uncertainty": null,
+      "name": "Yenilebilir kuru madde payı",
+      "step": 0.01
+    },
+    "lightYield.dryFraction": {
+      "value": 0.05,
+      "unit": "kesir",
+      "range": [
+        0.001,
+        1
+      ],
+      "source": "c.plan",
+      "year": 2026,
+      "uncertainty": null,
+      "name": "Ürünün kuru madde payı",
+      "step": 0.001
+    },
+    "bio.lettuce.firstSamples": {
+      "value": [
+        481,
+        590,
+        782,
+        793
+      ],
+      "unit": "°C·gün",
+      "range": [
+        1,
+        50000
+      ],
+      "source": "b.lettuce",
+      "year": 2016,
+      "uncertainty": null
+    },
+    "finance.shell": {
+      "value": 6770,
+      "unit": "TL/m² taban",
+      "range": [
+        0,
+        10000000
+      ],
+      "source": "c.sera",
+      "year": 2026,
+      "uncertainty": null,
+      "name": "Sera yapısı ve montaj",
+      "step": 1
+    },
+    "finance.rack": {
+      "value": 1563.16,
+      "unit": "TL/m² raf",
+      "range": [
+        0,
+        10000000
+      ],
+      "source": "c.rack",
+      "year": 2026,
+      "uncertainty": null,
+      "name": "Raf yüzeyi",
+      "step": 0.01
+    },
+    "finance.lamp": {
+      "value": 86.4363,
+      "unit": "TL/W",
+      "range": [
+        0,
+        100000
+      ],
+      "source": "c.lamp",
+      "year": 2026,
+      "uncertainty": null,
+      "name": "Kurulu aydınlatma",
+      "step": 0.01
+    },
+    "finance.pump": {
+      "value": 1774.08,
+      "unit": "TL/adet",
+      "range": [
+        0,
+        10000000
+      ],
+      "source": "c.pump",
+      "year": 2026,
+      "uncertainty": null,
+      "name": "Kurulu pompa",
+      "step": 0.01
+    },
+    "finance.hvac": {
+      "value": 14166.67,
+      "unit": "TL/kW ısıl",
+      "range": [
+        0,
+        10000000
+      ],
+      "source": "c.hvac",
+      "year": 2026,
+      "uncertainty": null,
+      "name": "Tersinir iklimlendirme",
+      "step": 0.01
+    },
+    "finance.extra": {
+      "value": 0,
+      "unit": "TL",
+      "range": [
+        0,
+        10000000000
+      ],
+      "source": "c.plan",
+      "year": 2026,
+      "uncertainty": null,
+      "name": "Diğer yatırım ve altyapı",
+      "step": 10
+    },
+    "finance.electric": {
+      "value": 4.371085,
+      "unit": "TL/kWh",
+      "range": [
+        0,
+        100000
+      ],
+      "source": "c.powerPrice",
+      "year": 2026,
+      "uncertainty": null,
+      "name": "Elektrik",
+      "step": 0.001
+    },
+    "finance.water": {
+      "value": 134.9,
+      "unit": "TL/m³",
+      "range": [
+        0,
+        1000000
+      ],
+      "source": "c.water",
+      "year": 2026,
+      "uncertainty": null,
+      "name": "Şebeke suyu ve atıksu",
+      "step": 0.01
+    },
+    "finance.fert": {
+      "value": 49.96,
+      "unit": "TL/kg",
+      "range": [
+        0,
+        1000000
+      ],
+      "source": "c.fert",
+      "year": 2026,
+      "uncertainty": null,
+      "name": "Gübre karışımı",
+      "step": 0.01
+    },
+    "finance.dose": {
+      "value": 1.5,
+      "unit": "g/L",
+      "range": [
+        0,
+        100
+      ],
+      "source": "c.plan",
+      "year": 2026,
+      "uncertainty": null,
+      "name": "Taze suya gübre dozu",
+      "step": 0.01
+    },
+    "finance.seed": {
+      "value": 0.03591,
+      "unit": "TL/bitki",
+      "range": [
+        0,
+        100000
+      ],
+      "source": "c.seed",
+      "year": 2026,
+      "uncertainty": null,
+      "name": "Tohum veya fide",
+      "step": 0.001
+    },
+    "finance.substrate": {
+      "value": 15,
+      "unit": "TL/kg yaş",
+      "range": [
+        0,
+        100000
+      ],
+      "source": "c.sub",
+      "year": 2026,
+      "uncertainty": null,
+      "name": "Hazır substrat",
+      "step": 0.1
+    },
+    "finance.salary": {
+      "value": 40214.03,
+      "unit": "TL/ay",
+      "range": [
+        0,
+        10000000
+      ],
+      "source": "c.labor",
+      "year": 2026,
+      "uncertainty": null,
+      "name": "Bir tam zamanlı çalışanın maliyeti",
+      "step": 0.01
+    },
+    "finance.staff": {
+      "value": 0.25,
+      "unit": "tam zaman eşdeğeri",
+      "range": [
+        0,
+        500
+      ],
+      "source": "c.plan",
+      "year": 2026,
+      "uncertainty": null,
+      "name": "İstihdam payı",
+      "step": 0.05
+    },
+    "finance.maintenance": {
+      "value": 4800,
+      "unit": "TL/yıl",
+      "range": [
+        0,
+        100000000
+      ],
+      "source": "c.maint",
+      "year": 2026,
+      "uncertainty": null,
+      "name": "Yıllık bakım ve servis",
+      "step": 1
+    },
+    "finance.other": {
+      "value": 0,
+      "unit": "TL/ay",
+      "range": [
+        0,
+        1000000000
+      ],
+      "source": "c.plan",
+      "year": 2026,
+      "uncertainty": null,
+      "name": "Diğer işletme maliyeti",
+      "step": 1
+    },
+    "finance.horizon": {
+      "value": 10,
+      "unit": "yıl",
+      "range": [
+        1,
+        40
+      ],
+      "source": "c.plan",
+      "year": 2026,
+      "uncertainty": null,
+      "name": "Analiz dönemi",
+      "step": 1
+    },
+    "finance.life": {
+      "value": 10,
+      "unit": "yıl",
+      "range": [
+        1,
+        50
+      ],
+      "source": "c.plan",
+      "year": 2026,
+      "uncertainty": null,
+      "name": "Doğrusal amortisman ömrü",
+      "step": 1
+    },
+    "finance.discount": {
+      "value": 12,
+      "unit": "%",
+      "range": [
+        0,
+        150
+      ],
+      "source": "c.plan",
+      "year": 2026,
+      "uncertainty": null,
+      "name": "Yıllık reel iskonto",
+      "step": 0.1
+    },
+    "finance.loan": {
+      "value": 0,
+      "unit": "%",
+      "range": [
+        0,
+        100
+      ],
+      "source": "c.plan",
+      "year": 2026,
+      "uncertainty": null,
+      "name": "Borçla karşılanan yatırım",
+      "step": 1
+    },
+    "finance.interest": {
+      "value": 10,
+      "unit": "%",
+      "range": [
+        0,
+        150
+      ],
+      "source": "c.plan",
+      "year": 2026,
+      "uncertainty": null,
+      "name": "Yıllık efektif reel kredi faizi",
+      "step": 0.1
+    },
+    "finance.loanYears": {
+      "value": 5,
+      "unit": "yıl",
+      "range": [
+        1,
+        40
+      ],
+      "source": "c.plan",
+      "year": 2026,
+      "uncertainty": null,
+      "name": "Kredi vadesi",
+      "step": 1
+    },
+    "finance.quality": {
+      "value": 85,
+      "unit": "%",
+      "range": [
+        0,
+        100
+      ],
+      "source": "c.plan",
+      "year": 2026,
+      "uncertainty": null,
+      "name": "Birinci kalite payı",
+      "step": 1
+    },
+    "finance.second": {
+      "value": 65,
+      "unit": "%",
+      "range": [
+        0,
+        100
+      ],
+      "source": "c.plan",
+      "year": 2026,
+      "uncertainty": null,
+      "name": "İkinci kalite fiyat oranı",
+      "step": 1
+    },
+    "finance.demand": {
+      "value": 1000,
+      "unit": "kg/ay",
+      "range": [
+        0,
+        100000000
+      ],
+      "source": "c.plan",
+      "year": 2026,
+      "uncertainty": null,
+      "name": "Aylık satış kapasitesi",
+      "step": 1
+    },
+    "finance.demandSpread": {
+      "value": 20,
+      "unit": "%",
+      "range": [
+        0,
+        100
+      ],
+      "source": "c.plan",
+      "year": 2026,
+      "uncertainty": null,
+      "name": "Talep sapması ±",
+      "step": 1
+    },
+    "finance.wholesale": {
+      "value": 1,
+      "unit": "çarpan",
+      "range": [
+        0,
+        10
+      ],
+      "source": "c.plan",
+      "year": 2026,
+      "uncertainty": null,
+      "name": "Hal fiyat çarpanı",
+      "step": 0.01
+    },
+    "finance.direct": {
+      "value": 1.3,
+      "unit": "çarpan",
+      "range": [
+        0,
+        10
+      ],
+      "source": "c.plan",
+      "year": 2026,
+      "uncertainty": null,
+      "name": "Doğrudan satış çarpanı",
+      "step": 0.01
+    },
+    "finance.contract": {
+      "value": 0.95,
+      "unit": "çarpan",
+      "range": [
+        0,
+        10
+      ],
+      "source": "c.plan",
+      "year": 2026,
+      "uncertainty": null,
+      "name": "Sözleşmeli satış çarpanı",
+      "step": 0.01
+    },
+    "market.lettuce.low": {
+      "value": 15,
+      "unit": "TL/adet",
+      "range": [
+        0,
+        10000000
+      ],
+      "source": "c.hal",
+      "year": 2026,
+      "uncertainty": null
+    },
+    "market.lettuce.high": {
+      "value": 30,
+      "unit": "TL/adet",
+      "range": [
+        0,
+        10000000
+      ],
+      "source": "c.hal",
+      "year": 2026,
+      "uncertainty": null
+    },
+    "market.lettuce.size": {
+      "value": 0.25,
+      "unit": "kg/adet",
+      "range": [
+        0.0001,
+        1000
+      ],
+      "source": "c.plan",
+      "year": 2026,
+      "uncertainty": null
+    },
+    "market.broccoli.low": {
+      "value": 25,
+      "unit": "TL/kg",
+      "range": [
+        0,
+        10000000
+      ],
+      "source": "c.hal",
+      "year": 2026,
+      "uncertainty": null
+    },
+    "market.broccoli.high": {
+      "value": 50,
+      "unit": "TL/kg",
+      "range": [
+        0,
+        10000000
+      ],
+      "source": "c.hal",
+      "year": 2026,
+      "uncertainty": null
+    },
+    "market.broccoli.size": {
+      "value": 1,
+      "unit": "kg/kg",
+      "range": [
+        0.0001,
+        1000
+      ],
+      "source": "c.hal",
+      "year": 2026,
+      "uncertainty": null
+    },
+    "market.tomato.low": {
+      "value": 50,
+      "unit": "TL/kg",
+      "range": [
+        0,
+        10000000
+      ],
+      "source": "c.hal",
+      "year": 2026,
+      "uncertainty": null
+    },
+    "market.tomato.high": {
+      "value": 75,
+      "unit": "TL/kg",
+      "range": [
+        0,
+        10000000
+      ],
+      "source": "c.hal",
+      "year": 2026,
+      "uncertainty": null
+    },
+    "market.tomato.size": {
+      "value": 1,
+      "unit": "kg/kg",
+      "range": [
+        0.0001,
+        1000
+      ],
+      "source": "c.hal",
+      "year": 2026,
+      "uncertainty": null
+    },
+    "market.spinach.low": {
+      "value": 20,
+      "unit": "TL/kg",
+      "range": [
+        0,
+        10000000
+      ],
+      "source": "c.hal",
+      "year": 2026,
+      "uncertainty": null
+    },
+    "market.spinach.high": {
+      "value": 50,
+      "unit": "TL/kg",
+      "range": [
+        0,
+        10000000
+      ],
+      "source": "c.hal",
+      "year": 2026,
+      "uncertainty": null
+    },
+    "market.spinach.size": {
+      "value": 1,
+      "unit": "kg/kg",
+      "range": [
+        0.0001,
+        1000
+      ],
+      "source": "c.hal",
+      "year": 2026,
+      "uncertainty": null
+    },
+    "market.courgette.low": {
+      "value": 30,
+      "unit": "TL/kg",
+      "range": [
+        0,
+        10000000
+      ],
+      "source": "c.hal",
+      "year": 2026,
+      "uncertainty": null
+    },
+    "market.courgette.high": {
+      "value": 65,
+      "unit": "TL/kg",
+      "range": [
+        0,
+        10000000
+      ],
+      "source": "c.hal",
+      "year": 2026,
+      "uncertainty": null
+    },
+    "market.courgette.size": {
+      "value": 1,
+      "unit": "kg/kg",
+      "range": [
+        0.0001,
+        1000
+      ],
+      "source": "c.hal",
+      "year": 2026,
+      "uncertainty": null
+    },
+    "market.cucumber.low": {
+      "value": 40,
+      "unit": "TL/kg",
+      "range": [
+        0,
+        10000000
+      ],
+      "source": "c.hal",
+      "year": 2026,
+      "uncertainty": null
+    },
+    "market.cucumber.high": {
+      "value": 75,
+      "unit": "TL/kg",
+      "range": [
+        0,
+        10000000
+      ],
+      "source": "c.hal",
+      "year": 2026,
+      "uncertainty": null
+    },
+    "market.cucumber.size": {
+      "value": 1,
+      "unit": "kg/kg",
+      "range": [
+        0.0001,
+        1000
+      ],
+      "source": "c.hal",
+      "year": 2026,
+      "uncertainty": null
+    },
+    "market.eggplant.low": {
+      "value": 40,
+      "unit": "TL/kg",
+      "range": [
+        0,
+        10000000
+      ],
+      "source": "c.hal",
+      "year": 2026,
+      "uncertainty": null
+    },
+    "market.eggplant.high": {
+      "value": 85,
+      "unit": "TL/kg",
+      "range": [
+        0,
+        10000000
+      ],
+      "source": "c.hal",
+      "year": 2026,
+      "uncertainty": null
+    },
+    "market.eggplant.size": {
+      "value": 1,
+      "unit": "kg/kg",
+      "range": [
+        0.0001,
+        1000
+      ],
+      "source": "c.hal",
+      "year": 2026,
+      "uncertainty": null
+    },
+    "market.celery.low": {
+      "value": 30,
+      "unit": "TL/kg",
+      "range": [
+        0,
+        10000000
+      ],
+      "source": "c.hal",
+      "year": 2026,
+      "uncertainty": null
+    },
+    "market.celery.high": {
+      "value": 60,
+      "unit": "TL/kg",
+      "range": [
+        0,
+        10000000
+      ],
+      "source": "c.hal",
+      "year": 2026,
+      "uncertainty": null
+    },
+    "market.celery.size": {
+      "value": 1,
+      "unit": "kg/kg",
+      "range": [
+        0.0001,
+        1000
+      ],
+      "source": "c.hal",
+      "year": 2026,
+      "uncertainty": null
+    },
+    "market.cabbage.low": {
+      "value": 5,
+      "unit": "TL/kg",
+      "range": [
+        0,
+        10000000
+      ],
+      "source": "c.hal",
+      "year": 2026,
+      "uncertainty": null
+    },
+    "market.cabbage.high": {
+      "value": 15,
+      "unit": "TL/kg",
+      "range": [
+        0,
+        10000000
+      ],
+      "source": "c.hal",
+      "year": 2026,
+      "uncertainty": null
+    },
+    "market.cabbage.size": {
+      "value": 1,
+      "unit": "kg/kg",
+      "range": [
+        0.0001,
+        1000
+      ],
+      "source": "c.hal",
+      "year": 2026,
+      "uncertainty": null
+    },
+    "market.leek.low": {
+      "value": 20,
+      "unit": "TL/kg",
+      "range": [
+        0,
+        10000000
+      ],
+      "source": "c.hal",
+      "year": 2026,
+      "uncertainty": null
+    },
+    "market.leek.high": {
+      "value": 35,
+      "unit": "TL/kg",
+      "range": [
+        0,
+        10000000
+      ],
+      "source": "c.hal",
+      "year": 2026,
+      "uncertainty": null
+    },
+    "market.leek.size": {
+      "value": 1,
+      "unit": "kg/kg",
+      "range": [
+        0.0001,
+        1000
+      ],
+      "source": "c.hal",
+      "year": 2026,
+      "uncertainty": null
+    },
+    "market.parsley.low": {
+      "value": 5,
+      "unit": "TL/bağ",
+      "range": [
+        0,
+        10000000
+      ],
+      "source": "c.hal",
+      "year": 2026,
+      "uncertainty": null
+    },
+    "market.parsley.high": {
+      "value": 12,
+      "unit": "TL/bağ",
+      "range": [
+        0,
+        10000000
+      ],
+      "source": "c.hal",
+      "year": 2026,
+      "uncertainty": null
+    },
+    "market.parsley.size": {
+      "value": 0.085,
+      "unit": "kg/bağ",
+      "range": [
+        0.0001,
+        1000
+      ],
+      "source": "c.plan",
+      "year": 2026,
+      "uncertainty": null
+    },
+    "market.mint.low": {
+      "value": 5,
+      "unit": "TL/bağ",
+      "range": [
+        0,
+        10000000
+      ],
+      "source": "c.hal",
+      "year": 2026,
+      "uncertainty": null
+    },
+    "market.mint.high": {
+      "value": 12,
+      "unit": "TL/bağ",
+      "range": [
+        0,
+        10000000
+      ],
+      "source": "c.hal",
+      "year": 2026,
+      "uncertainty": null
+    },
+    "market.mint.size": {
+      "value": 0.085,
+      "unit": "kg/bağ",
+      "range": [
+        0.0001,
+        1000
+      ],
+      "source": "c.plan",
+      "year": 2026,
+      "uncertainty": null
+    },
+    "market.dill.low": {
+      "value": 5,
+      "unit": "TL/bağ",
+      "range": [
+        0,
+        10000000
+      ],
+      "source": "c.hal",
+      "year": 2026,
+      "uncertainty": null
+    },
+    "market.dill.high": {
+      "value": 15,
+      "unit": "TL/bağ",
+      "range": [
+        0,
+        10000000
+      ],
+      "source": "c.hal",
+      "year": 2026,
+      "uncertainty": null
+    },
+    "market.dill.size": {
+      "value": 0.085,
+      "unit": "kg/bağ",
+      "range": [
+        0.0001,
+        1000
+      ],
+      "source": "c.plan",
+      "year": 2026,
+      "uncertainty": null
+    },
+    "market.arugula.low": {
+      "value": 5,
+      "unit": "TL/bağ",
+      "range": [
+        0,
+        10000000
+      ],
+      "source": "c.hal",
+      "year": 2026,
+      "uncertainty": null
+    },
+    "market.arugula.high": {
+      "value": 12,
+      "unit": "TL/bağ",
+      "range": [
+        0,
+        10000000
+      ],
+      "source": "c.hal",
+      "year": 2026,
+      "uncertainty": null
+    },
+    "market.arugula.size": {
+      "value": 0.085,
+      "unit": "kg/bağ",
+      "range": [
+        0.0001,
+        1000
+      ],
+      "source": "c.plan",
+      "year": 2026,
+      "uncertainty": null
+    },
+    "market.purslane.low": {
+      "value": 80,
+      "unit": "TL/kg",
+      "range": [
+        0,
+        10000000
+      ],
+      "source": "c.hal",
+      "year": 2026,
+      "uncertainty": null
+    },
+    "market.purslane.high": {
+      "value": 120,
+      "unit": "TL/kg",
+      "range": [
+        0,
+        10000000
+      ],
+      "source": "c.hal",
+      "year": 2026,
+      "uncertainty": null
+    },
+    "market.purslane.size": {
+      "value": 1,
+      "unit": "kg/kg",
+      "range": [
+        0.0001,
+        1000
+      ],
+      "source": "c.hal",
+      "year": 2026,
+      "uncertainty": null
+    },
+    "market.button.low": {
+      "value": 120,
+      "unit": "TL/kg",
+      "range": [
+        0,
+        10000000
+      ],
+      "source": "c.hal",
+      "year": 2026,
+      "uncertainty": null
+    },
+    "market.button.high": {
+      "value": 175,
+      "unit": "TL/kg",
+      "range": [
+        0,
+        10000000
+      ],
+      "source": "c.hal",
+      "year": 2026,
+      "uncertainty": null
+    },
+    "market.button.size": {
+      "value": 1,
+      "unit": "kg/kg",
+      "range": [
+        0.0001,
+        1000
+      ],
+      "source": "c.hal",
+      "year": 2026,
+      "uncertainty": null
     }
   },
   "groups": {
@@ -14633,6 +15686,43 @@
     "bioTune": [
       "base",
       "first"
+    ],
+    "lightYield": [
+      "early",
+      "late",
+      "edible",
+      "dryFraction"
+    ],
+    "finance": [
+      "shell",
+      "rack",
+      "lamp",
+      "pump",
+      "hvac",
+      "extra",
+      "electric",
+      "water",
+      "fert",
+      "dose",
+      "seed",
+      "substrate",
+      "salary",
+      "staff",
+      "maintenance",
+      "other",
+      "horizon",
+      "life",
+      "discount",
+      "loan",
+      "interest",
+      "loanYears",
+      "quality",
+      "second",
+      "demand",
+      "demandSpread",
+      "wholesale",
+      "direct",
+      "contract"
     ]
   },
   "views": {
@@ -16835,7 +17925,9 @@
           },
           "EcSource": "b.lettuceec",
           "EcNodes": "@bio.lettuce.ecNodes",
-          "EcRatio": "@bio.lettuce.ecRatio"
+          "EcRatio": "@bio.lettuce.ecRatio",
+          "Evidence": "ölçülmüş",
+          "FirstSamples": "@bio.lettuce.firstSamples"
         },
         "basil": {
           "Base": "@bio.basil.base",
@@ -16867,7 +17959,8 @@
             "humidity": "@bio.responsePower",
             "co2": "@bio.responsePower"
           },
-          "EcSource": "b.plan"
+          "EcSource": "b.plan",
+          "Evidence": "grup profili"
         },
         "tomato": {
           "Base": "@bio.tomato.base",
@@ -16902,7 +17995,8 @@
           },
           "EcSource": "b.tomatoec",
           "EcNodes": "@bio.tomato.ecNodes",
-          "EcRatio": "@bio.tomato.ecRatio"
+          "EcRatio": "@bio.tomato.ecRatio",
+          "Evidence": "ölçülmüş"
         },
         "spinach": {
           "Base": "@bio.spinach.base",
@@ -16934,7 +18028,8 @@
             "humidity": "@bio.responsePower",
             "co2": "@bio.responsePower"
           },
-          "EcSource": "b.plan"
+          "EcSource": "b.plan",
+          "Evidence": "grup profili"
         },
         "cabbage": {
           "Base": "@bio.cabbage.base",
@@ -16966,7 +18061,8 @@
             "humidity": "@bio.responsePower",
             "co2": "@bio.responsePower"
           },
-          "EcSource": "b.plan"
+          "EcSource": "b.plan",
+          "Evidence": "grup profili"
         },
         "broccoli": {
           "Base": "@bio.broccoli.base",
@@ -16998,7 +18094,8 @@
             "humidity": "@bio.responsePower",
             "co2": "@bio.responsePower"
           },
-          "EcSource": "b.plan"
+          "EcSource": "b.plan",
+          "Evidence": "ölçülmüş"
         },
         "leek": {
           "Base": "@bio.leek.base",
@@ -17030,7 +18127,8 @@
             "humidity": "@bio.responsePower",
             "co2": "@bio.responsePower"
           },
-          "EcSource": "b.plan"
+          "EcSource": "b.plan",
+          "Evidence": "planlama varsayımı"
         },
         "pakchoi": {
           "Base": "@bio.pakchoi.base",
@@ -17062,7 +18160,8 @@
             "humidity": "@bio.responsePower",
             "co2": "@bio.responsePower"
           },
-          "EcSource": "b.plan"
+          "EcSource": "b.plan",
+          "Evidence": "planlama varsayımı"
         },
         "parsley": {
           "Base": "@bio.parsley.base",
@@ -17094,7 +18193,8 @@
             "humidity": "@bio.responsePower",
             "co2": "@bio.responsePower"
           },
-          "EcSource": "b.plan"
+          "EcSource": "b.plan",
+          "Evidence": "grup profili"
         },
         "sage": {
           "Base": "@bio.sage.base",
@@ -17126,7 +18226,8 @@
             "humidity": "@bio.responsePower",
             "co2": "@bio.responsePower"
           },
-          "EcSource": "b.plan"
+          "EcSource": "b.plan",
+          "Evidence": "planlama varsayımı"
         },
         "strawberry": {
           "Base": "@bio.strawberry.base",
@@ -17158,7 +18259,8 @@
             "humidity": "@bio.responsePower",
             "co2": "@bio.responsePower"
           },
-          "EcSource": "b.plan"
+          "EcSource": "b.plan",
+          "Evidence": "grup profili"
         },
         "pepper": {
           "Base": "@bio.pepper.base",
@@ -17190,7 +18292,8 @@
             "humidity": "@bio.responsePower",
             "co2": "@bio.responsePower"
           },
-          "EcSource": "b.plan"
+          "EcSource": "b.plan",
+          "Evidence": "ölçülmüş"
         },
         "cucumber": {
           "Base": "@bio.cucumber.base",
@@ -17222,7 +18325,8 @@
             "humidity": "@bio.responsePower",
             "co2": "@bio.responsePower"
           },
-          "EcSource": "b.plan"
+          "EcSource": "b.plan",
+          "Evidence": "ölçülmüş"
         },
         "eggplant": {
           "Base": "@bio.eggplant.base",
@@ -17254,7 +18358,8 @@
             "humidity": "@bio.responsePower",
             "co2": "@bio.responsePower"
           },
-          "EcSource": "b.plan"
+          "EcSource": "b.plan",
+          "Evidence": "grup profili"
         },
         "courgette": {
           "Base": "@bio.courgette.base",
@@ -17286,7 +18391,8 @@
             "humidity": "@bio.responsePower",
             "co2": "@bio.responsePower"
           },
-          "EcSource": "b.plan"
+          "EcSource": "b.plan",
+          "Evidence": "grup profili"
         },
         "celery": {
           "Base": "@bio.celery.base",
@@ -17318,7 +18424,8 @@
             "humidity": "@bio.responsePower",
             "co2": "@bio.responsePower"
           },
-          "EcSource": "b.plan"
+          "EcSource": "b.plan",
+          "Evidence": "grup profili"
         },
         "arugula": {
           "Base": "@bio.arugula.base",
@@ -17350,7 +18457,8 @@
             "humidity": "@bio.responsePower",
             "co2": "@bio.responsePower"
           },
-          "EcSource": "b.plan"
+          "EcSource": "b.plan",
+          "Evidence": "planlama varsayımı"
         },
         "kale": {
           "Base": "@bio.kale.base",
@@ -17382,7 +18490,8 @@
             "humidity": "@bio.responsePower",
             "co2": "@bio.responsePower"
           },
-          "EcSource": "b.plan"
+          "EcSource": "b.plan",
+          "Evidence": "planlama varsayımı"
         },
         "cilantro": {
           "Base": "@bio.cilantro.base",
@@ -17414,7 +18523,8 @@
             "humidity": "@bio.responsePower",
             "co2": "@bio.responsePower"
           },
-          "EcSource": "b.plan"
+          "EcSource": "b.plan",
+          "Evidence": "grup profili"
         },
         "mint": {
           "Base": "@bio.mint.base",
@@ -17446,7 +18556,8 @@
             "humidity": "@bio.responsePower",
             "co2": "@bio.responsePower"
           },
-          "EcSource": "b.plan"
+          "EcSource": "b.plan",
+          "Evidence": "grup profili"
         },
         "radish": {
           "Base": "@bio.radish.base",
@@ -17478,7 +18589,8 @@
             "humidity": "@bio.responsePower",
             "co2": "@bio.responsePower"
           },
-          "EcSource": "b.plan"
+          "EcSource": "b.plan",
+          "Evidence": "grup profili"
         },
         "purslane": {
           "Base": "@bio.purslane.base",
@@ -17510,7 +18622,8 @@
             "humidity": "@bio.responsePower",
             "co2": "@bio.responsePower"
           },
-          "EcSource": "b.plan"
+          "EcSource": "b.plan",
+          "Evidence": "planlama varsayımı"
         },
         "dill": {
           "Base": "@bio.dill.base",
@@ -17542,7 +18655,8 @@
             "humidity": "@bio.responsePower",
             "co2": "@bio.responsePower"
           },
-          "EcSource": "b.plan"
+          "EcSource": "b.plan",
+          "Evidence": "planlama varsayımı"
         },
         "asparagus": {
           "Base": "@bio.asparagus.base",
@@ -17574,7 +18688,8 @@
             "humidity": "@bio.responsePower",
             "co2": "@bio.responsePower"
           },
-          "EcSource": "b.plan"
+          "EcSource": "b.plan",
+          "Evidence": "grup profili"
         },
         "mustard": {
           "Base": "@bio.mustard.base",
@@ -17606,7 +18721,8 @@
             "humidity": "@bio.responsePower",
             "co2": "@bio.responsePower"
           },
-          "EcSource": "b.plan"
+          "EcSource": "b.plan",
+          "Evidence": "planlama varsayımı"
         }
       },
       "Pairs": {
@@ -17702,6 +18818,120 @@
           "Source": "b.button",
           "Note": "Faz III kompost üzerinde farklı örtü uygulamalarının gözlenen aralığı. İşletmenin örtü reçetesi sonuca etki eder."
         }
+      }
+    },
+    "markets": {
+      "lettuce": {
+        "Low": "@market.lettuce.low",
+        "High": "@market.lettuce.high",
+        "UnitKg": "@market.lettuce.size",
+        "Unit": "adet",
+        "Source": "c.hal"
+      },
+      "broccoli": {
+        "Low": "@market.broccoli.low",
+        "High": "@market.broccoli.high",
+        "UnitKg": "@market.broccoli.size",
+        "Unit": "kg",
+        "Source": "c.hal"
+      },
+      "tomato": {
+        "Low": "@market.tomato.low",
+        "High": "@market.tomato.high",
+        "UnitKg": "@market.tomato.size",
+        "Unit": "kg",
+        "Source": "c.hal"
+      },
+      "spinach": {
+        "Low": "@market.spinach.low",
+        "High": "@market.spinach.high",
+        "UnitKg": "@market.spinach.size",
+        "Unit": "kg",
+        "Source": "c.hal"
+      },
+      "courgette": {
+        "Low": "@market.courgette.low",
+        "High": "@market.courgette.high",
+        "UnitKg": "@market.courgette.size",
+        "Unit": "kg",
+        "Source": "c.hal"
+      },
+      "cucumber": {
+        "Low": "@market.cucumber.low",
+        "High": "@market.cucumber.high",
+        "UnitKg": "@market.cucumber.size",
+        "Unit": "kg",
+        "Source": "c.hal"
+      },
+      "eggplant": {
+        "Low": "@market.eggplant.low",
+        "High": "@market.eggplant.high",
+        "UnitKg": "@market.eggplant.size",
+        "Unit": "kg",
+        "Source": "c.hal"
+      },
+      "celery": {
+        "Low": "@market.celery.low",
+        "High": "@market.celery.high",
+        "UnitKg": "@market.celery.size",
+        "Unit": "kg",
+        "Source": "c.hal"
+      },
+      "cabbage": {
+        "Low": "@market.cabbage.low",
+        "High": "@market.cabbage.high",
+        "UnitKg": "@market.cabbage.size",
+        "Unit": "kg",
+        "Source": "c.hal"
+      },
+      "leek": {
+        "Low": "@market.leek.low",
+        "High": "@market.leek.high",
+        "UnitKg": "@market.leek.size",
+        "Unit": "kg",
+        "Source": "c.hal"
+      },
+      "parsley": {
+        "Low": "@market.parsley.low",
+        "High": "@market.parsley.high",
+        "UnitKg": "@market.parsley.size",
+        "Unit": "bağ",
+        "Source": "c.hal"
+      },
+      "mint": {
+        "Low": "@market.mint.low",
+        "High": "@market.mint.high",
+        "UnitKg": "@market.mint.size",
+        "Unit": "bağ",
+        "Source": "c.hal"
+      },
+      "dill": {
+        "Low": "@market.dill.low",
+        "High": "@market.dill.high",
+        "UnitKg": "@market.dill.size",
+        "Unit": "bağ",
+        "Source": "c.hal"
+      },
+      "arugula": {
+        "Low": "@market.arugula.low",
+        "High": "@market.arugula.high",
+        "UnitKg": "@market.arugula.size",
+        "Unit": "bağ",
+        "Source": "c.hal"
+      },
+      "purslane": {
+        "Low": "@market.purslane.low",
+        "High": "@market.purslane.high",
+        "UnitKg": "@market.purslane.size",
+        "Unit": "kg",
+        "Source": "c.hal"
+      },
+      "button": {
+        "Low": "@market.button.low",
+        "High": "@market.button.high",
+        "UnitKg": "@market.button.size",
+        "Unit": "kg",
+        "Source": "c.hal"
       }
     }
   }

@@ -6,10 +6,10 @@ namespace HidroLab {
     public sealed class ThermalProfile {
         public double Base,Cap,First,LightShape,Reference,LateLai;
         public double[] Lai,Rs,Stage;
-        public string Source,LightSource,EcSource,Note;
+        public string Source,LightSource,EcSource,Note,Evidence;public double[] FirstSamples;
         public Dictionary<string,double> Impact;public double[] EcNodes;public double EcRatio;
     }
-    public sealed class ThermalOverride {public double Base,First;}
+    public sealed class ThermalOverride {public double Base,First;public double[] Samples;public string Provenance,FirstDate,LastDate;}
     public sealed class SubstrateProfile {public double[] BE,Shares;public int? Picks;public double? First,Incubation,IncCO2Wet,IncHeatWet;public string Source,Note;}
     public sealed class BioCatalog {
         public Dictionary<string,ThermalProfile> Plants;
@@ -19,6 +19,8 @@ namespace HidroLab {
             var c=Catalog.View<BioCatalog>("biophysics");
             if(!new HashSet<string>(c.Plants.Keys).SetEquals(Model.Data.plants.Keys)||c.Plants.Values.Any(p=>
                 p.First<=0||p.Base>=p.Cap||p.Stage.Length!=2||p.Stage[0]<=0||p.Stage[0]>=p.Stage[1]||p.Stage[1]>=1||
+                !new[]{"ölçülmüş","grup profili","planlama varsayımı"}.Contains(p.Evidence)||
+                p.FirstSamples!=null&&(p.FirstSamples.Length==0||p.FirstSamples.Any(n=>!Catalog.Allows("bioTune.first",n)))||
                 p.Lai.Length!=3||p.Rs.Length!=3||p.Lai.Any(n=>n<=0)||p.Rs.Any(n=>n<=0)||p.Impact.Values.Any(n=>n<=0)||
                 !Catalog.Bibliography.ContainsKey(p.Source)||!Catalog.Bibliography.ContainsKey(p.LightSource)||!Catalog.Bibliography.ContainsKey(p.EcSource)))
                 throw new System.IO.InvalidDataException("Bitki biyofizik kataloğunda eksik veya geçersiz kayıt.");
@@ -113,7 +115,8 @@ namespace HidroLab {
     // Fixed chemistry and optical measurements are evaluated once per scenario. Air and humidity are evaluated every interval.
     internal sealed class PlantResponse {
         readonly Plant profile;readonly ThermalProfile traits;readonly string species;
-        readonly double solution,waterScore,waterMin,lightScore,fixedLight,airWidth,rhWidth;
+        readonly double solution,waterScore,waterMin,airWidth,rhWidth;
+        double dailyDli,fixedLight,lightScore;
         readonly double[] weights={Catalog.Number("constant.weightWater"),Catalog.Number("constant.weightClimate"),Catalog.Number("constant.weightLight")};
         static readonly double[] BasilT=Catalog.Band("bio.basil.tempNodes"),BasilD=Catalog.Band("bio.basil.lightNodes"),BasilMass=Catalog.Band("bio.basil.massResponse"),SageD=Catalog.Band("bio.sage.lightNodes");
         static readonly double SageLow=Catalog.Number("bio.sage.lightRatio");
@@ -127,7 +130,7 @@ namespace HidroLab {
             Optics=Model.Evaluate(input);
             if(Optics.Error!=null)return;
             var water=Optics.Items.Where(x=>x.Group==Model.Groups[0]).ToList();
-            waterScore=Optics.Groups[0];waterMin=water.Min(x=>x.Score);lightScore=Optics.Groups[2];
+            waterScore=Optics.Groups[0];waterMin=water.Min(x=>x.Score);
             // The limiting chemical response prevents simultaneous salinity and nutrient evidence being counted twice.
             solution=water.Min(x=>{double width=Model.Minerals.Contains(x.Key)?Math.Max(.01,x.Low):
                 x.Key=="alk"?Catalog.Number("constant.alkTol"):x.Key=="flow"?Catalog.Number("constant.nftFlowTol"):x.Key=="drain"?Catalog.Number("constant.drainTol"):Model.Number(Model.Field(x.Key)[5]);
@@ -138,25 +141,31 @@ namespace HidroLab {
                 }
                 return Math.Pow(response,p.Impact[x.Key]);});
             airWidth=Model.Number(Model.Field("air")[5]);rhWidth=Model.Number(Model.Field("humidity")[5]);
-            fixedLight=Math.Pow(BioPhysics.Clip(Optics.DLI/Math.Max(.01,profile.dli[0]),0,1),traits.LightShape);
+            SetDli(Optics.DLI);
+        }
+        public void SetDli(double value){
+            double gap=Math.Max(0,profile.dli[0]-value);
+            if(!profile.dliMinimum)gap=Math.Max(gap,value-profile.dli[1]);
+            lightScore=1-Math.Min(1,gap/Math.Max(.01,profile.dli[0]));
+            dailyDli=value;fixedLight=Math.Pow(BioPhysics.Clip(value/Math.Max(.01,profile.dli[0]),0,1),traits.LightShape);
             if(species=="sage"){
-                double x=Blend(Optics.DLI,SageD);
-                fixedLight=(SageLow+(1-SageLow)*x)*Math.Min(1,Optics.DLI/SageD[0]);
+                double x=Blend(value,SageD);
+                fixedLight=(SageLow+(1-SageLow)*x)*Math.Min(1,value/SageD[0]);
             }
         }
         static double Blend(double value,double[] nodes){return BioPhysics.Clip((value-nodes[0])/(nodes[1]-nodes[0]),0,1);}
-        public double Growth(double t,double rh,double co2){
+        public double Growth(double t,double rh,double co2,bool includeLight=true){
             if(Optics.Error!=null)return 0;
             double thermal=BioPhysics.BandResponse(t,profile.air[0],profile.air[1],airWidth),light=fixedLight;
             if(species=="basil"){
-                double a=Blend(t,BasilT),b=Blend(Optics.DLI,BasilD);
+                double a=Blend(t,BasilT),b=Blend(dailyDli,BasilD);
                 double low=BasilMass[0]*(1-b)+BasilMass[1]*b,high=BasilMass[2]*(1-b)+BasilMass[3]*b;
-                light=(low*(1-a)+high*a)*Math.Min(1,Optics.DLI/BasilD[0]);
+                light=(low*(1-a)+high*a)*Math.Min(1,dailyDli/BasilD[0]);
                 thermal=BioPhysics.BandResponse(t,BasilT[0],BasilT[1],airWidth);
             }
             double humidity=BioPhysics.BandResponse(rh,profile.humidity[0],profile.humidity[1],rhWidth);
             double carbon=BioPhysics.Clip((co2-50)/(co2+BioPhysics.CO2Half)*675/375,0,1);
-            return Math.Min(solution,Math.Min(Math.Pow(humidity,traits.Impact["humidity"]),Math.Pow(carbon,traits.Impact["co2"])))*light*Math.Pow(thermal,traits.Impact["air"]);
+            return Math.Min(solution,Math.Min(Math.Pow(humidity,traits.Impact["humidity"]),Math.Pow(carbon,traits.Impact["co2"])))*(includeLight?light:1)*Math.Pow(thermal,traits.Impact["air"]);
         }
         public double Fit(double t,double rh){
             if(Optics.Error!=null)return 0;

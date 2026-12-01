@@ -30,7 +30,7 @@ try {
     $baseLog | Write-Output
     $baseResult = if ($baseExit -eq 0) { [string]@($baseLog | Where-Object { $_ -match '^OK' }).Count + ' geçti' } else { 'Başarısız' }
     $specs = Join-Path $PSScriptRoot '../tests'
-    & $compilerPath /nologo /target:exe /codepage:65001 /platform:anycpu /r:System.Web.Extensions.dll "/r:$testedApp" "/out:$foundation" (Join-Path $specs 'FoundationChecks.cs') (Join-Path $specs 'CalibrationChecks.cs') (Join-Path $specs 'BioChecks.cs')
+    & $compilerPath /nologo /target:exe /codepage:65001 /platform:anycpu /r:System.Web.Extensions.dll "/r:$testedApp" "/out:$foundation" (Join-Path $specs 'FoundationChecks.cs') (Join-Path $specs 'CalibrationChecks.cs') (Join-Path $specs 'BioChecks.cs') (Join-Path $specs 'DecisionChecks.cs')
     if ($LASTEXITCODE -ne 0) { throw 'Katmanlı testler derlenemedi.' }
     # A dash preserves missing optional arguments under Windows PowerShell 5 as well.
     $pilotArg = if ($PilotCsv) { $PilotCsv } else { '-' }

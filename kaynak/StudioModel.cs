@@ -72,7 +72,14 @@ namespace HidroLab {
         public static List<Device> Defaults(){return Catalog.View<List<Device>>("devices");}
     }
     public sealed class StudioCase {
-        public int Format=5,Month=1,ModelRevision=8;
+        public int Format=6,Month=1,ModelRevision=8;
+        public bool LightYield=false,SampleThreshold=true;
+        public Dictionary<string,Dictionary<string,double>> LightByPlant=new Dictionary<string,Dictionary<string,double>>();
+        public Dictionary<string,double> LightParameters(){
+            Dictionary<string,double> values;if(LightByPlant.TryGetValue(Plant.Plant,out values))return values;
+            return Input.Defaults(Catalog.Inputs("lightYield"));
+        }
+        public FinancePlan Finance=new FinancePlan();
         internal double RespirationScale=1;
         public Dictionary<string,double> Bio=Input.Defaults(Catalog.Inputs("bioInput"));
         public Dictionary<string,ThermalOverride> ThermalOverrides=new Dictionary<string,ThermalOverride>();
@@ -94,12 +101,12 @@ namespace HidroLab {
             var copy=(StudioCase)MemberwiseClone();copy.House=new Dictionary<string,double>(House);copy.House[key]=value;return copy;
         }
         public void ApplyCalibration(CalibrationRecord record){
-            record.Check();House[record.Parameter]=record.Estimate;Calibrations.Add(record);
+            record.Check();if(House.ContainsKey(record.Parameter))House[record.Parameter]=record.Estimate;else Bio[record.Parameter]=record.Estimate;Calibrations.Add(record);
         }
         public double Target(){return Mushroom?Fungus.Values["air"]:Plant.Values["air"];}
         public void Check(){
             Model.Validate(Plant);
-            if(Format!=5||(ModelRevision!=7&&ModelRevision!=8)||Month<1||Month>12||Harvest==null||Fungus==null||!Mycology.Profiles.ContainsKey(Fungus.Species)||!Mycology.Stages.ContainsKey(Fungus.Stage)||
+            if(Format!=6||(ModelRevision!=7&&ModelRevision!=8)||Month<1||Month>12||Harvest==null||Fungus==null||!Mycology.Profiles.ContainsKey(Fungus.Species)||!Mycology.Stages.ContainsKey(Fungus.Stage)||
                 !Mycology.Systems.ContainsKey(Fungus.System)||!Mycology.Lamps.ContainsKey(Fungus.Lamp)||!Mycology.Substrates.ContainsKey(Fungus.Substrate))
                 throw new InvalidDataException("Sera senaryosunun türü, evresi veya sürümü geçersiz.");
             Harvest.Check();Input.Check(House,Settings.Geometry.Concat(Settings.Climate));Input.Check(Fungus.Values,Settings.Fungi);Input.Check(Bio,Catalog.Inputs("bioInput"));
@@ -107,6 +114,10 @@ namespace HidroLab {
             if(ThermalOverrides==null||ThermalOverrides.Any(x=>!BioCatalog.Data.Plants.ContainsKey(x.Key)||x.Value==null||
                 !Catalog.Allows("bioTune.base",x.Value.Base)||x.Value.Base>=BioCatalog.Data.Plants[x.Key].Cap||!Catalog.Allows("bioTune.first",x.Value.First)))
                 throw new InvalidDataException("Türe ait ısıl gelişim ayarları geçersiz.");
+            if(LightByPlant==null||LightByPlant.Any(x=>!BioCatalog.Data.Plants.ContainsKey(x.Key)))throw new InvalidDataException("Işık verim profili geçersiz.");
+            foreach(var v in LightByPlant.Values)Input.Check(v,Catalog.Inputs("lightYield"));
+            foreach(var t in ThermalOverrides.Values)if(t.Samples!=null&&(t.Samples.Length<1||t.Samples.Length>1000||t.Samples.Any(n=>!Catalog.Allows("bioTune.first",n))))throw new InvalidDataException("Hasat eşik gözlemleri geçersiz.");
+            if(Finance==null)throw new InvalidDataException("Ekonomi ayarları eksik.");Finance.Check();
             if(Calibrations==null)throw new InvalidDataException("Kalibrasyon listesi eksik.");
             foreach(var record in Calibrations){if(record==null)throw new InvalidDataException("Boş kalibrasyon kaydı.");record.Check();}
             if(Devices==null||Devices.Count>80)throw new InvalidDataException("Cihaz listesi geçersiz.");
@@ -130,12 +141,14 @@ namespace HidroLab {
                 s=js.Deserialize<StudioCase>(json);
                 if(s.Format==3){s.Format=4;s.Harvest=new HarvestPlan();}
                 else if(!keys.ContainsKey("Harvest"))throw new InvalidDataException("Hasat planı eksik.");
-                if(s.Format==5&&(!keys.ContainsKey("Bio")||!keys.ContainsKey("ModelRevision")))throw new InvalidDataException("Biyofizik model ayarları eksik.");
+                if(s.Format>=5&&(!keys.ContainsKey("Bio")||!keys.ContainsKey("ModelRevision")))throw new InvalidDataException("Biyofizik model ayarları eksik.");
                 if(s.Format==4&&s.House!=null){
                     s.Format=5;s.ModelRevision=7;
                     foreach(var input in Settings.Climate.Where(i=>i.Key=="uUncertainty"||i.Key=="tempUncertainty"))
                         if(!s.House.ContainsKey(input.Key))s.House.Add(input.Key,input.Default);
                 }
+                if(s.Format==6&&(!keys.ContainsKey("Finance")||!keys.ContainsKey("LightByPlant")))throw new InvalidDataException("Ekonomi veya ışık verim ayarları eksik.");
+                if(s.Format==5)s.Format=6;
             }else if(keys.ContainsKey("PlantVals"))s=ImportAttached(keys,js);
             else {s=new StudioCase();s.Plant=Model.Load(path);}
             s.Check();return s;

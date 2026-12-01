@@ -7,6 +7,7 @@ namespace HidroLab {
         const int Steps=96;
         const double Dt=24.0/Steps;
         sealed class Slot {public double Solar,SunFraction,Outside,Phase,Vent,Power,EquipmentHeat,LampOn,MistUnits,MistPower,MistHeat;public double[] MistKw;}
+        readonly Dictionary<string,double> light;
         readonly Slot[][] timetable=new Slot[12][];
         readonly StudioCase s;readonly LayoutResult layout;readonly BioCrop crop;readonly CityClimate city;
         readonly List<LoadLine> loads;
@@ -16,7 +17,7 @@ namespace HidroLab {
         public HarvestResult Harvest {get{return crop.Harvest;}}
         public BioClimate(StudioCase scenario,LayoutResult a):this(scenario,a,scenario.House["start"]){}
         public BioClimate(StudioCase scenario,LayoutResult a,double initialTemperature){
-            s=scenario;layout=a;city=ClimateCatalog.For(s.City);crop=new BioCrop(s,a);loads=Energy.Equipment(s,a);
+            s=scenario;light=s.LightParameters();layout=a;city=ClimateCatalog.For(s.City);crop=new BioCrop(s,a);loads=Energy.Equipment(s,a);
             var h=s.House;volume=a.Volume;capacity=(PhysicsConstants.AirDensity*PhysicsConstants.AirCp*volume+PhysicsConstants.WaterCp*h["mass"])/3600000;
             cover=h["u"]*a.Envelope/1000;ground=h["groundU"]*a.Area/1000;groundT=h["groundT"];target=s.Target();
             heatCap=h["heat"];coolCap=h["cool"];copH=h["heatCOP"];copC=h["coolCOP"];shift=h["shift"];
@@ -55,13 +56,18 @@ namespace HidroLab {
         public BioDay Advance(DateTime date,ObservedWeather weather,bool trace){
             crop.Begin();var day=new BioDay{Date=date,Operating=true};
             if(s.Mushroom&&crop.Active){day.Rewatered=crop.Dry*s.Bio["blockWater"];crop.Water+=day.Rewatered;}
-            var en=trace?new EnergyResult{Humidity=new double[97],Carbon=new double[97]}:null;day.Trace=en;
+            var en=trace?new EnergyResult{Humidity=new double[97],Carbon=new double[97],Meter=new double[97]}:null;day.Trace=en;
             double heatElectric=0,coolElectric=0,devices=0,respired=0,metabolicHeat=0;var mistKwh=trace?new double[loads.Count]:null;
             if(trace){en.Indoor[0]=temperature;en.Humidity[0]=BioPhysics.Rh(temperature,vapor);en.Carbon[0]=co2;
                 en.Outdoor[0]=(weather==null?city.Outside(date.Month-1,0):weather.Outside(Math.Cos(-Ankara.OutdoorPeakHour*Math.PI/12)))+shift;
                 en.MinIndoor=en.MaxIndoor=temperature;en.StoredDifference=capacity*(target-temperature);if(Math.Abs(temperature-target)<1e-8)en.ReachHour=0;}
             var slots=timetable[date.Month-1];double interception=crop.Active&&!s.Mushroom?1-Math.Exp(-BioPhysics.Extinction*crop.Lai):0;
             double lampPpfd=s.Mushroom?0:crop.Response.Optics.PPFD,solarDli=s.Mushroom?0:s.Plant.Lamp=="day"?crop.Response.Optics.DLI:s.Plant.Values["solar"];
+            double monthly=city.Radiation[date.Month-1]/3.6;
+            double ratio=weather!=null&&weather.SolarKwh.HasValue&&monthly>0?weather.SolarKwh.Value/monthly:1;
+            if(!s.Mushroom)crop.Response.SetDli(Math.Max(0,crop.Response.Optics.DLI+solarDli*(ratio-1)));
+            solarDli*=ratio;
+            double efficiency=light["early"]+(light["late"]-light["early"])*(crop.Stage=="Yerleşme"?0:crop.Stage=="Vejetatif gelişim"?.5:1);
             for(int i=0;i<Steps;i++){
                 var x=slots[i];double before=temperature;
                 double outside=(weather==null?x.Outside:weather.Outside(x.Phase))+shift;
@@ -103,7 +109,7 @@ namespace HidroLab {
                 double duty=x.MistUnits*mistRate>0?mist/(x.MistUnits*mistRate):0;
                 double appliance=x.Power+x.MistPower*duty+remove*dryKwh;
                 double exterior=cover+PhysicsConstants.AirDensity*PhysicsConstants.AirCp*x.Vent/3600000,h=exterior+ground;
-                double gain=exterior*outside+ground*groundT+x.Solar+x.EquipmentHeat+x.MistHeat*duty+metabolic
+                double gain=exterior*outside+ground*groundT+x.Solar*ratio+x.EquipmentHeat+x.MistHeat*duty+metabolic
                     -(transp+evap+mist-remove)*BioPhysics.Lambda+remove*dryKwh;
                 var thermal=BioPhysics.HeatStep(before,target,h,gain,capacity,heatCap,coolCap,Dt);
                 // Condensate releases its latent heat indoors. Solve saturation and the thermostat together.
@@ -122,7 +128,8 @@ namespace HidroLab {
                 temperature=thermal.End;vapor=nextV;
                 double t=(before+temperature)/2,rh=BioPhysics.Rh(temperature,vapor);
                 day.MeanT+=t/Steps;day.Rh+=rh/Steps;day.Co2+=co2/Steps;day.Vpd+=BioPhysics.Vpd(temperature,vapor)/Steps;
-                if(!s.Mushroom){if(crop.Active)day.Gdd+=BioPhysics.DegreeDay(t,crop.BaseTemperature,crop.Plant.Cap)/Steps;day.Response+=crop.Response.Growth(t,rh,co2)/Steps;day.Fit+=crop.Response.Fit(t,rh)/Steps;}
+                if(!s.Mushroom){double units=BioPhysics.DegreeDay(t,crop.BaseTemperature,crop.Plant.Cap)/Steps;day.ThermalUnits+=units;if(crop.Active)day.Gdd+=units;day.Response+=crop.Response.Growth(t,rh,co2)/Steps;
+                    if(crop.Active&&s.LightYield){double mol=leafFlux*interception*crop.Area*Dt*.0036;day.AbsorbedMol+=mol;day.LightDryKg+=mol*efficiency*crop.Response.Growth(t,rh,co2,false)/1000;}day.Fit+=crop.Response.Fit(t,rh)/Steps;}
                 else{day.Response+=crop.FungusFit(t,rh,co2,true)*Math.Min(1,crop.Moisture/BioPhysics.DryHalf)/Steps;day.Fit+=crop.FungusFit(t,rh,co2,false)/Steps;}
                 if(crop.AirMeets(t))day.AirHours+=Dt;
                 day.Transpired+=transp*Dt;day.Evaporated+=evap*Dt;day.Misted+=mist*Dt;day.Drained+=remove*Dt;day.Condensed+=condensed;
@@ -132,7 +139,7 @@ namespace HidroLab {
                 if(x.MistKw!=null)for(int n=0;n<loads.Count;n++)mistKwh[n]+=x.MistKw[n]*duty*Dt;
                 en.Indoor[i+1]=temperature;en.Outdoor[i+1]=(weather==null?city.Outside(date.Month-1,(i+1)*Dt):weather.Outside(Math.Cos(((i+1)*Dt-Ankara.OutdoorPeakHour)*Math.PI/12)))+shift;
                 en.Humidity[i+1]=rh;en.Carbon[i+1]=co2;
-                en.MinIndoor=Math.Min(en.MinIndoor,temperature);en.MaxIndoor=Math.Max(en.MaxIndoor,temperature);en.FullDaySolar+=x.Solar*Dt;
+                en.MinIndoor=Math.Min(en.MinIndoor,temperature);en.MaxIndoor=Math.Max(en.MaxIndoor,temperature);en.FullDaySolar+=x.Solar*ratio*Dt;en.Meter[i+1]=heatElectric+coolElectric+devices;
                 if(en.ReachHour<0){en.ToReach+=Math.Max(0,thermal.ToReach)/copH+Math.Max(0,-thermal.ToReach)/copC;if(thermal.Reach>=0)en.ReachHour=i*Dt+thermal.Reach;}
                 en.Heat+=thermal.Heat;en.Cool+=thermal.Cool;en.PeakHeat=Math.Max(en.PeakHeat,thermal.PeakHeat);en.PeakCool=Math.Max(en.PeakCool,thermal.PeakCool);
                 double required=h*target-gain;en.HoldHeat+=Math.Max(0,required)*Dt;en.HoldCool+=Math.Max(0,-required)*Dt;

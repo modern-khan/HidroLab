@@ -21,6 +21,15 @@ static class FoundationChecks {
         string line=(ok?"OK    ":"FAIL  ")+name+(detail.Length>0?" · "+detail:"");Rows.Add(line);Console.WriteLine(line);
     }
     static bool Close(double actual,double expected,double tolerance){return Math.Abs(actual-expected)<=tolerance;}
+    static bool MarkedSynthetic(string content){
+        foreach(string row in content.TrimStart('\ufeff').Split(new[]{'\n','\r'})){
+            string comment=row.TrimStart();
+            if(!comment.StartsWith("#"))continue;
+            comment=comment.Normalize().Replace('İ','I');
+            if(comment.IndexOf("sentetik",StringComparison.OrdinalIgnoreCase)>=0||comment.IndexOf("synthetic",StringComparison.OrdinalIgnoreCase)>=0)return true;
+        }
+        return false;
+    }
     static void Analytic(){
         Rows.Add("\nBirim ve analitik çözüm kontrolleri");
         Check("250 W × 8 sa = 2 kWh",Kilowatt.FromWatts(250).Over(new Hours(8)).Value==2);
@@ -59,7 +68,7 @@ static class FoundationChecks {
         var reference=new JavaScriptSerializer().Deserialize<ReferenceSet>(File.ReadAllText(path));
         Rows.Add("\nKaydedilmiş regresyonlar · "+reference.baseline+" · mutlak tolerans "+reference.absoluteTolerance.ToString("G",CultureInfo.InvariantCulture));
         foreach(var v in reference.cases){
-            var s=v.scenario;s.Format=5;s.ModelRevision=7;s.Check();
+            var s=v.scenario;s.Format=6;s.ModelRevision=7;s.Check();
             var a=LayoutResult.Solve(s);var en=Energy.Run(s,a);var fit=DayFit.EvaluateYear(s,a,en);var h=Harvest.Estimate(s,a,fit);
             double[] expected={v.sites,v.electricDay,v.electricMonth,v.noonC,v.annualScore,v.yearTours,v.seasonLow,v.seasonHigh};
             double[] measured={a.Sites,en.Total,en.Monthly,en.Indoor[48],fit.AnnualMeanScore,h.Year.Events.Count,h.Season.Low,h.Season.High};
@@ -70,34 +79,58 @@ static class FoundationChecks {
     }
     public static int Main(string[] args){
         string pilotStatus="Ölçüm sağlanmadı. Saha doğruluğu henüz değerlendirilemedi.";
+        var field=new List<string>();bool supplied=args[3]!= "-";bool fieldPass=false;bool mathDone=false;
         try{
-            Analytic();Regressions(args[0]);CalibrationChecks.Run(Check);BioChecks.Run(Check,Rows.Add);
+            Analytic();Regressions(args[0]);Rows.Add("\nSENTETİK · kontrollü veri, sensör ve kalibrasyon deneyleri");CalibrationChecks.Run(Check);
+            Check("SENTETİK · pilot üstbilgisindeki Türkçe ve İngilizce sentetik veri etiketi",new[]{"# SENTETİK","# SENTETIK","# sentetik","# Synthetic"}.All(MarkedSynthetic)&&!MarkedSynthetic("# Sera sayacı\nzaman;sayac_kwh"));
+            Rows.Add("\nSENTETİK · biyofizik, gözlemlerden üretilen iklim yılları ve sabit senaryo kıyası");BioChecks.Run(Check,Rows.Add);DecisionChecks.Run(Check);mathDone=true;
             if(args[3]!="-"){
                 var scenario=StudioCase.Load(args[4]);var config=new CalibrationOptions{ReferenceDate=scenario.Harvest.Start(),InputIsTurkey=args[7]=="Turkey",
                     UtcOffsetMinutes=args[7]=="Turkey"?180:int.Parse(args[7],CultureInfo.InvariantCulture),SensorDelayMinutes=int.Parse(args[8]),SampleMinutes=int.Parse(args[9])};
-                var series=ObservationSeries.Parse(File.ReadAllText(args[3]),config);
-                if(!series.Dated||series.Points.Count<2)throw new InvalidDataException("Pilot doğrulaması için tarih damgalı gözlemler gerekli.");
-                if(scenario.Calibrations.Any(c=>c.FileHash==series.FileHash))throw new InvalidDataException("Pilot dosyası katsayı tahminiyle aynı veri kümesini içeriyor.");
-                foreach(var record in scenario.Calibrations){
-                    var from=DateTime.ParseExact(record.FirstDate,"yyyy-MM-dd",CultureInfo.InvariantCulture);
-                    var to=DateTime.ParseExact(record.LastDate,"yyyy-MM-dd",CultureInfo.InvariantCulture);
-                    if(series.Points.Any(p=>p.LocalTime.Date>=from&&p.LocalTime.Date<=to))
-                        throw new InvalidDataException("Pilot günleri bu senaryonun kalibrasyon dönemiyle çakışıyor. Ayrı dönemdeki ölçümleri kullanın.");
+                var content=File.ReadAllText(args[3]);int used=0;bool tempPassed=true;
+                if(MarkedSynthetic(content))
+                    throw new InvalidDataException("Sentetik olarak işaretlenmiş dosya saha doğrulamasında kullanılamaz.");
+                foreach(var signal in ObservationSeries.SignalsIn(content)){
+                    config.Signal=signal;var series=ObservationSeries.Parse(content,config);
+                    if(series.Points.Count==0){field.Add(signal+" · kullanılabilir ölçüm yok.");continue;}
+                    if(!ModelAudit.Independent(scenario,series))throw new InvalidDataException("En az iki tarihli bağımsız gözlem gerekir. Pilot kalibrasyon dosyası veya tarihiyle örtüşemez.");
+                    var token=System.Threading.CancellationToken.None;
+                    if(signal=="temp"){
+                        var v=CalibrationEngine.CompareVersions(scenario,series,token);
+                        tempPassed=v[1].Rmse<=double.Parse(args[5],CultureInfo.InvariantCulture);
+                        field.Add("İç sıcaklık · Model 7 "+v[0].Display()+" · Model 8 "+v[1].Display()+(tempPassed?" · eşik geçti":" · eşik aşıldı"));
+                    }else{
+                        var result=CalibrationEngine.Compare(scenario,series,token);
+                        field.Add((signal=="rh"?"Bağıl nem":"Elektrik tüketimi")+" · "+result.Statistics.Display()+" · tanımlanmış kabul eşiği yok");
+                        if(signal=="energy"){double actual=series.Points.Sum(x=>x.Value);if(actual>0)field.Add("Eşleşen aralıkların toplam enerji sapması %"+Model.F(100*(result.Predictions.Sum()-actual)/actual));}
+                    }
+                    used++;field.Add(series.Diagnosis()+" · "+series.Points.First().LocalTime.ToString("yyyy-MM-dd")+" / "+series.Points.Last().LocalTime.ToString("yyyy-MM-dd")+" · SHA256 "+series.FileHash);
                 }
-                var versions=CalibrationEngine.CompareVersions(scenario,series,System.Threading.CancellationToken.None);
-                var metrics=versions[1];Rows.Add("Bağımsız pilot · Model 7 "+versions[0].Display()+" · Model 8 "+versions[1].Display());
-                pilotStatus=metrics.Display()+" · "+series.Diagnosis()+" · ölçüm metni SHA256 "+series.FileHash;
-                Check("Bağımsız pilot sıcaklık RMSE eşiği",metrics.Rmse<=double.Parse(args[5],CultureInfo.InvariantCulture),pilotStatus);
+                if(used==0)throw new InvalidDataException("Pilot dosyasında tarihli kullanılabilir veri bulunamadı.");
+                fieldPass=tempPassed;pilotStatus=used+" ölçüm kanalı değerlendirildi.";
             }
-        }catch(Exception ex){if(args[3]!="-")pilotStatus="Tamamlanamadı · "+ex.GetBaseException().Message;Check("Denetim çalıştırma",false,ex.ToString());}
+        }catch(Exception ex){if(mathDone&&supplied)pilotStatus="Tamamlanamadı · "+ex.GetBaseException().Message;else Check("Denetim çalıştırma",false,ex.ToString());}
         var text=new StringBuilder();
         text.AppendLine("HidroLab · Model kartı").AppendLine("Model "+Catalog.Data.modelVersion+" · Veri "+Catalog.Data.dataVersion+" · EXE "+Catalog.Version);
         text.AppendLine("Üretim zamanı (UTC) "+DateTime.UtcNow.ToString("yyyy-MM-dd HH:mm")).AppendLine("Çalıştırılan EXE SHA256 "+args[6]);
+        text.AppendLine().AppendLine("1. Matematiksel tutarlılık");
         text.AppendLine("Temel v6 kontrolleri "+args[2]).AppendLine("Ek kontroller "+passed+" geçti / "+failed+" başarısız");
-        text.AppendLine("Pilot sıcaklık doğrulaması · "+pilotStatus).AppendLine("Pilot RMSE değerlendirme eşiği "+args[5]+" °C");
-        text.AppendLine("Kapsam · Model 7 geriye uyum, Model 8 birleşik denge, beş istasyonda blok örneklemesi, sezon takvimi ve ortak senaryoda sürüm farkı. Saha doğruluğu için ayrı dönemde ölçüm gerekir.");
+        text.AppendLine("Analitik eşitlikler, yazılım regresyonları ve sentetik senaryolar sayısal davranışı sınar. NOAA / NASA iklim girdileri gözleme dayalıdır.");
+        text.AppendLine("Kapsam · geriye uyum, ısı ve nem dengesi, hasat ve ışık modelleri, eşleşmiş hava blokları, sayaç integrali, nakit ve tasarım kıyası.");
+        text.AppendLine().AppendLine("Model 7 → Model 8 · yöntem neden değişti?");
+        text.AppendLine("Isı, nem, CO₂ · terleme ve solunumun ürettiği su ve gaz, sonraki adımın iklimini etkiler.");
+        text.AppendLine("Terleme · ışınım, VPD, yaprak alanı ve yaprak direnci gizli ısı yükünü belirler.");
+        text.AppendLine("Takvim · sıcak veya soğuk bir dönem aynı türün hasat tarihini değiştirebilir.");
+        text.AppendLine("Bitkisel verim · su ve besin, ışık, sıcaklık ve CO₂ farklı şekillerde ürün kütlesini sınırlar.");
+        text.AppendLine("Mantar · aynı türün iki substratta verdiği ürün ve su tüketimi farklı olabilir.");
+        text.AppendLine("İklim riski · gözlenen hava blokları sıcaklık ve bulutluluğun birlikte değişimini korur. 8.1'de günlük ışınım ve belgelenmiş hasat eşikleri de örneklenir.");
+        text.AppendLine("Doğrulama · aynı girişlerde sürüm farkı, tek-girdi duyarlılığı ve bağımsız ölçüm ayrı okunur.");
         foreach(string line in Rows)text.AppendLine(line);
+        text.AppendLine().AppendLine(!supplied?"2. Saha doğrulaması (şu an: yok)":"2. Saha doğrulaması ("+(fieldPass?"bağımsız ölçüm":"kontrol başarısız")+")");
+        text.AppendLine("Bağımsız pilot · "+pilotStatus).AppendLine("Pilot RMSE değerlendirme eşiği "+args[5]+" °C");
+        foreach(string line in field)text.AppendLine(line);
+        text.AppendLine("Tartılmış hasat ve gerçekleşen satışlar için bağımsız doğrulama raporlanmadı.");
         File.WriteAllText(args[1],text.ToString(),new UTF8Encoding(true));
-        return failed>0?1:0;
+        return failed>0||supplied&&!fieldPass?1:0;
     }
 }

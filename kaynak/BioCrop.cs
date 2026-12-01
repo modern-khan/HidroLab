@@ -8,7 +8,7 @@ namespace HidroLab {
         public string Stage;
         public bool Operating;
         public double MeanT,Rh,Co2,Vpd,Gdd,Progress,Lai,LeafResistance,DryKg,WaterKg,Moisture,Response,Fit,AirHours,
-            Transpired,Evaporated,Misted,Drained,Condensed,DehumKwh,SubRespired,SubEvaporated,Harvested,Rewatered;
+            Transpired,Evaporated,Misted,Drained,Condensed,DehumKwh,SubRespired,SubEvaporated,Harvested,Rewatered,AbsorbedMol,LightDryKg,ThermalUnits;public bool NewBatch;
         public ElectricityUse Use;
         public EnergyResult Trace;
     }
@@ -29,10 +29,10 @@ namespace HidroLab {
         public readonly double Area;
         public double Water,Dry,Lai,Rs,Progress,Threshold;
         public string Stage;
-        public bool Active,Incubating;
+        public bool Active,Incubating,NewBatch;
         int pick,batch,restDays;
         bool completed,perennialEnded;
-        double responseSum;
+        double responseSum,photonDry;
         int exposureDays;
         public double Moisture {get{return Water+Dry>0?Water/(Water+Dry):0;}}
         public BioCrop(StudioCase scenario,LayoutResult layout){
@@ -60,8 +60,9 @@ namespace HidroLab {
         }
         public void Begin(){
             if(completed){completed=false;restDays=s.Harvest.Turnaround;if(baseline.Perennial)perennialEnded=true;batch= -Math.Abs(batch);}
-            Active=Harvest.Planted>0&&!perennialEnded&&restDays==0;
+            NewBatch=false;Active=Harvest.Planted>0&&!perennialEnded&&restDays==0;
             if(!Active){if(restDays>0)restDays--;Stage=perennialEnded?"Üretim tamamlandı":"Boş dönem";Lai=0;return;}
+            NewBatch=batch<=0;
             if(batch<=0){batch=1-batch;pick=0;Progress=0;Dry=Harvest.DryKg;Water=initialWater;responseSum=0;exposureDays=0;}
             Threshold=pick==0?firstUnits:gapUnits;
             double fraction=BioPhysics.Clip(Progress/Threshold,0,1);
@@ -102,7 +103,7 @@ namespace HidroLab {
             var b=(Incubating?incubation:fruiting).FirstOrDefault(x=>x.Key=="air");return b==null||b.Meets(t);
         }
         public void End(BioDay day){
-            day.Stage=Stage;day.Lai=Lai;day.LeafResistance=Rs;
+            day.NewBatch=NewBatch;day.Stage=Stage;day.Lai=Lai;day.LeafResistance=Rs;
             if(!Active)day.Response=0;
             if(Active){
                 double development=day.Gdd;
@@ -110,9 +111,12 @@ namespace HidroLab {
                     var b=(Incubating?incubation:fruiting).First(x=>x.Key=="air");
                     development=BioPhysics.BandResponse(day.MeanT,b.Low,b.High,12)*Math.Min(1,Moisture/BioPhysics.DryHalf);
                 }
-                Progress+=development;responseSum+=day.Response;exposureDays++;
+                Progress+=development;responseSum+=day.Response;photonDry+=day.LightDryKg;exposureDays++;
                 if(Progress+1e-8>=Threshold||(!s.Mushroom&&baseline.Perennial&&values.Established&&pick==0)){
                     double response=responseSum/exposureDays,share=shares[pick],low=Harvest.GrossBatchLow*share*response,high=Harvest.GrossBatchHigh*share*response;
+                    if(!s.Mushroom&&s.LightYield){
+                        low=high=photonDry*s.LightParameters()["edible"]/s.LightParameters()["dryFraction"];
+                    }
                     if(s.Mushroom){
                         double available=Math.Min(Dry/BioPhysics.FruitDry,Water/(1-BioPhysics.FruitDry));
                         low=Math.Min(low,available);high=Math.Min(high,available);
@@ -130,7 +134,7 @@ namespace HidroLab {
                         }
                     }
                     if(s.Mushroom&&!last){double refill=Dry*s.Bio["rewater"];day.Rewatered+=refill;Water+=refill;}
-                    completed=last;responseSum=0;exposureDays=0;day.Progress=Progress;Progress=0;
+                    completed=last;photonDry=0;responseSum=0;exposureDays=0;day.Progress=Progress;Progress=0;
                 }else day.Progress=Progress;
             }
             day.DryKg=Active?Math.Max(0,Dry):0;day.WaterKg=Active?Math.Max(0,Water):0;day.Moisture=Active?Moisture*100:0;

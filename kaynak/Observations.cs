@@ -10,10 +10,12 @@ namespace HidroLab {
     public sealed class CalibrationOptions {
         public DateTime ReferenceDate=DateTime.Today;
         public bool InputIsTurkey=true;
+        public string Signal="temp";
         public int UtcOffsetMinutes=180,SensorDelayMinutes=0,SampleMinutes=60;
     }
     public sealed class Observation {
-        public DateTime LocalTime; public Celsius Temperature;
+        public DateTime LocalTime; public DateTime? From;public double Value;
+        public Celsius Temperature {get{return new Celsius(Value);}set{Value=value.Value;}}
     }
     public sealed class ObservationSeries {
         public readonly List<Observation> Points=new List<Observation>();
@@ -21,6 +23,8 @@ namespace HidroLab {
         public int Missing,Duplicates;
         public long GapSlots;
         public bool Dated;
+        public string Signal="temp";
+        public string Unit {get{return Signal=="temp"?"°C":Signal=="rh"?"% BN":"kWh";}}
         public string FileHash;
         public CalibrationOptions Options;
         static readonly TimeZoneInfo Turkey=TimeZoneInfo.FindSystemTimeZoneById("Turkey Standard Time");
@@ -61,10 +65,23 @@ namespace HidroLab {
             time=TimeZoneInfo.ConvertTime(stamp.AddMinutes(-opt.SensorDelayMinutes),Turkey).DateTime;
             return true;
         }
+        static string[] Headers(string signal){
+            if(signal=="rh")return new[]{"nem_pct","rh_pct","humidity_pct","nem"};
+            if(signal=="energy")return new[]{"aralik_kwh","interval_kwh","sayac_kwh","meter_kwh"};
+            return new[]{"sicaklik","sicaklik_c","indoor_c","temperature_c","temp_c","ic_sicaklik"};
+        }
+        public static string[] SignalsIn(string content){
+            var first=(content??"").TrimStart('\ufeff').Split(new[]{'\r','\n'},StringSplitOptions.RemoveEmptyEntries).Select(x=>x.Trim()).FirstOrDefault(x=>x.Length>0&&!x.StartsWith("#"));
+            if(first==null)return new string[0];
+            var cols=Columns(first,first.Contains(";")?';':',').Select(Token).ToArray();
+            var found=new[]{"temp","rh","energy"}.Where(signal=>Headers(signal).Any(cols.Contains)).ToArray();
+            return found.Length==0?new[]{"temp"}:found;
+        }
         public static ObservationSeries Parse(string content,CalibrationOptions options){
             if(options==null||options.SampleMinutes<1||options.UtcOffsetMinutes< -840||options.UtcOffsetMinutes>840||Math.Abs((long)options.SensorDelayMinutes)>1440)
                 throw new ArgumentException("Zaman hizalama ayarları geçersiz.");
-            var series=new ObservationSeries{Options=options};content=(content??"").TrimStart('\ufeff');
+            if(!new[]{"temp","rh","energy"}.Contains(options.Signal))throw new ArgumentException("Ölçüm türü geçersiz.");
+            bool meter=false;var series=new ObservationSeries{Options=options,Signal=options.Signal};content=(content??"").TrimStart('\ufeff');
             using(var sha=SHA256.Create())series.FileHash=BitConverter.ToString(sha.ComputeHash(Encoding.UTF8.GetBytes(content))).Replace("-","");
             var map=new SortedDictionary<DateTime,double>();var conflict=new HashSet<DateTime>();
             bool first=true,allDated=true;int tc=0,yc=1;char delimiter=',';
@@ -76,16 +93,18 @@ namespace HidroLab {
                 if(first){
                     first=false;var keys=cols.Select(Token).ToArray();
                     int t=Array.FindIndex(keys,k=>new[]{"timestamp","time","datetime","zaman","tarih_saat","saat"}.Contains(k));
-                    int y=Array.FindIndex(keys,k=>new[]{"sicaklik","sicaklik_c","indoor_c","temperature_c","temp_c","ic_sicaklik"}.Contains(k));
-                    if(t>=0||y>=0){if(t<0||y<0)throw new FormatException("Başlıkta zaman ve sicaklik_C sütunları gereklidir.");tc=t;yc=y;continue;}
+                    var targets=Headers(options.Signal);
+                    int y=Array.FindIndex(keys,k=>targets.Contains(k));if(y>=0)meter=keys[y]=="sayac_kwh"||keys[y]=="meter_kwh";
+                    if(options.Signal!="temp"&&y<0)throw new FormatException("Başlıkta seçili büyüklük gerekli · "+string.Join(" / ",targets));
+                    if(t>=0||y>=0){if(t<0||y<0)throw new FormatException("Başlıkta zaman ve seçili ölçüm sütunu gereklidir.");tc=t;yc=y;continue;}
                 }
                 if(cols.Length<=Math.Max(tc,yc)){series.Rejected.Add("Satır "+(i+1)+" · sütun eksik");continue;}
                 string value=cols[yc];
                 if(value.Length==0||new[]{"na","nan","null","-"}.Contains(Token(value))){series.Missing++;continue;}
                 DateTime stamp;bool dated;double temp;
                 if(!Time(cols[tc],delimiter,options,out stamp,out dated)||stamp.Year<1900||stamp.Year>9899
-                    ||!double.TryParse(delimiter==';'?value.Replace(',','.'):value,NumberStyles.Float,CultureInfo.InvariantCulture,out temp)||!(temp>=-60&&temp<=80)){
-                    series.Rejected.Add("Satır "+(i+1)+" · zaman veya sıcaklık geçersiz");continue;
+                    ||!double.TryParse(delimiter==';'?value.Replace(',','.'):value,NumberStyles.Float,CultureInfo.InvariantCulture,out temp)||!(options.Signal=="temp"?temp>=-60&&temp<=80:options.Signal=="rh"?temp>=0&&temp<=100:temp>=0&&temp<=1e12)){
+                    series.Rejected.Add("Satır "+(i+1)+" · zaman veya ölçüm değeri geçersiz");continue;
                 }
                 allDated&=dated;
                 double previous;
@@ -93,12 +112,20 @@ namespace HidroLab {
                     series.Duplicates++;if(Math.Abs(previous-temp)>1e-8){conflict.Add(stamp);series.Rejected.Add("Satır "+(i+1)+" · aynı anda çelişkili ölçümler");}
                 }else map.Add(stamp,temp);
             }
+            DateTime? previousTime=null;double previousValue=0;
             foreach(var kv in map.Where(p=>!conflict.Contains(p.Key))){
                 if(series.Points.Count>0){
                     var gap=kv.Key-series.Points[series.Points.Count-1].LocalTime;
                     series.GapSlots+=Math.Max(0,(long)Math.Round(gap.TotalMinutes/options.SampleMinutes)-1);
                 }
-                series.Points.Add(new Observation{LocalTime=kv.Key,Temperature=new Celsius(kv.Value)});
+                double actual=kv.Value;DateTime? from=null;
+                if(options.Signal=="energy"){
+                    if(meter){
+                        if(!previousTime.HasValue||actual<previousValue){if(previousTime.HasValue)series.Rejected.Add("Sayaç sıfırlandı · "+kv.Key);previousTime=kv.Key;previousValue=actual;continue;}
+                        from=previousTime;actual-=previousValue;previousTime=kv.Key;previousValue=kv.Value;
+                    }else from=kv.Key.AddMinutes(-options.SampleMinutes);
+                }
+                series.Points.Add(new Observation{LocalTime=kv.Key,From=from,Value=actual});
             }
             series.Dated=allDated&&series.Points.Count>0;return series;
         }

@@ -7,7 +7,7 @@ using System.Linq;
 
 namespace HidroLab {
     public sealed class ObservedWeather {
-        public DateTime Date;public double Low,High,Dew,Mean;
+        public DateTime Date;public double Low,High,Dew,Mean;public double? SolarKwh;
         public double Outside(double phase){
             // Mean at the station and daily extremes need not describe a sinusoid. Bound the hourly interpolation.
             double mid=(High+Low)/2;
@@ -29,7 +29,7 @@ namespace HidroLab {
                     var v=line.Split('|');WeatherHistory station;
                     if(!records.TryGetValue(v[0],out station))records[v[0]]=station=new WeatherHistory{Station=v[1],Name=v[2]};
                     DateTime day=DateTime.ParseExact(v[3],"yyyy-MM-dd",CultureInfo.InvariantCulture);
-                    station.Days.Add(day,new ObservedWeather{Date=day,Low=int.Parse(v[4])/10.0,High=int.Parse(v[5])/10.0,Dew=int.Parse(v[6])/10.0,Mean=int.Parse(v[7])/10.0});
+                    station.Days.Add(day,new ObservedWeather{Date=day,Low=int.Parse(v[4])/10.0,High=int.Parse(v[5])/10.0,Dew=int.Parse(v[6])/10.0,Mean=int.Parse(v[7])/10.0,SolarKwh=int.Parse(v[8])/10000.0});
                 }
             }
             foreach(var station in records.Values)foreach(var day in station.Days.Keys.OrderBy(d=>d)){

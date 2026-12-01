@@ -64,27 +64,30 @@ namespace HidroLab {
     }
     public sealed class ClimateRisk {
         public int Years,Seed;public string Station;public bool YieldKnown;
-        public double[] SeasonElectric,Electric,SeasonYield,YearYield,Tours;
+        public double[] SeasonElectric,Electric,SeasonYield,YearYield,Tours,Threshold,FirstDays;public int YearsWithHarvest;
         public static double Quantile(double[] sorted,double p){
             if(sorted.Length==0||p<0||p>1)throw new ArgumentOutOfRangeException();
             double pos=p*(sorted.Length-1);int low=(int)pos,high=Math.Min(sorted.Length-1,low+1);
             return sorted[low]+(sorted[high]-sorted[low])*(pos-low);
         }
-        static double[] Percentiles(double[] values){Array.Sort(values);return new[]{Quantile(values,.1),Quantile(values,.5),Quantile(values,.9)};}
+        public static double[] Percentiles(double[] values){Array.Sort(values);return new[]{Quantile(values,.1),Quantile(values,.5),Quantile(values,.9)};}
         public static ClimateRisk Calculate(StudioCase s,int years,int seed,CancellationToken cancel,Action<int> progress=null){
             if(years<2||years>500)throw new ArgumentOutOfRangeException("years");
             var archive=WeatherHistory.For(s.City);if(archive==null)throw new ArgumentException("İl için istasyon verisi yok.");
             var layout=LayoutResult.Solve(s);var rng=new Random(seed);var start=s.Harvest.Start();int days=(start.AddYears(1)-start).Days;
             var seasonE=new double[years];var yearE=new double[years];var seasonY=new double[years];var yearY=new double[years];var counts=new double[years];
+            var thresholds=new List<double>();var firstDays=new List<double>();var bioRng=new Random(seed^1207953);
             bool known=true;
             for(int i=0;i<years;i++){
-                var year=BioYear.Calculate(s,layout,archive.Bootstrap(start,days,rng),false,cancel);
+                double value;var draw=HarvestCalibration.Draw(s,bioRng,out value);if(!double.IsNaN(value))thresholds.Add(value);
+                var year=BioYear.Calculate(draw,layout,archive.Bootstrap(start,days,rng),false,cancel);
+                if(year.Harvest.Year.Events.Count>0)firstDays.Add(1+(year.Harvest.Year.Events[0].Date-start).Days);
                 seasonE[i]=year.Electricity.Season.Total.Value;yearE[i]=year.Electricity.Year.Total.Value;
                 seasonY[i]=(year.Harvest.Season.Low+year.Harvest.Season.High)/2;yearY[i]=(year.Harvest.Year.Low+year.Harvest.Year.High)/2;
                 counts[i]=year.Harvest.Year.Events.Count;known=!year.Harvest.SuitabilityMissing;if(progress!=null)progress(i+1);
             }
             Array.Sort(counts);
-            return new ClimateRisk{Years=years,Seed=seed,Station=archive.Description,YieldKnown=known,SeasonElectric=Percentiles(seasonE),Electric=Percentiles(yearE),
+            return new ClimateRisk{Years=years,Seed=seed,Threshold=thresholds.Count==0?null:Percentiles(thresholds.ToArray()),FirstDays=firstDays.Count==0?null:Percentiles(firstDays.ToArray()),YearsWithHarvest=firstDays.Count,Station=archive.Description,YieldKnown=known,SeasonElectric=Percentiles(seasonE),Electric=Percentiles(yearE),
                 SeasonYield=Percentiles(seasonY),YearYield=Percentiles(yearY),Tours=new[]{.1,.5,.9}.Select(q=>counts[(int)Math.Ceiling(q*years)-1]).ToArray()};
         }
     }
