@@ -9,13 +9,15 @@ namespace HidroLab {
     public sealed class HarvestValues {
         public int FirstDays, Interval, Picks;
         public double Low, High, Density;
+        public double? RecordedDry,RecordedFresh;
         public bool Established, MeasuredBE;
-        public bool CustomPicks,CustomFirst,CustomYield;
+        public bool CustomPicks,CustomFirst,CustomYield,CustomInterval;
         public HarvestValues Copy(){return (HarvestValues)MemberwiseClone();}
         public void Check(bool fungus){
             string yieldKey=fungus?"harvestInput.fungusYield":"harvestInput.plantYield";
             if(!Catalog.Allows("harvestInput.first",FirstDays)||!Catalog.Allows("harvestInput.gap",Interval)||!Catalog.Allows("harvestInput.picks",Picks)||
-                !Catalog.Allows(yieldKey,Low)||!Catalog.Allows(yieldKey,High)||Low>High||!Catalog.Allows("harvestInput.density",Density))
+                !Catalog.Allows(yieldKey,Low)||!Catalog.Allows(yieldKey,High)||Low>High||!Catalog.Allows("harvestInput.density",Density)||
+                RecordedDry.HasValue!=RecordedFresh.HasValue||RecordedDry.HasValue&&(!Catalog.Allows("fungus.dryWeight",RecordedDry.Value)||!Catalog.Allows("fungus.freshYield",RecordedFresh.Value)))
                 throw new InvalidDataException("Hasat süresi, sıklığı, yoğunluğu veya verim aralığı geçersiz.");
         }
     }
@@ -53,6 +55,21 @@ namespace HidroLab {
         public DateTime Start(){return DateTime.ParseExact(StartDate,"yyyy-MM-dd",CultureInfo.InvariantCulture);}
         public static string Key(StudioCase s){return s.Mushroom?s.Fungus.Species:s.Plant.Plant;}
         public HarvestValues For(string k){HarvestValues v;return Overrides.TryGetValue(k,out v)?v:HarvestCatalog.Data.Profiles[k].Values;}
+        public static string Scope(StudioCase s){
+            if(!s.Mushroom||s.ModelRevision!=8)return Key(s);
+            return Scope(s.Fungus);
+        }
+        public static string Scope(FungusCase f){
+            return string.Join("#",new[]{f.Species,f.Substrate,f.System,f.Stage}.Concat(new[]{"recipeBase","recipeBran","recipeMin"}.Select(k=>f.Values[k].ToString("R",CultureInfo.InvariantCulture))));
+        }
+        public HarvestValues For(StudioCase s){HarvestValues v;return Overrides.TryGetValue(Scope(s),out v)?v:For(Key(s));}
+        public HarvestValues Edit(StudioCase s){
+            var k=Scope(s);HarvestValues v;if(!Overrides.TryGetValue(k,out v)){v=For(s).Copy();Overrides.Add(k,v);}return v;
+        }
+        public void RestoreDefaults(StudioCase s){
+            string k=Scope(s);Overrides.Remove(k);
+            if(k!=Key(s)&&Overrides.ContainsKey(Key(s)))Overrides[k]=HarvestCatalog.Data.Profiles[Key(s)].Values.Copy();
+        }
         public HarvestValues Edit(string k){
             HarvestValues v;if(!Overrides.TryGetValue(k,out v)){v=HarvestCatalog.Data.Profiles[k].Values.Copy();Overrides.Add(k,v);}return v;
         }
@@ -62,8 +79,11 @@ namespace HidroLab {
                 !Catalog.Allows("harvestInput.season",SeasonDays)||!Catalog.Allows("harvestInput.turn",Turnaround)||!Catalog.Allows("harvestInput.occupied",Occupancy)||
                 !Catalog.Allows("harvestInput.loss",Loss)||!Catalog.Allows("harvestInput.perunit",DryPerUnit)||Overrides==null)throw new InvalidDataException("Üretim takviminin tarihi veya kapasite ayarları geçersiz.");
             foreach(var p in Overrides){
-                if(!HarvestCatalog.Data.Profiles.ContainsKey(p.Key)||p.Value==null)throw new InvalidDataException("Hasat profili tanınmıyor.");
-                p.Value.Check(Mycology.Profiles.ContainsKey(p.Key));
+                var parts=p.Key.Split('#');var species=parts[0];bool mushroom=Mycology.Profiles.ContainsKey(species);
+                if(!HarvestCatalog.Data.Profiles.ContainsKey(species)||p.Value==null||parts.Length!=1&&
+                   (parts.Length!=7||!mushroom||!Mycology.Substrates.ContainsKey(parts[1])||!Mycology.Systems.ContainsKey(parts[2])||!Mycology.Stages.ContainsKey(parts[3])||
+                    parts.Skip(4).Any(x=>{double n;return !double.TryParse(x,NumberStyles.Float,CultureInfo.InvariantCulture,out n)||!(n>=0&&n<=100); })))throw new InvalidDataException("Hasat profili tanınmıyor.");
+                p.Value.Check(mushroom);
             }
         }
     }
@@ -79,13 +99,15 @@ namespace HidroLab {
         public DateTime Month;public HarvestPeriod Season=new HarvestPeriod(),Year=new HarvestPeriod();
     }
     public sealed class HarvestResult {
-        public long Sites,Planted;public bool SuitabilityMissing;
+        public long Sites,Planted;public bool SuitabilityMissing,MissingFungusBE,NoGrowth;
+        public bool YieldMissing {get{return SuitabilityMissing||MissingFungusBE;}}
+        public string MissingReason {get{return MissingFungusBE?"Bu reçete için parti BE değeri veya verim aralığı girin.":"Verim tahmini için ışık ölçümünü düzeltin.";}}
         public double DryKg,BatchLow,BatchHigh,GrossBatchLow,GrossBatchHigh;
         public DateTime Start,SeasonEnd,YearEnd;
         public HarvestPeriod Season=new HarvestPeriod(),Year=new HarvestPeriod();
         public List<HarvestMonth> Months=new List<HarvestMonth>();
         public string YieldText(double low,double high){
-            return SuitabilityMissing?"Ölçüm gerekli":Harvest.Mass(low,high);
+            return MissingFungusBE?"BE verisi gerekli":SuitabilityMissing?"Ölçüm gerekli":Harvest.Mass(low,high);
         }
     }
     public static class Harvest {
@@ -99,9 +121,16 @@ namespace HidroLab {
             r.Planted=(long)Math.Floor(limit*p.Occupancy/100+1e-8);
             double low=v.Low,high=v.High,basis=r.Planted/1000.0;
             if(s.Mushroom){
+                if(s.ModelRevision==8){
+                    var trial=BioCatalog.Pair(s);
+                    bool local=BioCatalog.HasLocalYield(s);
+                    r.MissingFungusBE=!local&&(trial==null||v.MeasuredBE);
+                    r.NoGrowth=trial!=null&&trial.NoGrowth&&!local&&!v.MeasuredBE;
+                    if(r.MissingFungusBE)low=high=0;
+                }
                 r.Planted=Math.Min(r.Planted,(long)Math.Floor(s.Fungus.Values["batchKg"]/p.DryPerUnit+1e-8));
                 r.DryKg=r.Planted*p.DryPerUnit;basis=r.DryKg/100;
-                if(v.MeasuredBE)low=high=s.Fungus.BiologicalEfficiency();
+                if(v.MeasuredBE&&!r.MissingFungusBE)low=high=v.RecordedDry.HasValue?100*v.RecordedFresh.Value/v.RecordedDry.Value:s.Fungus.BiologicalEfficiency();
             }
             r.GrossBatchLow=low*basis;r.GrossBatchHigh=high*basis;
             double factor=basis*(1-p.Loss/100);r.BatchLow=low*factor;r.BatchHigh=high*factor;

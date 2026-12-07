@@ -68,7 +68,7 @@ static class FoundationChecks {
         var reference=new JavaScriptSerializer().Deserialize<ReferenceSet>(File.ReadAllText(path));
         Rows.Add("\nKaydedilmiş regresyonlar · "+reference.baseline+" · mutlak tolerans "+reference.absoluteTolerance.ToString("G",CultureInfo.InvariantCulture));
         foreach(var v in reference.cases){
-            var s=v.scenario;s.Format=6;s.ModelRevision=7;s.Check();
+            var s=v.scenario;s.Format=7;s.ModelRevision=7;s.Check();
             var a=LayoutResult.Solve(s);var en=Energy.Run(s,a);var fit=DayFit.EvaluateYear(s,a,en);var h=Harvest.Estimate(s,a,fit);
             double[] expected={v.sites,v.electricDay,v.electricMonth,v.noonC,v.annualScore,v.yearTours,v.seasonLow,v.seasonHigh};
             double[] measured={a.Sites,en.Total,en.Monthly,en.Indoor[48],fit.AnnualMeanScore,h.Year.Events.Count,h.Season.Low,h.Season.High};
@@ -83,7 +83,8 @@ static class FoundationChecks {
         try{
             Analytic();Regressions(args[0]);Rows.Add("\nSENTETİK · kontrollü veri, sensör ve kalibrasyon deneyleri");CalibrationChecks.Run(Check);
             Check("SENTETİK · pilot üstbilgisindeki Türkçe ve İngilizce sentetik veri etiketi",new[]{"# SENTETİK","# SENTETIK","# sentetik","# Synthetic"}.All(MarkedSynthetic)&&!MarkedSynthetic("# Sera sayacı\nzaman;sayac_kwh"));
-            Rows.Add("\nSENTETİK · biyofizik, gözlemlerden üretilen iklim yılları ve sabit senaryo kıyası");BioChecks.Run(Check,Rows.Add);DecisionChecks.Run(Check);mathDone=true;
+            Rows.Add("\nSENTETİK · biyofizik, gözlemlerden üretilen iklim yılları ve sabit senaryo kıyası");BioChecks.Run(Check,Rows.Add);DecisionChecks.Run(Check);
+            Rows.Add("\nMantar verileri · yayın tablolarıyla karşılaştırma ve sentetik model kontrolleri");FungusChecks.Run(Check);mathDone=true;
             if(args[3]!="-"){
                 var scenario=StudioCase.Load(args[4]);var config=new CalibrationOptions{ReferenceDate=scenario.Harvest.Start(),InputIsTurkey=args[7]=="Turkey",
                     UtcOffsetMinutes=args[7]=="Turkey"?180:int.Parse(args[7],CultureInfo.InvariantCulture),SensorDelayMinutes=int.Parse(args[8]),SampleMinutes=int.Parse(args[9])};
@@ -123,6 +124,7 @@ static class FoundationChecks {
         text.AppendLine("Takvim · sıcak veya soğuk bir dönem aynı türün hasat tarihini değiştirebilir.");
         text.AppendLine("Bitkisel verim · su ve besin, ışık, sıcaklık ve CO₂ farklı şekillerde ürün kütlesini sınırlar.");
         text.AppendLine("Mantar · aynı türün iki substratta verdiği ürün ve su tüketimi farklı olabilir.");
+        text.AppendLine("8.2 mantar düzeltmesi · BE yayımlanan reçete ve flaş kapsamına bağlandı. Deneydeki başlangıç evresi takvime, Reishi gövdesinin kuru payı su ve kütle dengesine işlendi. Ankara mantar odası ve tartılmış hasatlarıyla bağımsız doğrulama için saha verisi gerekir.");
         text.AppendLine("İklim riski · gözlenen hava blokları sıcaklık ve bulutluluğun birlikte değişimini korur. 8.1'de günlük ışınım ve belgelenmiş hasat eşikleri de örneklenir.");
         text.AppendLine("Doğrulama · aynı girişlerde sürüm farkı, tek-girdi duyarlılığı ve bağımsız ölçüm ayrı okunur.");
         foreach(string line in Rows)text.AppendLine(line);

@@ -9,7 +9,7 @@ Windows Forms uygulaması .NET Framework derleyicisiyle oluşturulur. PowerShell
 
 Sürüm, bilimsel katalogdaki modelVersion ve dataVersion birleşimidir. Derleme şemayı doğrular, kaynakları EXE içine gömer. Testler dağıtılan EXE'ye bağlanır ve aynı dizinde Model-karti.txt oluşturur. Kartta EXE SHA256 özeti yer alır. Yerel commit kancası hazırlanan dosyaların bir kopyasında aynı kontrolleri çalıştırır. Yeni klonda etkinleştirmek için `git config core.hooksPath .githooks` kullanılır. Windows CI tanımı .github/workflows/windows.yml içindedir.
 
-Katalogdaki sayılar birim, aralık, belirsizlik ve kaynakla tanımlıdır. Birincil ölçüm, grup aktarımı ve planlama varsayımını ayırın. Varsayılanları değiştirirken veri sürümünü güncelleyin. Bitki/mantar profillerinin, fiziksel integrallerin, tarih aralıklarının ve dosya geçişlerinin testleri tests altında ve kaynak/HidroLabTests.cs içindedir. Format 6 yeni ekonomi ve biyofizik tercihlerini saklar. Sürüm 3–5 dosyaları okunurken uygun varsayılanlar eklenir.
+Katalogdaki sayılar birim, aralık, belirsizlik ve kaynakla tanımlıdır. Birincil ölçüm, grup aktarımı ve planlama varsayımını ayırın. Varsayılanları değiştirirken veri sürümünü güncelleyin. Bitki/mantar profillerinin, fiziksel integrallerin, tarih aralıklarının ve dosya geçişlerinin testleri tests altında ve kaynak/HidroLabTests.cs içindedir. Sürüm 7 senaryosu mantar tartımlarını ve özel hasat takvimini reçete, sistem ve evreye göre saklar. Sürüm 3–6 dosyaları açılırken eski tercihler taşınır. Mantar deney metodunun değişkenleri biophysics.Rooms, deney birimleri ve takvim başlangıçları biophysics.Pairs içinde bulunur.
 
 ## İklim arşivini üretme
 

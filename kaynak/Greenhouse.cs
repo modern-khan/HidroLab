@@ -392,7 +392,7 @@ namespace HidroLab {
             if(s.ModelRevision==8&&energy.BioSample!=null)return new DayFit{MeanScore=(int)Math.Round(energy.BioSample.Fit),AirHours=energy.BioSample.AirHours,BioYear=energy.BioYear};
             var result=new DayFit();double accumulated=0;
             var p=s.Plant;var sample=new Scenario{Plant=p.Plant,Lamp=p.Lamp,System=p.System,LightMode=p.LightMode,Values=new Dictionary<string,double>(p.Values)};
-            var f=s.Fungus;var targets=s.Mushroom?f.Bands():null;var tempBand=s.Mushroom?targets.First(b=>b.Key=="air"):null;
+            var f=s.Fungus;var targets=s.Mushroom?f.Bands(s.ModelRevision):null;var tempBand=s.Mushroom?targets.First(b=>b.Key=="air"):null;
             var plantRange=Model.Data.plants[p.Plant].air;
             int otherGood=s.Mushroom?targets.Count(b=>b.Key!="air"&&b.Meets(f.Effective(b.Key))):0;
             for(int i=1;i<energy.Indoor.Length;i++){

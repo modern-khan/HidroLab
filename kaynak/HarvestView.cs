@@ -32,8 +32,8 @@ namespace HidroLab {
         public void Set(HarvestResult r){data=r;AccessibleDescription="Sezon verimi · "+r.YieldText(r.Season.Low,r.Season.High);Invalidate();}
         protected override void OnPaint(PaintEventArgs e){
             var g=e.Graphics;g.Clear(Color.FromArgb(246,249,244));if(data==null||Width<160||Height<76)return;
-            if(data.SuitabilityMissing){
-                using(var font=Style.Font(14,true))TextRenderer.DrawText(g,"Verim tahmini için ışık ölçümünü düzeltin.",font,ClientRectangle,Style.Ink,TextFormatFlags.HorizontalCenter|TextFormatFlags.VerticalCenter|TextFormatFlags.WordBreak);
+            if(data.YieldMissing){
+                using(var font=Style.Font(14,true))TextRenderer.DrawText(g,data.MissingReason,font,ClientRectangle,Style.Ink,TextFormatFlags.HorizontalCenter|TextFormatFlags.VerticalCenter|TextFormatFlags.WordBreak);
                 return;
             }
             var fg=Color.FromArgb(37,102,77);var off=Color.FromArgb(134,160,170);
@@ -117,47 +117,64 @@ namespace HidroLab {
             panel.Choice("Yıllık çalışma",new[]{Pair("full","Yıl boyu"),Pair("season","Yalnız sezonda")},plan.YearRound?"full":"season",x=>{plan.YearRound=x=="full";HarvestChanged();});
             panel.Number(Catalog.InputFor("harvestInput","turn"),plan.Turnaround,x=>{plan.Turnaround=(int)x;HarvestChanged();});
             panel.Group("Ürün takvimi");
-            panel.Note(s.Mushroom&&s.ModelRevision==8?Mycology.Substrates[s.Fungus.Substrate]+" · "+v.Picks+" hasat turu":p.Origin+" • "+p.Method,37);
+            bool fungus=s.Mushroom&&s.ModelRevision==8;
+            if(fungus)panel.Note(FungusYieldBasis(s),63);else panel.Note(p.Origin+" • "+p.Method,37);
             double incubation;double referenceFirst=s.ModelRevision==8&&s.Mushroom?BioCatalog.FirstFungus(s,out incubation):v.FirstDays;
-            if(p.Perennial)panel.Choice("Taçların durumu",new[]{Pair("new","Yeni dikim"),Pair("old","Hasada hazır")},v.Established?"old":"new",x=>{plan.Edit(key).Established=x=="old";BindHarvest();HarvestChanged();});
-            if(!(p.Perennial&&v.Established)&&!(s.ModelRevision==8&&!s.Mushroom&&s.ThermalOverrides.ContainsKey(key)))panel.Number(Catalog.InputFor("harvestInput","first",s.ModelRevision==8?"Referans iklimde ilk hasat":null),Math.Round(referenceFirst,MidpointRounding.AwayFromZero),x=>{var changed=plan.Edit(key);changed.FirstDays=(int)x;changed.CustomFirst=true;HarvestChanged();});
-            panel.Number(Catalog.InputFor("harvestInput","picks"),v.Picks,x=>{var changed=plan.Edit(key);changed.Picks=(int)x;changed.CustomPicks=true;HarvestChanged();});
-            panel.Number(Catalog.InputFor("harvestInput","gap"),v.Interval,x=>{plan.Edit(key).Interval=(int)x;HarvestChanged();});
+            if(p.Perennial)panel.Choice("Taçların durumu",new[]{Pair("new","Yeni dikim"),Pair("old","Hasada hazır")},v.Established?"old":"new",x=>{plan.Edit(s).Established=x=="old";BindHarvest();HarvestChanged();});
+            if(!(p.Perennial&&v.Established)&&!(s.ModelRevision==8&&!s.Mushroom&&s.ThermalOverrides.ContainsKey(key)))panel.Number(Catalog.InputFor("harvestInput","first",s.ModelRevision==8?"Referans iklimde ilk hasat":null),Math.Round(referenceFirst,MidpointRounding.AwayFromZero),x=>{var changed=plan.Edit(s);changed.FirstDays=(int)x;changed.CustomFirst=true;HarvestChanged();});
+            panel.Number(Catalog.InputFor("harvestInput","picks"),v.Picks,x=>{var changed=plan.Edit(s);changed.Picks=(int)x;changed.CustomPicks=true;HarvestChanged();});
+            panel.Number(Catalog.InputFor("harvestInput","gap"),v.Interval,x=>{var changed=plan.Edit(s);changed.Interval=(int)x;changed.CustomInterval=true;HarvestChanged();});
             panel.Group(s.Mushroom?"Kuru substrat ve taze verim":"Kapasite ve taze verim");
             panel.Number(Catalog.InputFor("harvestInput","occupied"),plan.Occupancy,x=>{plan.Occupancy=x;HarvestChanged();});
-            panel.Number(Catalog.InputFor("harvestInput","density"),v.Density,x=>{plan.Edit(key).Density=x;HarvestChanged();});
+            panel.Number(Catalog.InputFor("harvestInput","density"),v.Density,x=>{plan.Edit(s).Density=x;HarvestChanged();});
             if(s.Mushroom){
                 targetControls["harvestBatch"]=panel.Number(Catalog.InputFor("fungus","batchKg","Partiye ayrılan kuru karışım"),s.Fungus.Values["batchKg"],x=>{s.Fungus.Values["batchKg"]=x;LinkedRefresh();});
                 panel.Number(Catalog.InputFor("harvestInput","perunit"),plan.DryPerUnit,x=>{plan.DryPerUnit=x;HarvestChanged();});
-                panel.Choice("Verim dayanağı",new[]{Pair("source","Katalog değeri"),Pair("record","Girilen parti BE")},v.MeasuredBE?"record":"source",x=>{plan.Edit(key).MeasuredBE=x=="record";BindHarvest();HarvestChanged();});
+                var choices=new[]{Pair("source","Yayımlanmış deney"),Pair("range","Kendi BE aralığım"),Pair("record","Tartılmış parti BE")};
+                panel.Choice("Verim dayanağı",choices,v.MeasuredBE?"record":v.CustomYield?"range":"source",x=>{
+                    var change=plan.Edit(s);change.MeasuredBE=x=="record";change.CustomYield=x=="range";
+                    if(x=="source"){change.Low=p.Values.Low;change.High=p.Values.High;}
+                    if(x=="range"){change.Low=v.Low;change.High=v.High;}
+                    BindAll();
+                });
             }
-            if(!s.Mushroom||!v.MeasuredBE){
+            if(fungus&&v.MeasuredBE){
+                panel.Note("Kuru substrat ile aynı partide tartılan toplam taze ürünü girin.",42);
+                double fresh=v.RecordedFresh??0,dry=v.RecordedDry??s.Fungus.Values["batchKg"];
+                var dryInput=Catalog.InputFor("fungus","dryWeight");dry=Math.Max(dryInput.Min,Math.Min(dryInput.Max,dry));
+                panel.Number(dryInput,dry,x=>dry=x);
+                panel.Number(Catalog.InputFor("fungus","freshYield"),fresh,x=>fresh=x);
+                var save=Small("Parti ölçümünü kaydet",185,()=>{var record=plan.Edit(s);record.RecordedDry=dry;record.RecordedFresh=fresh;BindAll();});
+                panel.Wide(save,35);
+            }
+            if(!s.Mushroom||!v.MeasuredBE&&(!fungus||v.CustomYield)){
                 string label=s.Mushroom?"Biyolojik etkinlik":"Parti toplamı";
-                var low=panel.Number(Catalog.InputFor("harvestInput",s.Mushroom?"fungusYield":"plantYield",label+" alt"),v.Low,x=>{var edit=plan.Edit(key);if(!edit.CustomYield)edit.High=v.High;edit.Low=x;edit.CustomYield=true;HarvestChanged();});
-                var high=panel.Number(Catalog.InputFor("harvestInput",s.Mushroom?"fungusYield":"plantYield",label+" üst"),v.High,x=>{var edit=plan.Edit(key);if(!edit.CustomYield)edit.Low=v.Low;edit.High=x;edit.CustomYield=true;HarvestChanged();});
+                var low=panel.Number(Catalog.InputFor("harvestInput",s.Mushroom?"fungusYield":"plantYield",label+" alt"),v.Low,x=>{var edit=plan.Edit(s);if(!edit.CustomYield)edit.High=v.High;edit.Low=x;edit.CustomYield=true;HarvestChanged();});
+                var high=panel.Number(Catalog.InputFor("harvestInput",s.Mushroom?"fungusYield":"plantYield",label+" üst"),v.High,x=>{var edit=plan.Edit(s);if(!edit.CustomYield)edit.Low=v.Low;edit.High=x;edit.CustomYield=true;HarvestChanged();});
                 // A range is edited without replacing a user's opposite bound.
                 low.Maximum=high.Value;high.Minimum=low.Value;
                 low.ValueChanged+=(o,e)=>high.Minimum=low.Value;high.ValueChanged+=(o,e)=>low.Maximum=high.Value;
             }
             panel.Number(Catalog.InputFor("harvestInput","loss"),plan.Loss,x=>{plan.Loss=x;HarvestChanged();});
             panel.Note("Yoğunluk 0 olduğunda yer sayısını sera planı belirler.",43);
-            var reset=Small("Türün katalog değerlerine dön",210,()=>{plan.Overrides.Remove(key);BindHarvest();HarvestChanged();});reset.Dock=DockStyle.Fill;panel.Wide(reset,36);
+            var reset=Small(fungus?"Bu reçeteyi kataloğa döndür":"Türün katalog değerlerine dön",210,()=>{plan.RestoreDefaults(s);BindAll();});reset.Dock=DockStyle.Fill;panel.Wide(reset,36);
         }
         void RefreshProduction(){
             if(binding||layout==null)return;production=energy!=null&&energy.BioYear!=null?energy.BioYear.Harvest:Harvest.Estimate(s,layout,fit);var p=s.Harvest;var r=production;
             string key=HarvestPlan.Key(s),name=s.Mushroom?Mycology.Profiles[key].Name:Model.Data.plants[key].name;
             cards[0].Set("Sezonluk verim",r.YieldText(r.Season.Low,r.Season.High));
-            cards[1].Set("Yıllık hasat",r.Year.Events.Count+" tur · "+r.Year.Complete+" parti");
+            cards[1].Set("Yıllık hasat",r.MissingFungusBE?"BE verisi gerekli":r.Year.Events.Count+" tur · "+r.Year.Complete+" parti");
             cards[2].Set("Yıllık toplam verim",r.YieldText(r.Year.Low,r.Year.High));
             cards[3].Set("Yıllık uyum puanı",layout.Sites==0?"Yer yok":fit==null?"Geçersiz":fit.AnnualMeanScore+" / 100");
             UpdateElectricity();
             harvestTitle.Text=name+" • Hasat planı";harvestDates.Text=r.Start.ToString("d MMM yyyy",Model.Culture)+" – "+r.SeasonEnd.ToString("d MMM yyyy",Model.Culture)+"   ·   "+p.SeasonDays+" gün   ·   "+(p.YearRound?"Yıl boyu işletme":"Yalnız seçili sezon");
             yieldChart.Set(r);yieldGrid.Rows.Clear();
-            foreach(var m in r.Months)yieldGrid.Rows.Add(m.Month.ToString("MMM yyyy",Model.Culture),m.Season.Events.Count,r.YieldText(m.Season.Low,m.Season.High),m.Year.Events.Count,r.YieldText(m.Year.Low,m.Year.High));
+            foreach(var m in r.Months)yieldGrid.Rows.Add(m.Month.ToString("MMM yyyy",Model.Culture),r.MissingFungusBE?"—":m.Season.Events.Count.ToString(),r.YieldText(m.Season.Low,m.Season.High),r.MissingFungusBE?"—":m.Year.Events.Count.ToString(),r.YieldText(m.Year.Low,m.Year.High));
             yieldGrid.ClearSelection();
             string cap=r.Planted.ToString("N0",Model.Culture)+(s.Mushroom?" kap  ·  "+Model.F(r.DryKg)+" kg kuru substrat":" bitki")+"/parti";
             harvestSummary.Text=cap+"   •   Sezonda "+r.Season.Events.Count+" tur   •   Yılda "+r.Year.Complete+" tam parti\n"+
-                (r.Year.Events.Count>0?"Planlanan ilk hasat "+r.Year.Events[0].Date.ToString("dd MMM yyyy",Model.Culture)+"   •   Yıllık taze ürün "+r.YieldText(r.Year.Low,r.Year.High):r.Planted==0?"Üretime ayrılan yer veya substrat tam birime yetmiyor.":"İlk hasat işletmenin açık olduğu günlerin dışında kalıyor.");
+                (r.Year.Events.Count>0?"Planlanan ilk hasat "+r.Year.Events[0].Date.ToString("dd MMM yyyy",Model.Culture)+"   •   Yıllık taze ürün "+r.YieldText(r.Year.Low,r.Year.High):r.NoGrowth?"Deneyde bu reçetede misel ve hasat görülmedi.":r.Planted==0?"Üretime ayrılan yer veya substrat tam birime yetmiyor.":"Açık günlerde hasat edilebilir ürün oluşmadı.");
+            if(r.MissingFungusBE)harvestSummary.Text=cap+"\n"+r.MissingReason;
             harvestTips.SetToolTip(harvestSummary,harvestSummary.Text);eventButton.Enabled=r.Year.Events.Count>0;
         }
         void ShowHarvestEvents(){

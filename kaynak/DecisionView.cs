@@ -28,7 +28,7 @@ namespace HidroLab {
             latestFinanceRisk=null;financeTotals.Rows.Clear();cashGrid.Rows.Clear();
             if(energy.BioYear==null){financeInfo.Text="Ekonomi için Biyofizik → Model ayarları üzerinden Model 8 seçin.";return;}
             var f=FinanceResult.Calculate(s,energy.BioYear);var inv=f.Investment;var q=s.Finance.Quote(s);
-            financeInfo.Text=q==null?"Bu ürün için satış fiyatı girin. Yatırım ve giderler aşağıda.":!f.HasPrice?"Ürün ve gelir için ışık ölçümü gerekli.":(q.Source=="c.hal"?"12 Kasım 2026 Ankara hal bülteni":"Kullanıcı satış fiyatı")+" · "+Amt(q.Low)+"–"+Amt(q.High)+" TL/"+q.Unit+" · "+s.Finance.Rates["horizon"]+" yıllık sabit satın alma gücüyle hesap";
+            financeInfo.Text=energy.BioYear.Harvest.YieldMissing?energy.BioYear.Harvest.MissingReason+(q==null?" Satış fiyatı da gerekli.":""):q==null?"Bu ürün için satış fiyatı girin. Yatırım ve giderler aşağıda.":(q.Source=="c.hal"?"12 Kasım 2026 Ankara hal bülteni":"Kullanıcı satış fiyatı")+" · "+Amt(q.Low)+"–"+Amt(q.High)+" TL/"+q.Unit+" · "+s.Finance.Rates["horizon"]+" yıllık sabit satın alma gücüyle hesap";
             Action<string,double> money=(label,n)=>financeTotals.Rows.Add(label,Amt(n)+" TL");
             money("Başlangıç yatırımı",inv.Total);money("Sera / örtü / montaj",inv.Shell);money("Raflar",inv.Racks);money("Aydınlatma",inv.Lights);money("Pompalar",inv.Pumps);money("İklimlendirme",inv.Climate);money("Diğer yatırım",inv.Extra);
             money("Başlangıç kredisi",f.Loan);money("Başlangıç özkaynağı",inv.Total-f.Loan);

@@ -89,13 +89,14 @@ namespace HidroLab {
                 }
             }
             double debt=inv.Total*p["loan"]/100,opening=inv.Total-debt;
-            var result=new FinanceResult{Investment=inv,Months=months,HasPrice=quote!=null&&!year.Harvest.SuitabilityMissing,Loan=debt};
+            var result=new FinanceResult{Investment=inv,Months=months,HasPrice=quote!=null&&!year.Harvest.YieldMissing,Loan=debt};
             double factor=p[s.Finance.Channel],grade=p["quality"]/100+(1-p["quality"]/100)*p["second"]/100;
             foreach(var m in months){
                 double pv=marketRandom==null?.5:marketRandom.NextDouble(),dv=marketRandom==null?.5:marketRandom.NextDouble();
                 double demand=p["demand"]*(1+(2*dv-1)*p["demandSpread"]/100);
+                if(year.Harvest.YieldMissing)m.Kg=double.NaN;
                 m.Sold=Math.Min(m.Kg,demand);m.QualityKg=m.Sold*grade;
-                m.Revenue=quote==null?double.NaN:m.QualityKg*(quote.Low+(quote.High-quote.Low)*pv)/quote.UnitKg*factor;
+                m.Revenue=!result.HasPrice?double.NaN:m.QualityKg*(quote.Low+(quote.High-quote.Low)*pv)/quote.UnitKg*factor;
                 m.Labour=p["salary"]*p["staff"];m.Maintenance=p["maintenance"]/12;m.Other=p["other"];m.Depreciation=inv.Total/(12*p["life"]);
             }
             result.AnnualOutput=months.Sum(m=>m.Kg);
@@ -140,7 +141,7 @@ namespace HidroLab {
                 token.ThrowIfCancellationRequested();double threshold;
                 var trial=HarvestCalibration.Draw(s,biology,out threshold);
                 var y=BioYear.Calculate(trial,a,w.Bootstrap(start,(start.AddYears(1)-start).Days,weather),false,token);
-                var f=FinanceResult.Calculate(trial,y,prices);if(!f.HasPrice)throw new InvalidDataException("Ekonomik risk için geçerli ürün ve ışık ölçümü gerekir.");
+                var f=FinanceResult.Calculate(trial,y,prices);if(!f.HasPrice)throw new InvalidDataException(y.Harvest.YieldMissing?y.Harvest.MissingReason:"Ekonomik risk için satış fiyatı girin.");
                 rows.Add(f);if(progress!=null)progress(i+1);
             }
             Func<IEnumerable<double>,double[]> band=xs=>{var arr=xs.Where(x=>!double.IsNaN(x)&&!double.IsInfinity(x)).ToArray();return arr.Length==0?null:ClimateRisk.Percentiles(arr);};

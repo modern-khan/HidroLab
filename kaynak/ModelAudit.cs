@@ -6,7 +6,7 @@ using System.Threading;
 namespace HidroLab {
     public static class ModelAudit {
         static string F(double x){return double.IsNaN(x)?"Ölçüm gerekli":x.ToString("N2",Model.Culture);}
-        static double Mass(HarvestResult h){return h.SuitabilityMissing?double.NaN:(h.Season.Low+h.Season.High)/2;}
+        static double Mass(HarvestResult h){return h.YieldMissing?double.NaN:(h.Season.Low+h.Season.High)/2;}
         public static List<string[]> Compare(StudioCase scenario,CancellationToken cancel){
             var previous=scenario.AsRevision(7);var current=scenario.AsRevision(8);var a=LayoutResult.Solve(current);
             var legacyPower=ElectricityCalendar.Calculate(previous,a);cancel.ThrowIfCancellationRequested();
@@ -16,7 +16,7 @@ namespace HidroLab {
             add("Açık günde ortalama kWh",legacyPower.AverageOperatingDay.Value,next.Electricity.AverageOperatingDay.Value,"Nem kontrolü, terleme ve yoğuşmanın ısısı günlük ısıtma ve cihaz enerjisine giriyor.");
             add("Sezon elektriği (kWh)",legacyPower.Season.Total.Value,next.Electricity.Season.Total.Value,"Sezonun açık günlerinde ürün evresi, su buharı ve ısı birlikte taşınıyor.");
             add("Yıl elektriği (kWh)",legacyPower.Year.Total.Value,next.Electricity.Year.Total.Value,"Birbirini izleyen partilerin ve mevsimlerin değişen gizli ısı yükleri yıl boyunca birikiyor.");
-            add("Sezon ürünü, orta değer (kg)",Mass(oldHarvest),Mass(next.Harvest),current.Mushroom?"Substratın kalan suyu, kuru maddesi ve flaş koşulları ürün kütlesini sınırlıyor.":"Parti boyunca ölçüt bazlı büyüme tepkileri ile yeni hasat tarihleri ürün miktarını değiştiriyor.");add("Yılda hasat turu",oldHarvest.Year.Events.Count,next.Harvest.Year.Events.Count,current.Mushroom?"Flaş olgunluğu sıcaklık, nem ve parti evresine bağlı ilerliyor.":"İlk ve sonraki hasatları sera içinde biriken ısı toplamı belirliyor.");
+            add("Sezon ürünü, orta değer (kg)",Mass(oldHarvest),Mass(next.Harvest),current.Mushroom?"Substratın kalan suyu, kuru maddesi ve flaş koşulları ürün kütlesini sınırlıyor.":"Parti boyunca ölçüt bazlı büyüme tepkileri ile yeni hasat tarihleri ürün miktarını değiştiriyor.");add("Yılda hasat turu",oldHarvest.Year.Events.Count,next.Harvest.MissingFungusBE?double.NaN:next.Harvest.Year.Events.Count,current.Mushroom?"Flaş olgunluğu sıcaklık, nem ve parti evresine bağlı ilerliyor.":"İlk ve sonraki hasatları sera içinde biriken ısı toplamı belirliyor.");
             rows.Add(new[]{"Duyarlılık · Model 8","Başlangıç","Değişen girdi","Çıktı farkı","Değişimin mekanizması"});
             foreach(string key in new[]{"u","ach"}){
                 var input=Catalog.InputFor("climate",key);double orig=current.House[key];

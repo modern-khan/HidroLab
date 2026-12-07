@@ -84,11 +84,11 @@ namespace HidroLab {
                 if(year.Harvest.Year.Events.Count>0)firstDays.Add(1+(year.Harvest.Year.Events[0].Date-start).Days);
                 seasonE[i]=year.Electricity.Season.Total.Value;yearE[i]=year.Electricity.Year.Total.Value;
                 seasonY[i]=(year.Harvest.Season.Low+year.Harvest.Season.High)/2;yearY[i]=(year.Harvest.Year.Low+year.Harvest.Year.High)/2;
-                counts[i]=year.Harvest.Year.Events.Count;known=!year.Harvest.SuitabilityMissing;if(progress!=null)progress(i+1);
+                counts[i]=year.Harvest.Year.Events.Count;known=!year.Harvest.YieldMissing;if(progress!=null)progress(i+1);
             }
             Array.Sort(counts);
             return new ClimateRisk{Years=years,Seed=seed,Threshold=thresholds.Count==0?null:Percentiles(thresholds.ToArray()),FirstDays=firstDays.Count==0?null:Percentiles(firstDays.ToArray()),YearsWithHarvest=firstDays.Count,Station=archive.Description,YieldKnown=known,SeasonElectric=Percentiles(seasonE),Electric=Percentiles(yearE),
-                SeasonYield=Percentiles(seasonY),YearYield=Percentiles(yearY),Tours=new[]{.1,.5,.9}.Select(q=>counts[(int)Math.Ceiling(q*years)-1]).ToArray()};
+                SeasonYield=known?Percentiles(seasonY):null,YearYield=known?Percentiles(yearY):null,Tours=known?new[]{.1,.5,.9}.Select(q=>counts[(int)Math.Ceiling(q*years)-1]).ToArray():null};
         }
     }
 }

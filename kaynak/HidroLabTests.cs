@@ -106,12 +106,12 @@ static class HidroLabTests {
         foreach (var mk in Mycology.Profiles.Keys) {
             var sm = new StudioCase{ModelRevision=7};
             sm.Mushroom = true; sm.Fungus.Species = mk; sm.Fungus.Stage = "fruiting";
-            foreach (var band in sm.Fungus.Bands()) {
+            foreach (var band in sm.Fungus.Bands(sm.ModelRevision)) {
                 sm.Fungus.Values[band.Key] = band.Ceiling ? Math.Max(0, band.High * 0.5) : (band.Low + band.High) / 2.0;
             }
             var lay = LayoutResult.Solve(sm);
             var hr = Harvest.Estimate(sm, lay);
-            if (HarvestCatalog.Data.Profiles.ContainsKey(mk) && hr.Year.Events.Count > 0 && hr.Year.High > 0 && sm.Fungus.Score() == 100) okMush++;
+            if (HarvestCatalog.Data.Profiles.ContainsKey(mk) && hr.Year.Events.Count > 0 && hr.Year.High > 0 && sm.Fungus.Score(sm.ModelRevision) == 100) okMush++;
         }
         Check("Tüm 8 mantar profili (hedefte puan == 100) + harvest.json bütünlüğü", okMush == Mycology.Profiles.Count, okMush + "/" + Mycology.Profiles.Count);
 

@@ -130,7 +130,11 @@ namespace HidroLab {
                 day.MeanT+=t/Steps;day.Rh+=rh/Steps;day.Co2+=co2/Steps;day.Vpd+=BioPhysics.Vpd(temperature,vapor)/Steps;
                 if(!s.Mushroom){double units=BioPhysics.DegreeDay(t,crop.BaseTemperature,crop.Plant.Cap)/Steps;day.ThermalUnits+=units;if(crop.Active)day.Gdd+=units;day.Response+=crop.Response.Growth(t,rh,co2)/Steps;
                     if(crop.Active&&s.LightYield){double mol=leafFlux*interception*crop.Area*Dt*.0036;day.AbsorbedMol+=mol;day.LightDryKg+=mol*efficiency*crop.Response.Growth(t,rh,co2,false)/1000;}day.Fit+=crop.Response.Fit(t,rh)/Steps;}
-                else{day.Response+=crop.FungusFit(t,rh,co2,true)*Math.Min(1,crop.Moisture/BioPhysics.DryHalf)/Steps;day.Fit+=crop.FungusFit(t,rh,co2,false)/Steps;}
+                else{
+                    if(crop.Active)day.FungusDays+=crop.FungusDevelopment(t)/Steps;
+                    day.Response+=crop.FungusFit(t,rh,co2,true)*Math.Min(1,crop.Moisture/BioPhysics.DryHalf)/Steps;
+                    day.Fit+=crop.FungusFit(t,rh,co2,false)/Steps;
+                }
                 if(crop.AirMeets(t))day.AirHours+=Dt;
                 day.Transpired+=transp*Dt;day.Evaporated+=evap*Dt;day.Misted+=mist*Dt;day.Drained+=remove*Dt;day.Condensed+=condensed;
                 day.DehumKwh+=remove*dryKwh*Dt;

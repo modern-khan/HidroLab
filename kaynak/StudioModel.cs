@@ -31,11 +31,13 @@ namespace HidroLab {
     public sealed class Band {
         public string Key,Source;
         public double Low,High;
-        public bool Ceiling;
+        public bool Ceiling,Floor,ReferenceOnly;
         public Band(){}
         public Band(string key,double low,double high,string source,bool ceiling=false){Key=key;Low=low;High=high;Source=source;Ceiling=ceiling;}
-        public bool Meets(double v){return Ceiling?v<High:v>=Low-1e-8 && v<=High+1e-8;}
-        public string Display {get{return Ceiling?"< "+Model.F(High):Low==High?Model.F(Low):Model.F(Low)+" – "+Model.F(High);}}
+        public bool Meets(double v){return Ceiling?v<High:Floor?v>=Low:v>=Low-1e-8 && v<=High+1e-8;}
+        public double Reference(double current){return Ceiling?Math.Min(current,High-1):Floor?Math.Max(current,Low):(Low+High)/2;}
+        public double Response(double value,double width){return BioPhysics.BandResponse(value,Ceiling?double.NegativeInfinity:Low,Floor?double.PositiveInfinity:High,width);}
+        public string Display {get{return Ceiling?"< "+Model.F(High):Floor?"≥ "+Model.F(Low):Low==High?Model.F(Low):Model.F(Low)+" – "+Model.F(High);}}
     }
     public sealed class MushroomProfile {
         public string Name,Latin,Note,MetabolicSource;
@@ -52,13 +54,13 @@ namespace HidroLab {
     public sealed class FungusCase {
         public string Species="oyster",Stage="fruiting",System="bag",Lamp="led5000",Substrate="straw";
         public Dictionary<string,double> Values=Input.Defaults(Settings.Fungi);
-        public List<Band> Bands(){
-            var result=new List<Band>(Mycology.Profiles[Species].Targets(Stage));
+        public List<Band> Bands(int revision=8){
+            var result=new List<Band>(revision==8?BioCatalog.Room(this).Targets(Stage):Mycology.Profiles[Species].Targets(Stage));
             if(Species=="oyster" && Substrate=="straw"){var range=Catalog.Band("constant.strawMoisture");result.Add(new Band("subMoisture",range[0],range[1],"straw"));}
             return result;
         }
-        public double Effective(string k){return k=="lux"&&(Lamp=="dark"||Values["hours"]==0)?0:Values[k];}
-        public int Score(){var b=Bands();return (int)Math.Round(100.0*b.Count(x=>x.Meets(Effective(x.Key)))/b.Count,MidpointRounding.AwayFromZero);}
+        public double Effective(string k){return (k=="lux"&&(Lamp=="dark"||Values["hours"]==0))||(k=="hours"&&Lamp=="dark")?0:Values[k];}
+        public int Score(int revision=8){var b=Bands(revision).Where(x=>!x.ReferenceOnly).ToList();return (int)Math.Round(100.0*b.Count(x=>x.Meets(Effective(x.Key)))/b.Count,MidpointRounding.AwayFromZero);}
         public double BiologicalEfficiency(){return 100*Values["freshYield"]/Values["dryWeight"];}
     }
     public sealed class Device {
@@ -72,7 +74,7 @@ namespace HidroLab {
         public static List<Device> Defaults(){return Catalog.View<List<Device>>("devices");}
     }
     public sealed class StudioCase {
-        public int Format=6,Month=1,ModelRevision=8;
+        public int Format=7,Month=1,ModelRevision=8;
         public bool LightYield=false,SampleThreshold=true;
         public Dictionary<string,Dictionary<string,double>> LightByPlant=new Dictionary<string,Dictionary<string,double>>();
         public Dictionary<string,double> LightParameters(){
@@ -87,7 +89,16 @@ namespace HidroLab {
             ThermalOverride value;if(ThermalOverrides.TryGetValue(Plant.Plant,out value))return value;
             var p=BioCatalog.Data.Plants[Plant.Plant];return new ThermalOverride{Base=p.Base,First=p.First};
         }
-        internal StudioCase AsRevision(int revision){var copy=(StudioCase)MemberwiseClone();copy.ModelRevision=revision;return copy;}
+        internal StudioCase AsRevision(int revision){
+            var copy=(StudioCase)MemberwiseClone();
+            if(revision==7&&ModelRevision==8&&Mushroom&&Harvest.Overrides.ContainsKey(HarvestPlan.Scope(this))){
+                copy=Snapshot();
+                var active=copy.Harvest.For(copy);
+                if(active.MeasuredBE&&!active.RecordedDry.HasValue)active.MeasuredBE=false;
+                copy.Harvest.Overrides[Fungus.Species]=active;
+            }
+            copy.ModelRevision=revision;return copy;
+        }
         internal StudioCase Snapshot(){var serializer=new JavaScriptSerializer();return serializer.Deserialize<StudioCase>(serializer.Serialize(this));}
         public string City="ankara";
         public bool Mushroom=false,PumpHydraulic=false;
@@ -106,7 +117,7 @@ namespace HidroLab {
         public double Target(){return Mushroom?Fungus.Values["air"]:Plant.Values["air"];}
         public void Check(){
             Model.Validate(Plant);
-            if(Format!=6||(ModelRevision!=7&&ModelRevision!=8)||Month<1||Month>12||Harvest==null||Fungus==null||!Mycology.Profiles.ContainsKey(Fungus.Species)||!Mycology.Stages.ContainsKey(Fungus.Stage)||
+            if(Format!=7||(ModelRevision!=7&&ModelRevision!=8)||Month<1||Month>12||Harvest==null||Fungus==null||!Mycology.Profiles.ContainsKey(Fungus.Species)||!Mycology.Stages.ContainsKey(Fungus.Stage)||
                 !Mycology.Systems.ContainsKey(Fungus.System)||!Mycology.Lamps.ContainsKey(Fungus.Lamp)||!Mycology.Substrates.ContainsKey(Fungus.Substrate))
                 throw new InvalidDataException("Sera senaryosunun türü, evresi veya sürümü geçersiz.");
             Harvest.Check();Input.Check(House,Settings.Geometry.Concat(Settings.Climate));Input.Check(Fungus.Values,Settings.Fungi);Input.Check(Bio,Catalog.Inputs("bioInput"));
@@ -147,8 +158,19 @@ namespace HidroLab {
                     foreach(var input in Settings.Climate.Where(i=>i.Key=="uUncertainty"||i.Key=="tempUncertainty"))
                         if(!s.House.ContainsKey(input.Key))s.House.Add(input.Key,input.Default);
                 }
-                if(s.Format==6&&(!keys.ContainsKey("Finance")||!keys.ContainsKey("LightByPlant")))throw new InvalidDataException("Ekonomi veya ışık verim ayarları eksik.");
+                if(s.Format>=6&&(!keys.ContainsKey("Finance")||!keys.ContainsKey("LightByPlant")))throw new InvalidDataException("Ekonomi veya ışık verim ayarları eksik.");
                 if(s.Format==5)s.Format=6;
+                if(s.Format==6){
+                    s.Format=7;
+                    if(s.ModelRevision==8&&s.Fungus!=null&&s.Harvest!=null&&s.Harvest.Overrides!=null){
+                        // Only the saved mushroom context has known recipe, stage, and sample masses.
+                        HarvestValues previous;
+                        if(s.Harvest.Overrides.TryGetValue(s.Fungus.Species,out previous)){
+                            s.Harvest.Overrides.Remove(s.Fungus.Species);s.Harvest.Overrides[HarvestPlan.Scope(s.Fungus)]=previous;
+                            if(previous.MeasuredBE){previous.RecordedDry=s.Fungus.Values["dryWeight"];previous.RecordedFresh=s.Fungus.Values["freshYield"];}
+                        }
+                    }
+                }
             }else if(keys.ContainsKey("PlantVals"))s=ImportAttached(keys,js);
             else {s=new StudioCase();s.Plant=Model.Load(path);}
             s.Check();return s;

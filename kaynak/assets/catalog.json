@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "modelVersion": "8.1",
-  "dataVersion": "3.0",
+  "modelVersion": "8.2",
+  "dataVersion": "3.1",
   "sources": {
     "osuph": {
       "title": "Oklahoma State · HLA-6722, Tablo 2",
@@ -315,7 +315,7 @@
     },
     "b.shiitake": {
       "title": "L. edodes · odun ve saman substratında su yönetimi, kuru madde ve biyolojik etkinlik",
-      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10142386/",
+      "url": "https://doi.org/10.3390/microorganisms11040897",
       "year": 2023
     },
     "b.weather": {
@@ -339,7 +339,7 @@
       "year": 2023
     },
     "b.enoki": {
-      "title": "EN141 enoki, pamuk çırçır atığı ve kompost karşılaştırması",
+      "title": "Tuğa, Çömlekçioğlu ve Soylu (2025), Tablo 1, 3 ve 4 · EN141 reçeteleri, hasat günleri ve BE",
       "url": "https://dergipark.org.tr/en/pub/ijafls/article/1681035",
       "year": 2025
     },
@@ -375,13 +375,13 @@
     },
     "b.kingwood": {
       "title": "Moonmoon ve ark. · Pe-1 kral istiridye suşunda talaş verimi ve BE",
-      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3730573/",
+      "url": "https://doi.org/10.1016/j.sjbs.2010.05.004",
       "year": 2010
     },
     "b.button": {
-      "title": "Faz III kültür mantarı, torf ve farklı örtü uygulamalarında deneysel BE, s. 157–158",
+      "title": "Jasińska (2025), tez §3.2, s. 153–158 · Faz III kompost ve torf örtüsü, iki flaş",
       "url": "https://bip.pcz.pl/plik%2C3556%2Crozprawa-doktorska.pdf",
-      "year": null
+      "year": 2025
     },
     "c.plan": {
       "title": "Planlama varsayımı · tesis veya satış sözleşmesinden değiştirilebilir",
@@ -462,6 +462,11 @@
       "title": "Baymak · ısı pompası yıllık bakım paketi 4.800 TL, KDV dahil",
       "url": "https://www.baymak.com.tr/ek-hizmetler",
       "year": 2026
+    },
+    "m.buttonRoom": {
+      "title": "Ege Üniversitesi (2025) · A. bisporus üretim odasında misel ve hasat koşulları",
+      "url": "https://doi.org/10.1007/s13399-025-06615-4",
+      "year": 2025
     }
   },
   "parameters": {
@@ -9264,15 +9269,12 @@
         0,
         null
       ],
-      "source": "v6",
+      "source": "b.plan",
       "year": 2026,
       "uncertainty": {
         "kind": "scenarioPercent",
         "amount": 25
-      },
-      "references": [
-        "fungi"
-      ]
+      }
     },
     "mushroom.oyster.RespIncubationWKg": {
       "value": 5,
@@ -9281,15 +9283,12 @@
         0,
         null
       ],
-      "source": "v6",
+      "source": "b.plan",
       "year": 2026,
       "uncertainty": {
         "kind": "scenarioPercent",
         "amount": 25
-      },
-      "references": [
-        "fungi"
-      ]
+      }
     },
     "mushroom.oyster.Co2FruitingGKgH": {
       "value": 1.6,
@@ -9298,12 +9297,9 @@
         0,
         null
       ],
-      "source": "v6",
+      "source": "b.plan",
       "year": 2026,
-      "uncertainty": null,
-      "references": [
-        "fungi"
-      ]
+      "uncertainty": null
     },
     "mushroom.oyster.Co2IncubationGKgH": {
       "value": 0.9,
@@ -9312,12 +9308,9 @@
         0,
         null
       ],
-      "source": "v6",
+      "source": "b.plan",
       "year": 2026,
-      "uncertainty": null,
-      "references": [
-        "fungi"
-      ]
+      "uncertainty": null
     },
     "mushroom.oyster.RespUncertaintyPct": {
       "value": 25,
@@ -9326,12 +9319,9 @@
         0,
         100
       ],
-      "source": "v6",
+      "source": "b.plan",
       "year": 2026,
-      "uncertainty": null,
-      "references": [
-        "fungi"
-      ]
+      "uncertainty": null
     },
     "mushroom.shiitake.Incubation.air.Low": {
       "value": 23,
@@ -9450,15 +9440,12 @@
         0,
         null
       ],
-      "source": "v6",
+      "source": "b.plan",
       "year": 2026,
       "uncertainty": {
         "kind": "scenarioPercent",
         "amount": 25
-      },
-      "references": [
-        "fungi"
-      ]
+      }
     },
     "mushroom.shiitake.RespIncubationWKg": {
       "value": 3.5,
@@ -9467,15 +9454,12 @@
         0,
         null
       ],
-      "source": "v6",
+      "source": "b.plan",
       "year": 2026,
       "uncertainty": {
         "kind": "scenarioPercent",
         "amount": 25
-      },
-      "references": [
-        "fungi"
-      ]
+      }
     },
     "mushroom.shiitake.Co2FruitingGKgH": {
       "value": 1,
@@ -9484,12 +9468,9 @@
         0,
         null
       ],
-      "source": "v6",
+      "source": "b.plan",
       "year": 2026,
-      "uncertainty": null,
-      "references": [
-        "fungi"
-      ]
+      "uncertainty": null
     },
     "mushroom.shiitake.Co2IncubationGKgH": {
       "value": 0.6,
@@ -9498,12 +9479,9 @@
         0,
         null
       ],
-      "source": "v6",
+      "source": "b.plan",
       "year": 2026,
-      "uncertainty": null,
-      "references": [
-        "fungi"
-      ]
+      "uncertainty": null
     },
     "mushroom.shiitake.RespUncertaintyPct": {
       "value": 25,
@@ -9512,12 +9490,9 @@
         0,
         100
       ],
-      "source": "v6",
+      "source": "b.plan",
       "year": 2026,
-      "uncertainty": null,
-      "references": [
-        "fungi"
-      ]
+      "uncertainty": null
     },
     "mushroom.button.Incubation.air.Low": {
       "value": 24,
@@ -9614,15 +9589,12 @@
         0,
         null
       ],
-      "source": "v6",
+      "source": "b.plan",
       "year": 2026,
       "uncertainty": {
         "kind": "scenarioPercent",
         "amount": 25
-      },
-      "references": [
-        "fungi"
-      ]
+      }
     },
     "mushroom.button.RespIncubationWKg": {
       "value": 5.5,
@@ -9631,15 +9603,12 @@
         0,
         null
       ],
-      "source": "v6",
+      "source": "b.plan",
       "year": 2026,
       "uncertainty": {
         "kind": "scenarioPercent",
         "amount": 25
-      },
-      "references": [
-        "fungi"
-      ]
+      }
     },
     "mushroom.button.Co2FruitingGKgH": {
       "value": 1.7,
@@ -9648,12 +9617,9 @@
         0,
         null
       ],
-      "source": "v6",
+      "source": "b.plan",
       "year": 2026,
-      "uncertainty": null,
-      "references": [
-        "fungi"
-      ]
+      "uncertainty": null
     },
     "mushroom.button.Co2IncubationGKgH": {
       "value": 1,
@@ -9662,12 +9628,9 @@
         0,
         null
       ],
-      "source": "v6",
+      "source": "b.plan",
       "year": 2026,
-      "uncertainty": null,
-      "references": [
-        "fungi"
-      ]
+      "uncertainty": null
     },
     "mushroom.button.RespUncertaintyPct": {
       "value": 25,
@@ -9676,12 +9639,9 @@
         0,
         100
       ],
-      "source": "v6",
+      "source": "b.plan",
       "year": 2026,
-      "uncertainty": null,
-      "references": [
-        "fungi"
-      ]
+      "uncertainty": null
     },
     "mushroom.lions_mane.Incubation.air.Low": {
       "value": 22,
@@ -9778,15 +9738,12 @@
         0,
         null
       ],
-      "source": "v6",
+      "source": "b.plan",
       "year": 2026,
       "uncertainty": {
         "kind": "scenarioPercent",
         "amount": 25
-      },
-      "references": [
-        "fungi"
-      ]
+      }
     },
     "mushroom.lions_mane.RespIncubationWKg": {
       "value": 4,
@@ -9795,15 +9752,12 @@
         0,
         null
       ],
-      "source": "v6",
+      "source": "b.plan",
       "year": 2026,
       "uncertainty": {
         "kind": "scenarioPercent",
         "amount": 25
-      },
-      "references": [
-        "fungi"
-      ]
+      }
     },
     "mushroom.lions_mane.Co2FruitingGKgH": {
       "value": 1.1,
@@ -9812,12 +9766,9 @@
         0,
         null
       ],
-      "source": "v6",
+      "source": "b.plan",
       "year": 2026,
-      "uncertainty": null,
-      "references": [
-        "fungi"
-      ]
+      "uncertainty": null
     },
     "mushroom.lions_mane.Co2IncubationGKgH": {
       "value": 0.65,
@@ -9826,12 +9777,9 @@
         0,
         null
       ],
-      "source": "v6",
+      "source": "b.plan",
       "year": 2026,
-      "uncertainty": null,
-      "references": [
-        "fungi"
-      ]
+      "uncertainty": null
     },
     "mushroom.lions_mane.RespUncertaintyPct": {
       "value": 25,
@@ -9840,12 +9788,9 @@
         0,
         100
       ],
-      "source": "v6",
+      "source": "b.plan",
       "year": 2026,
-      "uncertainty": null,
-      "references": [
-        "fungi"
-      ]
+      "uncertainty": null
     },
     "mushroom.reishi.Incubation.air.Low": {
       "value": 28,
@@ -9964,15 +9909,12 @@
         0,
         null
       ],
-      "source": "v6",
+      "source": "b.plan",
       "year": 2026,
       "uncertainty": {
         "kind": "scenarioPercent",
         "amount": 25
-      },
-      "references": [
-        "fungi"
-      ]
+      }
     },
     "mushroom.reishi.RespIncubationWKg": {
       "value": 3,
@@ -9981,15 +9923,12 @@
         0,
         null
       ],
-      "source": "v6",
+      "source": "b.plan",
       "year": 2026,
       "uncertainty": {
         "kind": "scenarioPercent",
         "amount": 25
-      },
-      "references": [
-        "fungi"
-      ]
+      }
     },
     "mushroom.reishi.Co2FruitingGKgH": {
       "value": 0.8,
@@ -9998,12 +9937,9 @@
         0,
         null
       ],
-      "source": "v6",
+      "source": "b.plan",
       "year": 2026,
-      "uncertainty": null,
-      "references": [
-        "fungi"
-      ]
+      "uncertainty": null
     },
     "mushroom.reishi.Co2IncubationGKgH": {
       "value": 0.5,
@@ -10012,12 +9948,9 @@
         0,
         null
       ],
-      "source": "v6",
+      "source": "b.plan",
       "year": 2026,
-      "uncertainty": null,
-      "references": [
-        "fungi"
-      ]
+      "uncertainty": null
     },
     "mushroom.reishi.RespUncertaintyPct": {
       "value": 25,
@@ -10026,12 +9959,9 @@
         0,
         100
       ],
-      "source": "v6",
+      "source": "b.plan",
       "year": 2026,
-      "uncertainty": null,
-      "references": [
-        "fungi"
-      ]
+      "uncertainty": null
     },
     "mushroom.maitake.Incubation.air.Low": {
       "value": 22,
@@ -10128,15 +10058,12 @@
         0,
         null
       ],
-      "source": "v6",
+      "source": "b.plan",
       "year": 2026,
       "uncertainty": {
         "kind": "scenarioPercent",
         "amount": 25
-      },
-      "references": [
-        "fungi"
-      ]
+      }
     },
     "mushroom.maitake.RespIncubationWKg": {
       "value": 3.5,
@@ -10145,15 +10072,12 @@
         0,
         null
       ],
-      "source": "v6",
+      "source": "b.plan",
       "year": 2026,
       "uncertainty": {
         "kind": "scenarioPercent",
         "amount": 25
-      },
-      "references": [
-        "fungi"
-      ]
+      }
     },
     "mushroom.maitake.Co2FruitingGKgH": {
       "value": 1,
@@ -10162,12 +10086,9 @@
         0,
         null
       ],
-      "source": "v6",
+      "source": "b.plan",
       "year": 2026,
-      "uncertainty": null,
-      "references": [
-        "fungi"
-      ]
+      "uncertainty": null
     },
     "mushroom.maitake.Co2IncubationGKgH": {
       "value": 0.6,
@@ -10176,12 +10097,9 @@
         0,
         null
       ],
-      "source": "v6",
+      "source": "b.plan",
       "year": 2026,
-      "uncertainty": null,
-      "references": [
-        "fungi"
-      ]
+      "uncertainty": null
     },
     "mushroom.maitake.RespUncertaintyPct": {
       "value": 25,
@@ -10190,12 +10108,9 @@
         0,
         100
       ],
-      "source": "v6",
+      "source": "b.plan",
       "year": 2026,
-      "uncertainty": null,
-      "references": [
-        "fungi"
-      ]
+      "uncertainty": null
     },
     "mushroom.king_oyster.Incubation.air.Low": {
       "value": 23,
@@ -10292,15 +10207,12 @@
         0,
         null
       ],
-      "source": "v6",
+      "source": "b.plan",
       "year": 2026,
       "uncertainty": {
         "kind": "scenarioPercent",
         "amount": 25
-      },
-      "references": [
-        "king"
-      ]
+      }
     },
     "mushroom.king_oyster.RespIncubationWKg": {
       "value": 4,
@@ -10309,15 +10221,12 @@
         0,
         null
       ],
-      "source": "v6",
+      "source": "b.plan",
       "year": 2026,
       "uncertainty": {
         "kind": "scenarioPercent",
         "amount": 25
-      },
-      "references": [
-        "king"
-      ]
+      }
     },
     "mushroom.king_oyster.Co2FruitingGKgH": {
       "value": 1.2,
@@ -10326,12 +10235,9 @@
         0,
         null
       ],
-      "source": "v6",
+      "source": "b.plan",
       "year": 2026,
-      "uncertainty": null,
-      "references": [
-        "king"
-      ]
+      "uncertainty": null
     },
     "mushroom.king_oyster.Co2IncubationGKgH": {
       "value": 0.7,
@@ -10340,12 +10246,9 @@
         0,
         null
       ],
-      "source": "v6",
+      "source": "b.plan",
       "year": 2026,
-      "uncertainty": null,
-      "references": [
-        "king"
-      ]
+      "uncertainty": null
     },
     "mushroom.king_oyster.RespUncertaintyPct": {
       "value": 25,
@@ -10354,12 +10257,9 @@
         0,
         100
       ],
-      "source": "v6",
+      "source": "b.plan",
       "year": 2026,
-      "uncertainty": null,
-      "references": [
-        "king"
-      ]
+      "uncertainty": null
     },
     "mushroom.enoki.Incubation.air.Low": {
       "value": 18,
@@ -10434,15 +10334,12 @@
         0,
         null
       ],
-      "source": "v6",
+      "source": "b.plan",
       "year": 2026,
       "uncertainty": {
         "kind": "scenarioPercent",
         "amount": 25
-      },
-      "references": [
-        "enoki"
-      ]
+      }
     },
     "mushroom.enoki.RespIncubationWKg": {
       "value": 3.5,
@@ -10451,15 +10348,12 @@
         0,
         null
       ],
-      "source": "v6",
+      "source": "b.plan",
       "year": 2026,
       "uncertainty": {
         "kind": "scenarioPercent",
         "amount": 25
-      },
-      "references": [
-        "enoki"
-      ]
+      }
     },
     "mushroom.enoki.Co2FruitingGKgH": {
       "value": 1.1,
@@ -10468,12 +10362,9 @@
         0,
         null
       ],
-      "source": "v6",
+      "source": "b.plan",
       "year": 2026,
-      "uncertainty": null,
-      "references": [
-        "enoki"
-      ]
+      "uncertainty": null
     },
     "mushroom.enoki.Co2IncubationGKgH": {
       "value": 0.6,
@@ -10482,12 +10373,9 @@
         0,
         null
       ],
-      "source": "v6",
+      "source": "b.plan",
       "year": 2026,
-      "uncertainty": null,
-      "references": [
-        "enoki"
-      ]
+      "uncertainty": null
     },
     "mushroom.enoki.RespUncertaintyPct": {
       "value": 25,
@@ -10496,12 +10384,9 @@
         0,
         100
       ],
-      "source": "v6",
+      "source": "b.plan",
       "year": 2026,
-      "uncertainty": null,
-      "references": [
-        "enoki"
-      ]
+      "uncertainty": null
     },
     "city.ankara.Lat": {
       "value": 39.93,
@@ -14099,7 +13984,8 @@
       ],
       "source": "b.shiitake",
       "year": 2023,
-      "uncertainty": null
+      "uncertainty": null,
+      "name": "Kolonize talaş bloğunun odaya alınmasından ilk hasada kadar geçen süre"
     },
     "bio.tomato.lai": {
       "value": [
@@ -14150,7 +14036,8 @@
       ],
       "source": "b.shiitake",
       "year": 2023,
-      "uncertainty": null
+      "uncertainty": null,
+      "name": "Kolonize saman bloğunun açılmasından ilk hasada kadar geçen süre"
     },
     "bio.shiitake.straw.incubation": {
       "value": 0,
@@ -14161,7 +14048,8 @@
       ],
       "source": "b.shiitake",
       "year": 2023,
-      "uncertainty": null
+      "uncertainty": null,
+      "name": "Hazır saman bloğunda meyvelendirme öncesi ek oda süresi"
     },
     "bio.enoki.cotton.be": {
       "value": [
@@ -14175,7 +14063,8 @@
       ],
       "source": "b.enoki",
       "year": 2025,
-      "uncertainty": null
+      "uncertainty": null,
+      "name": "Biyolojik etkinlik"
     },
     "bio.enoki.compost.be": {
       "value": [
@@ -14189,7 +14078,8 @@
       ],
       "source": "b.enoki",
       "year": 2025,
-      "uncertainty": null
+      "uncertainty": null,
+      "name": "Biyolojik etkinlik"
     },
     "bio.oyster.straw.incubation": {
       "value": 24.5,
@@ -14211,7 +14101,8 @@
       ],
       "source": "b.shiitake",
       "year": 2023,
-      "uncertainty": null
+      "uncertainty": null,
+      "name": "Odaya alınmış kolonize blokta meyvelendirme öncesi olgunlaştırma"
     },
     "bio.shiitake.wood.co2": {
       "value": 0.08964,
@@ -14234,7 +14125,8 @@
       ],
       "source": "b.resp",
       "year": 2023,
-      "uncertainty": null
+      "uncertainty": null,
+      "name": "Odada ölçülen toplam ısı alışverişi (duyulur ve gizli ısı)"
     },
     "bioTune.base": {
       "value": 4,
@@ -14373,17 +14265,6 @@
       "year": 2022,
       "uncertainty": null
     },
-    "bio.reishi.wood.picks": {
-      "value": 3,
-      "unit": "tur",
-      "range": [
-        1,
-        100
-      ],
-      "source": "b.reishi",
-      "year": 2022,
-      "uncertainty": null
-    },
     "bio.reishi.straw.be": {
       "value": [
         28.74,
@@ -14415,17 +14296,6 @@
       "range": [
         0,
         365
-      ],
-      "source": "b.reishi",
-      "year": 2022,
-      "uncertainty": null
-    },
-    "bio.reishi.straw.picks": {
-      "value": 3,
-      "unit": "tur",
-      "range": [
-        1,
-        100
       ],
       "source": "b.reishi",
       "year": 2022,
@@ -14544,8 +14414,8 @@
     },
     "bio.button.compost.be": {
       "value": [
-        113.68,
-        166.65
+        163.97,
+        163.97
       ],
       "unit": "% BE",
       "range": [
@@ -14553,8 +14423,9 @@
         300
       ],
       "source": "b.button",
-      "year": null,
-      "uncertainty": null
+      "year": 2025,
+      "uncertainty": null,
+      "name": "Torf örtülü kontrol, iki flaşın toplam ortalaması"
     },
     "bio.oyster.straw.picks": {
       "value": 1,
@@ -15555,6 +15426,1674 @@
       "source": "c.hal",
       "year": 2026,
       "uncertainty": null
+    },
+    "room.oyster.inc.air.low": {
+      "value": 21,
+      "unit": "°C",
+      "range": [
+        -20,
+        60
+      ],
+      "source": "b.straw",
+      "year": 2025,
+      "uncertainty": null,
+      "name": "Hava sıcaklığı · alt sınır"
+    },
+    "room.oyster.inc.humidity.low": {
+      "value": 50,
+      "unit": "%",
+      "range": [
+        0,
+        100
+      ],
+      "source": "b.straw",
+      "year": 2025,
+      "uncertainty": null,
+      "name": "Bağıl nem · alt sınır"
+    },
+    "room.oyster.inc.humidity.high": {
+      "value": 60,
+      "unit": "%",
+      "range": [
+        0,
+        100
+      ],
+      "source": "b.straw",
+      "year": 2025,
+      "uncertainty": null,
+      "name": "Bağıl nem · üst sınır"
+    },
+    "room.oyster.inc.hours.low": {
+      "value": 0,
+      "unit": "sa",
+      "range": [
+        0,
+        24
+      ],
+      "source": "b.straw",
+      "year": 2025,
+      "uncertainty": null,
+      "name": "Günlük aydınlatma süresi · deneyde uygulanan değer"
+    },
+    "room.oyster.fruit.air.low": {
+      "value": 16,
+      "unit": "°C",
+      "range": [
+        -20,
+        60
+      ],
+      "source": "b.straw",
+      "year": 2025,
+      "uncertainty": null,
+      "name": "Hava sıcaklığı · alt sınır"
+    },
+    "room.oyster.fruit.air.high": {
+      "value": 18,
+      "unit": "°C",
+      "range": [
+        -20,
+        60
+      ],
+      "source": "b.straw",
+      "year": 2025,
+      "uncertainty": null,
+      "name": "Hava sıcaklığı · üst sınır"
+    },
+    "room.oyster.fruit.humidity.low": {
+      "value": 70,
+      "unit": "%",
+      "range": [
+        0,
+        100
+      ],
+      "source": "b.straw",
+      "year": 2025,
+      "uncertainty": null,
+      "name": "Bağıl nem · alt sınır"
+    },
+    "room.oyster.fruit.humidity.high": {
+      "value": 80,
+      "unit": "%",
+      "range": [
+        0,
+        100
+      ],
+      "source": "b.straw",
+      "year": 2025,
+      "uncertainty": null,
+      "name": "Bağıl nem · üst sınır"
+    },
+    "room.shiitake.inc.air.low": {
+      "value": 23,
+      "unit": "°C",
+      "range": [
+        -20,
+        60
+      ],
+      "source": "b.shiitake",
+      "year": 2023,
+      "uncertainty": null,
+      "name": "Hava sıcaklığı · alt sınır"
+    },
+    "room.shiitake.inc.air.high": {
+      "value": 25,
+      "unit": "°C",
+      "range": [
+        -20,
+        60
+      ],
+      "source": "b.shiitake",
+      "year": 2023,
+      "uncertainty": null,
+      "name": "Hava sıcaklığı · üst sınır"
+    },
+    "room.shiitake.inc.humidity.low": {
+      "value": 85,
+      "unit": "%",
+      "range": [
+        0,
+        100
+      ],
+      "source": "b.shiitake",
+      "year": 2023,
+      "uncertainty": null,
+      "name": "Bağıl nem · alt sınır"
+    },
+    "room.shiitake.inc.humidity.high": {
+      "value": 90,
+      "unit": "%",
+      "range": [
+        0,
+        100
+      ],
+      "source": "b.shiitake",
+      "year": 2023,
+      "uncertainty": null,
+      "name": "Bağıl nem · üst sınır"
+    },
+    "room.shiitake.fruit.air.low": {
+      "value": 15,
+      "unit": "°C",
+      "range": [
+        -20,
+        60
+      ],
+      "source": "b.shiitake",
+      "year": 2023,
+      "uncertainty": null,
+      "name": "Hava sıcaklığı · alt sınır"
+    },
+    "room.shiitake.fruit.air.high": {
+      "value": 16,
+      "unit": "°C",
+      "range": [
+        -20,
+        60
+      ],
+      "source": "b.shiitake",
+      "year": 2023,
+      "uncertainty": null,
+      "name": "Hava sıcaklığı · üst sınır"
+    },
+    "room.shiitake.fruit.humidity.low": {
+      "value": 90,
+      "unit": "%",
+      "range": [
+        0,
+        100
+      ],
+      "source": "b.shiitake",
+      "year": 2023,
+      "uncertainty": null,
+      "name": "Bağıl nem · deneyde uygulanan değer"
+    },
+    "room.shiitake.fruit.co2.low": {
+      "value": 800,
+      "unit": "ppm",
+      "range": [
+        0,
+        50000
+      ],
+      "source": "b.shiitake",
+      "year": 2023,
+      "uncertainty": null,
+      "name": "CO₂ derişimi · alt sınır"
+    },
+    "room.shiitake.fruit.co2.high": {
+      "value": 1000,
+      "unit": "ppm",
+      "range": [
+        0,
+        50000
+      ],
+      "source": "b.shiitake",
+      "year": 2023,
+      "uncertainty": null,
+      "name": "CO₂ derişimi · üst sınır"
+    },
+    "room.shiitake.fruit.lux.low": {
+      "value": 200,
+      "unit": "lx",
+      "range": [
+        0,
+        100000
+      ],
+      "source": "b.shiitake",
+      "year": 2023,
+      "uncertainty": null,
+      "name": "Aydınlık düzeyi · alt sınır"
+    },
+    "room.shiitake.fruit.lux.high": {
+      "value": 500,
+      "unit": "lx",
+      "range": [
+        0,
+        100000
+      ],
+      "source": "b.shiitake",
+      "year": 2023,
+      "uncertainty": null,
+      "name": "Aydınlık düzeyi · üst sınır"
+    },
+    "room.shiitake.straw.inc.air.low": {
+      "value": 23,
+      "unit": "°C",
+      "range": [
+        -20,
+        60
+      ],
+      "source": "b.shiitake",
+      "year": 2023,
+      "uncertainty": null,
+      "name": "Hava sıcaklığı · alt sınır"
+    },
+    "room.shiitake.straw.inc.air.high": {
+      "value": 25,
+      "unit": "°C",
+      "range": [
+        -20,
+        60
+      ],
+      "source": "b.shiitake",
+      "year": 2023,
+      "uncertainty": null,
+      "name": "Hava sıcaklığı · üst sınır"
+    },
+    "room.shiitake.straw.inc.humidity.low": {
+      "value": 85,
+      "unit": "%",
+      "range": [
+        0,
+        100
+      ],
+      "source": "b.shiitake",
+      "year": 2023,
+      "uncertainty": null,
+      "name": "Bağıl nem · alt sınır"
+    },
+    "room.shiitake.straw.inc.humidity.high": {
+      "value": 90,
+      "unit": "%",
+      "range": [
+        0,
+        100
+      ],
+      "source": "b.shiitake",
+      "year": 2023,
+      "uncertainty": null,
+      "name": "Bağıl nem · üst sınır"
+    },
+    "room.shiitake.straw.fruit.air.low": {
+      "value": 16,
+      "unit": "°C",
+      "range": [
+        -20,
+        60
+      ],
+      "source": "b.shiitake",
+      "year": 2023,
+      "uncertainty": null,
+      "name": "Hava sıcaklığı · alt sınır"
+    },
+    "room.shiitake.straw.fruit.air.high": {
+      "value": 18,
+      "unit": "°C",
+      "range": [
+        -20,
+        60
+      ],
+      "source": "b.shiitake",
+      "year": 2023,
+      "uncertainty": null,
+      "name": "Hava sıcaklığı · üst sınır"
+    },
+    "room.shiitake.straw.fruit.humidity.low": {
+      "value": 85,
+      "unit": "%",
+      "range": [
+        0,
+        100
+      ],
+      "source": "b.shiitake",
+      "year": 2023,
+      "uncertainty": null,
+      "name": "Bağıl nem · alt sınır"
+    },
+    "room.shiitake.straw.fruit.humidity.high": {
+      "value": 90,
+      "unit": "%",
+      "range": [
+        0,
+        100
+      ],
+      "source": "b.shiitake",
+      "year": 2023,
+      "uncertainty": null,
+      "name": "Bağıl nem · üst sınır"
+    },
+    "room.shiitake.straw.fruit.co2.low": {
+      "value": 1000,
+      "unit": "ppm",
+      "range": [
+        0,
+        50000
+      ],
+      "source": "b.shiitake",
+      "year": 2023,
+      "uncertainty": null,
+      "name": "CO₂ derişimi · alt sınır"
+    },
+    "room.shiitake.straw.fruit.co2.high": {
+      "value": 1200,
+      "unit": "ppm",
+      "range": [
+        0,
+        50000
+      ],
+      "source": "b.shiitake",
+      "year": 2023,
+      "uncertainty": null,
+      "name": "CO₂ derişimi · üst sınır"
+    },
+    "room.shiitake.straw.fruit.lux.low": {
+      "value": 200,
+      "unit": "lx",
+      "range": [
+        0,
+        100000
+      ],
+      "source": "b.shiitake",
+      "year": 2023,
+      "uncertainty": null,
+      "name": "Aydınlık düzeyi · alt sınır"
+    },
+    "room.shiitake.straw.fruit.lux.high": {
+      "value": 500,
+      "unit": "lx",
+      "range": [
+        0,
+        100000
+      ],
+      "source": "b.shiitake",
+      "year": 2023,
+      "uncertainty": null,
+      "name": "Aydınlık düzeyi · üst sınır"
+    },
+    "room.button.inc.air.low": {
+      "value": 22,
+      "unit": "°C",
+      "range": [
+        -20,
+        60
+      ],
+      "source": "m.buttonRoom",
+      "year": 2025,
+      "uncertainty": null,
+      "name": "Hava sıcaklığı · alt sınır"
+    },
+    "room.button.inc.air.high": {
+      "value": 26,
+      "unit": "°C",
+      "range": [
+        -20,
+        60
+      ],
+      "source": "m.buttonRoom",
+      "year": 2025,
+      "uncertainty": null,
+      "name": "Hava sıcaklığı · üst sınır"
+    },
+    "room.button.inc.humidity.low": {
+      "value": 85,
+      "unit": "%",
+      "range": [
+        0,
+        100
+      ],
+      "source": "m.buttonRoom",
+      "year": 2025,
+      "uncertainty": null,
+      "name": "Bağıl nem · alt sınır"
+    },
+    "room.button.inc.humidity.high": {
+      "value": 90,
+      "unit": "%",
+      "range": [
+        0,
+        100
+      ],
+      "source": "m.buttonRoom",
+      "year": 2025,
+      "uncertainty": null,
+      "name": "Bağıl nem · üst sınır"
+    },
+    "room.button.fruit.air.low": {
+      "value": 14,
+      "unit": "°C",
+      "range": [
+        -20,
+        60
+      ],
+      "source": "m.buttonRoom",
+      "year": 2025,
+      "uncertainty": null,
+      "name": "Hava sıcaklığı · alt sınır"
+    },
+    "room.button.fruit.air.high": {
+      "value": 18,
+      "unit": "°C",
+      "range": [
+        -20,
+        60
+      ],
+      "source": "m.buttonRoom",
+      "year": 2025,
+      "uncertainty": null,
+      "name": "Hava sıcaklığı · üst sınır"
+    },
+    "room.button.fruit.humidity.low": {
+      "value": 85,
+      "unit": "%",
+      "range": [
+        0,
+        100
+      ],
+      "source": "m.buttonRoom",
+      "year": 2025,
+      "uncertainty": null,
+      "name": "Bağıl nem · alt sınır"
+    },
+    "room.button.fruit.humidity.high": {
+      "value": 90,
+      "unit": "%",
+      "range": [
+        0,
+        100
+      ],
+      "source": "m.buttonRoom",
+      "year": 2025,
+      "uncertainty": null,
+      "name": "Bağıl nem · üst sınır"
+    },
+    "room.button.fruit.co2.low": {
+      "value": 1000,
+      "unit": "ppm",
+      "range": [
+        0,
+        50000
+      ],
+      "source": "m.buttonRoom",
+      "year": 2025,
+      "uncertainty": null,
+      "name": "CO₂ derişimi · deneyde uygulanan değer"
+    },
+    "room.lions_mane.inc.air.low": {
+      "value": 23,
+      "unit": "°C",
+      "range": [
+        -20,
+        60
+      ],
+      "source": "b.lion",
+      "year": 2019,
+      "uncertainty": null,
+      "name": "Hava sıcaklığı · alt sınır"
+    },
+    "room.lions_mane.inc.air.high": {
+      "value": 27,
+      "unit": "°C",
+      "range": [
+        -20,
+        60
+      ],
+      "source": "b.lion",
+      "year": 2019,
+      "uncertainty": null,
+      "name": "Hava sıcaklığı · üst sınır"
+    },
+    "room.lions_mane.inc.hours.low": {
+      "value": 0,
+      "unit": "sa",
+      "range": [
+        0,
+        24
+      ],
+      "source": "b.lion",
+      "year": 2019,
+      "uncertainty": null,
+      "name": "Günlük aydınlatma süresi · deneyde uygulanan değer"
+    },
+    "room.lions_mane.fruit.air.low": {
+      "value": 16,
+      "unit": "°C",
+      "range": [
+        -20,
+        60
+      ],
+      "source": "b.lion",
+      "year": 2019,
+      "uncertainty": null,
+      "name": "Hava sıcaklığı · alt sınır"
+    },
+    "room.lions_mane.fruit.air.high": {
+      "value": 20,
+      "unit": "°C",
+      "range": [
+        -20,
+        60
+      ],
+      "source": "b.lion",
+      "year": 2019,
+      "uncertainty": null,
+      "name": "Hava sıcaklığı · üst sınır"
+    },
+    "room.lions_mane.fruit.humidity.low": {
+      "value": 85,
+      "unit": "%",
+      "range": [
+        0,
+        100
+      ],
+      "source": "b.lion",
+      "year": 2019,
+      "uncertainty": null,
+      "name": "Bağıl nem · alt sınır"
+    },
+    "room.lions_mane.fruit.humidity.high": {
+      "value": 90,
+      "unit": "%",
+      "range": [
+        0,
+        100
+      ],
+      "source": "b.lion",
+      "year": 2019,
+      "uncertainty": null,
+      "name": "Bağıl nem · üst sınır"
+    },
+    "room.lions_mane.fruit.co2.low": {
+      "value": 0,
+      "unit": "ppm",
+      "range": [
+        0,
+        50000
+      ],
+      "source": "b.lion",
+      "year": 2019,
+      "uncertainty": null,
+      "name": "CO₂ derişimi · ölçek başlangıcı"
+    },
+    "room.lions_mane.fruit.co2.high": {
+      "value": 1200,
+      "unit": "ppm",
+      "range": [
+        0,
+        50000
+      ],
+      "source": "b.lion",
+      "year": 2019,
+      "uncertainty": null,
+      "name": "CO₂ derişimi · üst sınır"
+    },
+    "room.lions_mane.fruit.lux.low": {
+      "value": 1000,
+      "unit": "lx",
+      "range": [
+        0,
+        100000
+      ],
+      "source": "b.lion",
+      "year": 2019,
+      "uncertainty": null,
+      "name": "Aydınlık düzeyi · deneyde uygulanan değer"
+    },
+    "room.lions_mane.fruit.hours.low": {
+      "value": 8,
+      "unit": "sa",
+      "range": [
+        0,
+        24
+      ],
+      "source": "b.lion",
+      "year": 2019,
+      "uncertainty": null,
+      "name": "Günlük aydınlatma süresi · deneyde uygulanan değer"
+    },
+    "room.reishi.inc.air.low": {
+      "value": 25,
+      "unit": "°C",
+      "range": [
+        -20,
+        60
+      ],
+      "source": "b.reishi",
+      "year": 2022,
+      "uncertainty": null,
+      "name": "Hava sıcaklığı · deneyde uygulanan değer"
+    },
+    "room.reishi.inc.humidity.low": {
+      "value": 70,
+      "unit": "%",
+      "range": [
+        0,
+        100
+      ],
+      "source": "b.reishi",
+      "year": 2022,
+      "uncertainty": null,
+      "name": "Bağıl nem · alt sınır"
+    },
+    "room.reishi.inc.humidity.high": {
+      "value": 80,
+      "unit": "%",
+      "range": [
+        0,
+        100
+      ],
+      "source": "b.reishi",
+      "year": 2022,
+      "uncertainty": null,
+      "name": "Bağıl nem · üst sınır"
+    },
+    "room.reishi.inc.hours.low": {
+      "value": 0,
+      "unit": "sa",
+      "range": [
+        0,
+        24
+      ],
+      "source": "b.reishi",
+      "year": 2022,
+      "uncertainty": null,
+      "name": "Günlük aydınlatma süresi · deneyde uygulanan değer"
+    },
+    "room.reishi.fruit.air.low": {
+      "value": 26,
+      "unit": "°C",
+      "range": [
+        -20,
+        60
+      ],
+      "source": "b.reishi",
+      "year": 2022,
+      "uncertainty": null,
+      "name": "Hava sıcaklığı · alt sınır"
+    },
+    "room.reishi.fruit.air.high": {
+      "value": 30,
+      "unit": "°C",
+      "range": [
+        -20,
+        60
+      ],
+      "source": "b.reishi",
+      "year": 2022,
+      "uncertainty": null,
+      "name": "Hava sıcaklığı · üst sınır"
+    },
+    "room.reishi.fruit.humidity.low": {
+      "value": 90,
+      "unit": "%",
+      "range": [
+        0,
+        100
+      ],
+      "source": "b.reishi",
+      "year": 2022,
+      "uncertainty": null,
+      "name": "Bağıl nem · alt sınır"
+    },
+    "room.reishi.fruit.humidity.high": {
+      "value": 95,
+      "unit": "%",
+      "range": [
+        0,
+        100
+      ],
+      "source": "b.reishi",
+      "year": 2022,
+      "uncertainty": null,
+      "name": "Bağıl nem · üst sınır"
+    },
+    "room.reishi.fruit.co2.low": {
+      "value": 0,
+      "unit": "ppm",
+      "range": [
+        0,
+        50000
+      ],
+      "source": "b.reishi",
+      "year": 2022,
+      "uncertainty": null,
+      "name": "CO₂ derişimi · ölçek başlangıcı"
+    },
+    "room.reishi.fruit.co2.high": {
+      "value": 1000,
+      "unit": "ppm",
+      "range": [
+        0,
+        50000
+      ],
+      "source": "b.reishi",
+      "year": 2022,
+      "uncertainty": null,
+      "name": "CO₂ derişimi · üst sınır"
+    },
+    "room.reishi.fruit.hours.low": {
+      "value": 10,
+      "unit": "sa",
+      "range": [
+        0,
+        24
+      ],
+      "source": "b.reishi",
+      "year": 2022,
+      "uncertainty": null,
+      "name": "Günlük aydınlatma süresi · deneyde uygulanan değer"
+    },
+    "room.maitake.inc.air.low": {
+      "value": 23,
+      "unit": "°C",
+      "range": [
+        -20,
+        60
+      ],
+      "source": "b.maitake",
+      "year": 2018,
+      "uncertainty": null,
+      "name": "Hava sıcaklığı · alt sınır"
+    },
+    "room.maitake.inc.air.high": {
+      "value": 26,
+      "unit": "°C",
+      "range": [
+        -20,
+        60
+      ],
+      "source": "b.maitake",
+      "year": 2018,
+      "uncertainty": null,
+      "name": "Hava sıcaklığı · üst sınır"
+    },
+    "room.maitake.inc.co2.low": {
+      "value": 0,
+      "unit": "ppm",
+      "range": [
+        0,
+        50000
+      ],
+      "source": "b.maitake",
+      "year": 2018,
+      "uncertainty": null,
+      "name": "CO₂ derişimi · ölçek başlangıcı"
+    },
+    "room.maitake.inc.co2.high": {
+      "value": 3000,
+      "unit": "ppm",
+      "range": [
+        0,
+        50000
+      ],
+      "source": "b.maitake",
+      "year": 2018,
+      "uncertainty": null,
+      "name": "CO₂ derişimi · üst sınır"
+    },
+    "room.maitake.inc.hours.low": {
+      "value": 0,
+      "unit": "sa",
+      "range": [
+        0,
+        24
+      ],
+      "source": "b.maitake",
+      "year": 2018,
+      "uncertainty": null,
+      "name": "Günlük aydınlatma süresi · deneyde uygulanan değer"
+    },
+    "room.maitake.fruit.air.low": {
+      "value": 19,
+      "unit": "°C",
+      "range": [
+        -20,
+        60
+      ],
+      "source": "b.maitake",
+      "year": 2018,
+      "uncertainty": null,
+      "name": "Hava sıcaklığı · alt sınır"
+    },
+    "room.maitake.fruit.air.high": {
+      "value": 21,
+      "unit": "°C",
+      "range": [
+        -20,
+        60
+      ],
+      "source": "b.maitake",
+      "year": 2018,
+      "uncertainty": null,
+      "name": "Hava sıcaklığı · üst sınır"
+    },
+    "room.maitake.fruit.humidity.low": {
+      "value": 93,
+      "unit": "%",
+      "range": [
+        0,
+        100
+      ],
+      "source": "b.maitake",
+      "year": 2018,
+      "uncertainty": null,
+      "name": "Bağıl nem · alt sınır"
+    },
+    "room.maitake.fruit.humidity.high": {
+      "value": 97,
+      "unit": "%",
+      "range": [
+        0,
+        100
+      ],
+      "source": "b.maitake",
+      "year": 2018,
+      "uncertainty": null,
+      "name": "Bağıl nem · üst sınır"
+    },
+    "room.maitake.fruit.co2.low": {
+      "value": 400,
+      "unit": "ppm",
+      "range": [
+        0,
+        50000
+      ],
+      "source": "b.maitake",
+      "year": 2018,
+      "uncertainty": null,
+      "name": "CO₂ derişimi · alt sınır"
+    },
+    "room.maitake.fruit.co2.high": {
+      "value": 700,
+      "unit": "ppm",
+      "range": [
+        0,
+        50000
+      ],
+      "source": "b.maitake",
+      "year": 2018,
+      "uncertainty": null,
+      "name": "CO₂ derişimi · üst sınır"
+    },
+    "room.maitake.fruit.lux.low": {
+      "value": 200,
+      "unit": "lx",
+      "range": [
+        0,
+        100000
+      ],
+      "source": "b.maitake",
+      "year": 2018,
+      "uncertainty": null,
+      "name": "Aydınlık düzeyi · deneyde uygulanan değer"
+    },
+    "room.maitake.fruit.hours.low": {
+      "value": 12,
+      "unit": "sa",
+      "range": [
+        0,
+        24
+      ],
+      "source": "b.maitake",
+      "year": 2018,
+      "uncertainty": null,
+      "name": "Günlük aydınlatma süresi · deneyde uygulanan değer"
+    },
+    "room.king_oyster.inc.air.low": {
+      "value": 23,
+      "unit": "°C",
+      "range": [
+        -20,
+        60
+      ],
+      "source": "king",
+      "year": 2010,
+      "uncertainty": null,
+      "name": "Hava sıcaklığı · alt sınır"
+    },
+    "room.king_oyster.inc.air.high": {
+      "value": 27,
+      "unit": "°C",
+      "range": [
+        -20,
+        60
+      ],
+      "source": "king",
+      "year": 2010,
+      "uncertainty": null,
+      "name": "Hava sıcaklığı · üst sınır"
+    },
+    "room.king_oyster.inc.hours.low": {
+      "value": 0,
+      "unit": "sa",
+      "range": [
+        0,
+        24
+      ],
+      "source": "king",
+      "year": 2010,
+      "uncertainty": null,
+      "name": "Günlük aydınlatma süresi · deneyde uygulanan değer"
+    },
+    "room.king_oyster.fruit.air.low": {
+      "value": 13,
+      "unit": "°C",
+      "range": [
+        -20,
+        60
+      ],
+      "source": "king",
+      "year": 2010,
+      "uncertainty": null,
+      "name": "Hava sıcaklığı · alt sınır"
+    },
+    "room.king_oyster.fruit.air.high": {
+      "value": 22,
+      "unit": "°C",
+      "range": [
+        -20,
+        60
+      ],
+      "source": "king",
+      "year": 2010,
+      "uncertainty": null,
+      "name": "Hava sıcaklığı · üst sınır"
+    },
+    "room.king_oyster.fruit.humidity.low": {
+      "value": 70,
+      "unit": "%",
+      "range": [
+        0,
+        100
+      ],
+      "source": "king",
+      "year": 2010,
+      "uncertainty": null,
+      "name": "Bağıl nem · alt sınır"
+    },
+    "room.king_oyster.fruit.humidity.high": {
+      "value": 85,
+      "unit": "%",
+      "range": [
+        0,
+        100
+      ],
+      "source": "king",
+      "year": 2010,
+      "uncertainty": null,
+      "name": "Bağıl nem · üst sınır"
+    },
+    "room.king_oyster.fruit.lux.low": {
+      "value": 180,
+      "unit": "lx",
+      "range": [
+        0,
+        100000
+      ],
+      "source": "king",
+      "year": 2010,
+      "uncertainty": null,
+      "name": "Aydınlık düzeyi · alt sınır"
+    },
+    "room.king_oyster.fruit.lux.high": {
+      "value": 250,
+      "unit": "lx",
+      "range": [
+        0,
+        100000
+      ],
+      "source": "king",
+      "year": 2010,
+      "uncertainty": null,
+      "name": "Aydınlık düzeyi · üst sınır"
+    },
+    "room.enoki.inc.air.low": {
+      "value": 22,
+      "unit": "°C",
+      "range": [
+        -20,
+        60
+      ],
+      "source": "b.enoki",
+      "year": 2025,
+      "uncertainty": null,
+      "name": "Hava sıcaklığı · alt sınır"
+    },
+    "room.enoki.inc.air.high": {
+      "value": 26,
+      "unit": "°C",
+      "range": [
+        -20,
+        60
+      ],
+      "source": "b.enoki",
+      "year": 2025,
+      "uncertainty": null,
+      "name": "Hava sıcaklığı · üst sınır"
+    },
+    "room.enoki.inc.humidity.low": {
+      "value": 80,
+      "unit": "%",
+      "range": [
+        0,
+        100
+      ],
+      "source": "b.enoki",
+      "year": 2025,
+      "uncertainty": null,
+      "name": "Bağıl nem · alt sınır"
+    },
+    "room.enoki.inc.humidity.high": {
+      "value": 85,
+      "unit": "%",
+      "range": [
+        0,
+        100
+      ],
+      "source": "b.enoki",
+      "year": 2025,
+      "uncertainty": null,
+      "name": "Bağıl nem · üst sınır"
+    },
+    "room.enoki.inc.hours.low": {
+      "value": 0,
+      "unit": "sa",
+      "range": [
+        0,
+        24
+      ],
+      "source": "b.enoki",
+      "year": 2025,
+      "uncertainty": null,
+      "name": "Günlük aydınlatma süresi · deneyde uygulanan değer"
+    },
+    "room.enoki.fruit.air.low": {
+      "value": 13,
+      "unit": "°C",
+      "range": [
+        -20,
+        60
+      ],
+      "source": "b.enoki",
+      "year": 2025,
+      "uncertainty": null,
+      "name": "Hava sıcaklığı · alt sınır"
+    },
+    "room.enoki.fruit.air.high": {
+      "value": 15,
+      "unit": "°C",
+      "range": [
+        -20,
+        60
+      ],
+      "source": "b.enoki",
+      "year": 2025,
+      "uncertainty": null,
+      "name": "Hava sıcaklığı · üst sınır"
+    },
+    "room.enoki.fruit.humidity.low": {
+      "value": 80,
+      "unit": "%",
+      "range": [
+        0,
+        100
+      ],
+      "source": "b.enoki",
+      "year": 2025,
+      "uncertainty": null,
+      "name": "Bağıl nem · alt sınır"
+    },
+    "room.enoki.fruit.humidity.high": {
+      "value": 90,
+      "unit": "%",
+      "range": [
+        0,
+        100
+      ],
+      "source": "b.enoki",
+      "year": 2025,
+      "uncertainty": null,
+      "name": "Bağıl nem · üst sınır"
+    },
+    "room.enoki.bottle.inc.air.low": {
+      "value": 18,
+      "unit": "°C",
+      "range": [
+        -20,
+        60
+      ],
+      "source": "enoki",
+      "year": 2004,
+      "uncertainty": null,
+      "name": "Hava sıcaklığı · alt sınır"
+    },
+    "room.enoki.bottle.inc.air.high": {
+      "value": 20,
+      "unit": "°C",
+      "range": [
+        -20,
+        60
+      ],
+      "source": "enoki",
+      "year": 2004,
+      "uncertainty": null,
+      "name": "Hava sıcaklığı · üst sınır"
+    },
+    "room.enoki.bottle.fruit.air.low": {
+      "value": 7,
+      "unit": "°C",
+      "range": [
+        -20,
+        60
+      ],
+      "source": "enoki",
+      "year": 2004,
+      "uncertainty": null,
+      "name": "Hava sıcaklığı · alt sınır"
+    },
+    "room.enoki.bottle.fruit.air.high": {
+      "value": 9,
+      "unit": "°C",
+      "range": [
+        -20,
+        60
+      ],
+      "source": "enoki",
+      "year": 2004,
+      "uncertainty": null,
+      "name": "Hava sıcaklığı · üst sınır"
+    },
+    "room.enoki.bottle.fruit.humidity.low": {
+      "value": 75,
+      "unit": "%",
+      "range": [
+        0,
+        100
+      ],
+      "source": "enoki",
+      "year": 2004,
+      "uncertainty": null,
+      "name": "Bağıl nem · alt sınır"
+    },
+    "room.enoki.bottle.fruit.humidity.high": {
+      "value": 80,
+      "unit": "%",
+      "range": [
+        0,
+        100
+      ],
+      "source": "enoki",
+      "year": 2004,
+      "uncertainty": null,
+      "name": "Bağıl nem · üst sınır"
+    },
+    "bio.enoki.cotton.recipe": {
+      "value": [
+        100,
+        0,
+        0
+      ],
+      "unit": "% kuru karışım",
+      "range": [
+        0,
+        100
+      ],
+      "source": "b.enoki",
+      "year": 2025,
+      "uncertainty": null,
+      "name": "Baz / kepek / mineral"
+    },
+    "bio.enoki.cotton.first": {
+      "value": 61,
+      "unit": "gün",
+      "range": [
+        0,
+        735
+      ],
+      "source": "b.enoki",
+      "year": 2025,
+      "uncertainty": null,
+      "name": "Aşılamadan ilk hasada geçen süre"
+    },
+    "bio.enoki.cotton.incubation": {
+      "value": 26,
+      "unit": "gün",
+      "range": [
+        0,
+        735
+      ],
+      "source": "b.enoki",
+      "year": 2025,
+      "uncertainty": null,
+      "name": "Miselin substratı kaplamasına kadar geçen süre"
+    },
+    "bio.enoki.cotton.picks": {
+      "value": 1,
+      "unit": "tur",
+      "range": [
+        1,
+        30
+      ],
+      "source": "b.plan",
+      "year": 2026,
+      "uncertainty": null,
+      "name": "Ayrı bir ikinci flaş raporlanmadığından tek kayıt"
+    },
+    "bio.enoki.cotton.bran.recipe": {
+      "value": [
+        80,
+        20,
+        0
+      ],
+      "unit": "% kuru karışım",
+      "range": [
+        0,
+        100
+      ],
+      "source": "b.enoki",
+      "year": 2025,
+      "uncertainty": null,
+      "name": "Baz / kepek / mineral"
+    },
+    "bio.enoki.cotton.bran.be": {
+      "value": [
+        58.2,
+        58.2
+      ],
+      "unit": "% BE",
+      "range": [
+        0,
+        300
+      ],
+      "source": "b.enoki",
+      "year": 2025,
+      "uncertainty": null,
+      "name": "Biyolojik etkinlik"
+    },
+    "bio.enoki.cotton.bran.first": {
+      "value": 68.66,
+      "unit": "gün",
+      "range": [
+        0,
+        735
+      ],
+      "source": "b.enoki",
+      "year": 2025,
+      "uncertainty": null,
+      "name": "Aşılamadan ilk hasada geçen süre"
+    },
+    "bio.enoki.cotton.bran.incubation": {
+      "value": 24.66,
+      "unit": "gün",
+      "range": [
+        0,
+        735
+      ],
+      "source": "b.enoki",
+      "year": 2025,
+      "uncertainty": null,
+      "name": "Miselin substratı kaplamasına kadar geçen süre"
+    },
+    "bio.enoki.cotton.bran.picks": {
+      "value": 1,
+      "unit": "tur",
+      "range": [
+        1,
+        30
+      ],
+      "source": "b.plan",
+      "year": 2026,
+      "uncertainty": null,
+      "name": "Ayrı bir ikinci flaş raporlanmadığından tek kayıt"
+    },
+    "bio.enoki.wood.recipe": {
+      "value": [
+        100,
+        0,
+        0
+      ],
+      "unit": "% kuru karışım",
+      "range": [
+        0,
+        100
+      ],
+      "source": "b.enoki",
+      "year": 2025,
+      "uncertainty": null,
+      "name": "Baz / kepek / mineral"
+    },
+    "bio.enoki.wood.be": {
+      "value": [
+        6.84,
+        6.84
+      ],
+      "unit": "% BE",
+      "range": [
+        0,
+        300
+      ],
+      "source": "b.enoki",
+      "year": 2025,
+      "uncertainty": null,
+      "name": "Biyolojik etkinlik"
+    },
+    "bio.enoki.wood.first": {
+      "value": 56.33,
+      "unit": "gün",
+      "range": [
+        0,
+        735
+      ],
+      "source": "b.enoki",
+      "year": 2025,
+      "uncertainty": null,
+      "name": "Aşılamadan ilk hasada geçen süre"
+    },
+    "bio.enoki.wood.incubation": {
+      "value": 32,
+      "unit": "gün",
+      "range": [
+        0,
+        735
+      ],
+      "source": "b.enoki",
+      "year": 2025,
+      "uncertainty": null,
+      "name": "Miselin substratı kaplamasına kadar geçen süre"
+    },
+    "bio.enoki.wood.picks": {
+      "value": 1,
+      "unit": "tur",
+      "range": [
+        1,
+        30
+      ],
+      "source": "b.plan",
+      "year": 2026,
+      "uncertainty": null,
+      "name": "Ayrı bir ikinci flaş raporlanmadığından tek kayıt"
+    },
+    "bio.enoki.wood.bran.recipe": {
+      "value": [
+        80,
+        20,
+        0
+      ],
+      "unit": "% kuru karışım",
+      "range": [
+        0,
+        100
+      ],
+      "source": "b.enoki",
+      "year": 2025,
+      "uncertainty": null,
+      "name": "Baz / kepek / mineral"
+    },
+    "bio.enoki.wood.bran.be": {
+      "value": [
+        20.18,
+        20.18
+      ],
+      "unit": "% BE",
+      "range": [
+        0,
+        300
+      ],
+      "source": "b.enoki",
+      "year": 2025,
+      "uncertainty": null,
+      "name": "Biyolojik etkinlik"
+    },
+    "bio.enoki.wood.bran.first": {
+      "value": 72.66,
+      "unit": "gün",
+      "range": [
+        0,
+        735
+      ],
+      "source": "b.enoki",
+      "year": 2025,
+      "uncertainty": null,
+      "name": "Aşılamadan ilk hasada geçen süre"
+    },
+    "bio.enoki.wood.bran.incubation": {
+      "value": 32.33,
+      "unit": "gün",
+      "range": [
+        0,
+        735
+      ],
+      "source": "b.enoki",
+      "year": 2025,
+      "uncertainty": null,
+      "name": "Miselin substratı kaplamasına kadar geçen süre"
+    },
+    "bio.enoki.wood.bran.picks": {
+      "value": 1,
+      "unit": "tur",
+      "range": [
+        1,
+        30
+      ],
+      "source": "b.plan",
+      "year": 2026,
+      "uncertainty": null,
+      "name": "Ayrı bir ikinci flaş raporlanmadığından tek kayıt"
+    },
+    "bio.enoki.compost.recipe": {
+      "value": [
+        100,
+        0,
+        0
+      ],
+      "unit": "% kuru karışım",
+      "range": [
+        0,
+        100
+      ],
+      "source": "b.enoki",
+      "year": 2025,
+      "uncertainty": null,
+      "name": "Baz / kepek / mineral"
+    },
+    "bio.enoki.compost.bran.recipe": {
+      "value": [
+        80,
+        20,
+        0
+      ],
+      "unit": "% kuru karışım",
+      "range": [
+        0,
+        100
+      ],
+      "source": "b.enoki",
+      "year": 2025,
+      "uncertainty": null,
+      "name": "Baz / kepek / mineral"
+    },
+    "bio.enoki.compost.bran.be": {
+      "value": [
+        49.42,
+        49.42
+      ],
+      "unit": "% BE",
+      "range": [
+        0,
+        300
+      ],
+      "source": "b.enoki",
+      "year": 2025,
+      "uncertainty": null,
+      "name": "Biyolojik etkinlik"
+    },
+    "bio.enoki.compost.bran.first": {
+      "value": 58.66,
+      "unit": "gün",
+      "range": [
+        0,
+        735
+      ],
+      "source": "b.enoki",
+      "year": 2025,
+      "uncertainty": null,
+      "name": "Aşılamadan ilk hasada geçen süre"
+    },
+    "bio.enoki.compost.bran.incubation": {
+      "value": 31.66,
+      "unit": "gün",
+      "range": [
+        0,
+        735
+      ],
+      "source": "b.enoki",
+      "year": 2025,
+      "uncertainty": null,
+      "name": "Miselin substratı kaplamasına kadar geçen süre"
+    },
+    "bio.enoki.compost.bran.picks": {
+      "value": 1,
+      "unit": "tur",
+      "range": [
+        1,
+        30
+      ],
+      "source": "b.plan",
+      "year": 2026,
+      "uncertainty": null,
+      "name": "Ayrı bir ikinci flaş raporlanmadığından tek kayıt"
+    },
+    "bio.button.compost.first": {
+      "value": 29,
+      "unit": "gün",
+      "range": [
+        0,
+        735
+      ],
+      "source": "b.button",
+      "year": 2025,
+      "uncertainty": null,
+      "name": "Örtü toprağı uygulamasından ilk flaşın başlangıcına kadar geçen süre"
+    },
+    "bio.button.compost.interval": {
+      "value": 23,
+      "unit": "gün",
+      "range": [
+        0,
+        735
+      ],
+      "source": "b.button",
+      "year": 2025,
+      "uncertainty": null,
+      "name": "İki flaşın başlangıçları arasındaki süre"
+    },
+    "bio.button.compost.picks": {
+      "value": 2,
+      "unit": "tur",
+      "range": [
+        1,
+        30
+      ],
+      "source": "b.button",
+      "year": 2025,
+      "uncertainty": null,
+      "name": "Çalışmanın kapsadığı hasat turu"
+    },
+    "bio.king_oyster.wood.picks": {
+      "value": 1,
+      "unit": "tur",
+      "range": [
+        1,
+        30
+      ],
+      "source": "b.kingwood",
+      "year": 2010,
+      "uncertainty": null,
+      "name": "Çalışmanın kapsadığı hasat turu"
+    },
+    "bio.shiitake.wood.cycle": {
+      "value": 95,
+      "unit": "gün",
+      "range": [
+        0,
+        735
+      ],
+      "source": "b.shiitake",
+      "year": 2023,
+      "uncertainty": null,
+      "name": "Deneyde toplam oda kullanım süresi"
+    },
+    "bio.shiitake.straw.cycle": {
+      "value": 62,
+      "unit": "gün",
+      "range": [
+        0,
+        735
+      ],
+      "source": "b.shiitake",
+      "year": 2023,
+      "uncertainty": null,
+      "name": "Deneyde toplam oda kullanım süresi"
+    },
+    "bio.oyster.straw.recipe": {
+      "value": [
+        100,
+        0,
+        0
+      ],
+      "unit": "% kuru karışım",
+      "range": [
+        0,
+        100
+      ],
+      "source": "b.straw",
+      "year": 2025,
+      "uncertainty": null,
+      "name": "Deneydeki baz / kepek / mineral"
+    },
+    "bio.lions_mane.wood.recipe": {
+      "value": [
+        100,
+        0,
+        0
+      ],
+      "unit": "% kuru karışım",
+      "range": [
+        0,
+        100
+      ],
+      "source": "b.lion",
+      "year": 2019,
+      "uncertainty": null,
+      "name": "Deneydeki baz / kepek / mineral"
+    },
+    "bio.maitake.wood.recipe": {
+      "value": [
+        75,
+        23,
+        2
+      ],
+      "unit": "% kuru karışım",
+      "range": [
+        0,
+        100
+      ],
+      "source": "b.maitake",
+      "year": 2018,
+      "uncertainty": null,
+      "name": "Deneydeki baz / kepek / mineral"
+    },
+    "bio.reishi.wood.fruitDry": {
+      "value": 0.226,
+      "unit": "kg kuru/kg taze",
+      "range": [
+        0,
+        1
+      ],
+      "source": "harvest.reishi",
+      "year": 2025,
+      "uncertainty": null,
+      "name": "Tablo 2, taze gövdenin kuru payı (reçeteden aktarım)"
+    },
+    "bio.reishi.straw.fruitDry": {
+      "value": 0.271,
+      "unit": "kg kuru/kg taze",
+      "range": [
+        0,
+        1
+      ],
+      "source": "harvest.reishi",
+      "year": 2025,
+      "uncertainty": null,
+      "name": "Tablo 2, taze gövdenin kuru payı (reçeteden aktarım)"
     }
   },
   "groups": {
@@ -17384,7 +18923,7 @@
         "Name": "İstiridye mantarı",
         "Latin": "Pleurotus ostreatus",
         "Note": "Tablo 3'teki oda koşulları. Nem, CO₂ ve sayısal aydınlık değerleri meyve gövdesi evresinde kullanılır.",
-        "MetabolicSource": "fungi",
+        "MetabolicSource": "b.plan",
         "RespFruitingWKg": "@mushroom.oyster.RespFruitingWKg",
         "RespIncubationWKg": "@mushroom.oyster.RespIncubationWKg",
         "Co2FruitingGKgH": "@mushroom.oyster.Co2FruitingGKgH",
@@ -17434,7 +18973,7 @@
         "Name": "Şiitake",
         "Latin": "Lentinula edodes",
         "Note": "Tablo 3'teki oda koşulları. Nem, CO₂ ve sayısal aydınlık değerleri meyve gövdesi evresinde kullanılır.",
-        "MetabolicSource": "fungi",
+        "MetabolicSource": "b.plan",
         "RespFruitingWKg": "@mushroom.shiitake.RespFruitingWKg",
         "RespIncubationWKg": "@mushroom.shiitake.RespIncubationWKg",
         "Co2FruitingGKgH": "@mushroom.shiitake.Co2FruitingGKgH",
@@ -17484,7 +19023,7 @@
         "Name": "Beyaz kültür mantarı",
         "Latin": "Agaricus bisporus",
         "Note": "Tablo 3'teki oda koşulları. Nem, CO₂ ve sayısal aydınlık değerleri meyve gövdesi evresinde kullanılır.",
-        "MetabolicSource": "fungi",
+        "MetabolicSource": "b.plan",
         "RespFruitingWKg": "@mushroom.button.RespFruitingWKg",
         "RespIncubationWKg": "@mushroom.button.RespIncubationWKg",
         "Co2FruitingGKgH": "@mushroom.button.Co2FruitingGKgH",
@@ -17527,7 +19066,7 @@
         "Name": "Aslan yelesi",
         "Latin": "Hericium erinaceus",
         "Note": "Tablo 3'teki oda koşulları. Nem, CO₂ ve sayısal aydınlık değerleri meyve gövdesi evresinde kullanılır.",
-        "MetabolicSource": "fungi",
+        "MetabolicSource": "b.plan",
         "RespFruitingWKg": "@mushroom.lions_mane.RespFruitingWKg",
         "RespIncubationWKg": "@mushroom.lions_mane.RespIncubationWKg",
         "Co2FruitingGKgH": "@mushroom.lions_mane.Co2FruitingGKgH",
@@ -17570,7 +19109,7 @@
         "Name": "Reishi",
         "Latin": "Ganoderma lucidum",
         "Note": "Tablo 3'teki oda koşulları. Nem, CO₂ ve sayısal aydınlık değerleri meyve gövdesi evresinde kullanılır.",
-        "MetabolicSource": "fungi",
+        "MetabolicSource": "b.plan",
         "RespFruitingWKg": "@mushroom.reishi.RespFruitingWKg",
         "RespIncubationWKg": "@mushroom.reishi.RespIncubationWKg",
         "Co2FruitingGKgH": "@mushroom.reishi.Co2FruitingGKgH",
@@ -17620,7 +19159,7 @@
         "Name": "Maitake",
         "Latin": "Grifola frondosa",
         "Note": "Tablo 3'teki oda koşulları. Nem, CO₂ ve sayısal aydınlık değerleri meyve gövdesi evresinde kullanılır.",
-        "MetabolicSource": "fungi",
+        "MetabolicSource": "b.plan",
         "RespFruitingWKg": "@mushroom.maitake.RespFruitingWKg",
         "RespIncubationWKg": "@mushroom.maitake.RespIncubationWKg",
         "Co2FruitingGKgH": "@mushroom.maitake.Co2FruitingGKgH",
@@ -17663,7 +19202,7 @@
         "Name": "Kral istiridye",
         "Latin": "Pleurotus eryngii",
         "Note": "Bangladeş raf deneyi, üç suş. Aralıklar çalışmada uygulanan koşullardır.",
-        "MetabolicSource": "king",
+        "MetabolicSource": "b.plan",
         "RespFruitingWKg": "@mushroom.king_oyster.RespFruitingWKg",
         "RespIncubationWKg": "@mushroom.king_oyster.RespIncubationWKg",
         "Co2FruitingGKgH": "@mushroom.king_oyster.Co2FruitingGKgH",
@@ -17706,7 +19245,7 @@
         "Name": "Enoki",
         "Latin": "Flammulina velutipes",
         "Note": "Şişe kültürü. Meyve gövdesi referansı soğuk uygulama sonrasındaki son büyüme evresine aittir.",
-        "MetabolicSource": "enoki",
+        "MetabolicSource": "b.plan",
         "RespFruitingWKg": "@mushroom.enoki.RespFruitingWKg",
         "RespIncubationWKg": "@mushroom.enoki.RespIncubationWKg",
         "Co2FruitingGKgH": "@mushroom.enoki.Co2FruitingGKgH",
@@ -18732,55 +20271,70 @@
           "Source": "b.straw",
           "Note": "Saf saman kontrolü, ortalama ±1 standart sapma. Pelet ve katkılı reçeteye aktarım belirsizdir. Yayında görülen ilk flaş referans alınır. Ek flaşların dağılımı kullanıcı varsayımıdır.",
           "Incubation": "@bio.oyster.straw.incubation",
-          "Picks": "@bio.oyster.straw.picks"
+          "Picks": "@bio.oyster.straw.picks",
+          "Recipe": "@bio.oyster.straw.recipe",
+          "RecipeName": "Katkısız baz · %100"
         },
         "shiitake.wood": {
           "BE": "@bio.shiitake.wood.be",
           "First": "@bio.shiitake.wood.first",
           "Source": "b.shiitake",
-          "Note": "Sulandırılmış ticari talaş bloğu, tek deney ortalaması. Çalışmada flaşlar arasında yeniden sulama vardır.",
+          "Note": "S-5-3 hazır ticari talaş bloğu. Odaya alındıktan sonra 33 gün olgunlaştırma, ilk hasat 43. gün, oda çevrimi 95 gün. %94,2 tüm çevrimin BE ortalamasıdır. Oda öncesi kolonizasyon süresi bildirilmedi.",
           "Incubation": "@bio.shiitake.wood.incubation",
           "IncCO2Wet": "@bio.shiitake.wood.co2",
-          "IncHeatWet": "@bio.shiitake.wood.heat"
+          "IncHeatWet": "@bio.shiitake.wood.heat",
+          "Clock": "filled",
+          "Cycle": "@bio.shiitake.wood.cycle"
         },
         "shiitake.straw": {
           "BE": "@bio.shiitake.straw.be",
           "First": "@bio.shiitake.straw.first",
           "Incubation": "@bio.shiitake.straw.incubation",
           "Source": "b.shiitake",
-          "Note": "Önceden kolonize saman bloğunda suya daldırmadan meyve evresinde ilk hasat 7 gün. Tam kolonizasyon süresi bu denemede verilmemiştir."
+          "Note": "S-5-3 kolonize buğday samanında, hazır bloğun açılmasından ilk hasada 7 gün, tüm oda çevrimi 62 gün. BE sonuç metninde %68,7, özette %68,8. Hesap sonuç metnini kullanır.",
+          "Clock": "ready",
+          "Cycle": "@bio.shiitake.straw.cycle"
         },
         "enoki.cotton": {
-          "BE": "@bio.enoki.cotton.be",
-          "First": null,
-          "Incubation": null,
           "Source": "b.enoki",
-          "Note": "Saf pamuk çırçır atığı, EN141 hibriti için çalışma ortalaması. Katalog takvimi aktarılmıştır."
+          "RecipeName": "Pamuk çırçır atığı · %100",
+          "NoGrowth": false,
+          "Note": "Tuğa ve ark., EN141 torba, S-1 (Tablo 1, 3 ve 4). BE, bildirilen taze ürün/kuru substrat ortalamasıdır. Çalışma ikinci flaş için ayrı bir verim veya tarih bildirmiyor.",
+          "Recipe": "@bio.enoki.cotton.recipe",
+          "BE": "@bio.enoki.cotton.be",
+          "First": "@bio.enoki.cotton.first",
+          "Incubation": "@bio.enoki.cotton.incubation",
+          "Picks": "@bio.enoki.cotton.picks"
         },
         "enoki.compost": {
-          "BE": "@bio.enoki.compost.be",
-          "First": null,
-          "Incubation": null,
           "Source": "b.enoki",
-          "Note": "Denemedeki kompost karışımlarında misel gelişmedi. Yerel parti ölçümü varsa hasat planında kullanılabilir."
+          "RecipeName": "Kompost · %100",
+          "NoGrowth": true,
+          "Note": "Tuğa ve ark., EN141 torba, S-7 (Tablo 1, 3 ve 4). Bu reçetede misel gelişimi ve hasat gözlenmedi.",
+          "Recipe": "@bio.enoki.compost.recipe",
+          "BE": "@bio.enoki.compost.be"
         },
         "reishi.wood": {
           "BE": "@bio.reishi.wood.be",
           "First": "@bio.reishi.wood.first",
           "Incubation": "@bio.reishi.wood.incubation",
-          "Picks": "@bio.reishi.wood.picks",
+          "Picks": null,
           "Shares": null,
           "Source": "b.reishi",
-          "Note": "Meşe talaşında üç hasadın toplam ortalaması. İlk hasat aşılamadan 89 gün sonra."
+          "Note": "Saf meşe talaşında %30,68 toplam BE, aşılamadan ilk hasada 89 gün. Yöntemde ortama göre bir ila üç toplama bildirilir. Bu ortam için ayrı flaş sayısı ve paylar verilmedi. Çalışmada mineral katkı kullanıldı. Taze gövdenin kuru madde payı ayrı bir çalışmanın %91 baz + %9 kepek uygulamasından aktarılır.",
+          "FruitDry": "@bio.reishi.wood.fruitDry",
+          "DrySource": "harvest.reishi"
         },
         "reishi.straw": {
           "BE": "@bio.reishi.straw.be",
           "First": "@bio.reishi.straw.first",
           "Incubation": "@bio.reishi.straw.incubation",
-          "Picks": "@bio.reishi.straw.picks",
+          "Picks": null,
           "Shares": null,
           "Source": "b.reishi",
-          "Note": "Buğday samanında üç hasadın toplam ortalaması. İlk hasat aşılamadan 83,83 gün sonra."
+          "Note": "Buğday samanında %28,74 toplam BE, aşılamadan ilk hasada 83,83 gün. Yöntemde ortama göre bir ila üç toplama bildirilir. Bu ortam için ayrı flaş sayısı ve paylar verilmedi. Çalışmada mineral katkı kullanıldı. Taze gövdenin kuru madde payı ayrı bir çalışmanın %91 baz + %9 kepek uygulamasından aktarılır.",
+          "FruitDry": "@bio.reishi.straw.fruitDry",
+          "DrySource": "harvest.reishi"
         },
         "lions_mane.wood": {
           "BE": "@bio.lions_mane.wood.be",
@@ -18789,7 +20343,9 @@
           "Picks": "@bio.lions_mane.wood.picks",
           "Shares": "@bio.lions_mane.wood.shares",
           "Source": "b.lion",
-          "Note": "Katkısız meşe talaşı kontrolü, iki flaş toplam BE ortalaması ± bildirilen dağılım. Flaş payları 58,3 ve 38,9 g ölçümünden."
+          "Note": "Katkısız meşe talaşı kontrolü, iki flaş toplam BE ortalaması ± bildirilen dağılım. Flaş payları 58,3 ve 38,9 g ölçümünden.",
+          "Recipe": "@bio.lions_mane.wood.recipe",
+          "RecipeName": "Katkısız baz · %100"
         },
         "maitake.wood": {
           "BE": "@bio.maitake.wood.be",
@@ -18798,25 +20354,669 @@
           "Picks": "@bio.maitake.wood.picks",
           "Shares": null,
           "Source": "b.maitake",
-          "Note": "Kepekli talaş (CK) kontrolü, ilk flaşın BE ortalaması ±1 SS. Kaynak bir flaşı kapsar. İlave flaşlara dağıtım kullanıcı varsayımıdır."
+          "Note": "Kepekli talaş (CK) kontrolü, ilk flaşın BE ortalaması ±1 SS. Kaynak bir flaşı kapsar. İlave flaşlara dağıtım kullanıcı varsayımıdır.",
+          "Recipe": "@bio.maitake.wood.recipe",
+          "RecipeName": "Talaş %75 · kepek %23 · kireç %2"
         },
         "king_oyster.wood": {
           "BE": "@bio.king_oyster.wood.be",
           "First": null,
           "Incubation": null,
-          "Picks": null,
+          "Picks": "@bio.king_oyster.wood.picks",
           "Shares": null,
           "Source": "b.kingwood",
-          "Note": "Pe-1 suşunun talaş ortamında bildirilen ortalaması. Takvim tür kataloğundan gelir."
+          "Note": "Pe-1, talaş + kepek + pirinç kavuzu. %73,5 BE tek flaşa aittir. Tablo 1 ilk hasat için 26,5 gün bildirir. Başlangıç evresi açık olmadığından uygulama takvimi planlama değeridir."
         },
         "button.compost": {
           "BE": "@bio.button.compost.be",
-          "First": null,
+          "First": "@bio.button.compost.first",
           "Incubation": null,
-          "Picks": null,
+          "Picks": "@bio.button.compost.picks",
           "Shares": null,
           "Source": "b.button",
-          "Note": "Faz III kompost üzerinde farklı örtü uygulamalarının gözlenen aralığı. İşletmenin örtü reçetesi sonuca etki eder."
+          "Note": "Faz III kompost + torf kontrolünde iki flaş toplam BE %163,97. Tüm örtü uygulamalarının %113,68–166,65 aralığı farklı işlemleri kapsar. İlk flaş örtü uygulamasından 29 gün sonra, ikincisi 52. günde başladı.",
+          "Clock": "ready",
+          "Interval": "@bio.button.compost.interval",
+          "FruitDry": null
+        },
+        "enoki.cotton.bran": {
+          "Source": "b.enoki",
+          "RecipeName": "Pamuk çırçır atığı · %20 kepek",
+          "NoGrowth": false,
+          "Note": "Tuğa ve ark., EN141 torba, S-2 (Tablo 1, 3 ve 4). BE, bildirilen taze ürün/kuru substrat ortalamasıdır. Çalışma ikinci flaş için ayrı bir verim veya tarih bildirmiyor.",
+          "Recipe": "@bio.enoki.cotton.bran.recipe",
+          "BE": "@bio.enoki.cotton.bran.be",
+          "First": "@bio.enoki.cotton.bran.first",
+          "Incubation": "@bio.enoki.cotton.bran.incubation",
+          "Picks": "@bio.enoki.cotton.bran.picks"
+        },
+        "enoki.wood": {
+          "Source": "b.enoki",
+          "RecipeName": "Kavak talaşı · %100",
+          "NoGrowth": false,
+          "Note": "Tuğa ve ark., EN141 torba, S-4 (Tablo 1, 3 ve 4). BE, bildirilen taze ürün/kuru substrat ortalamasıdır. Çalışma ikinci flaş için ayrı bir verim veya tarih bildirmiyor.",
+          "Recipe": "@bio.enoki.wood.recipe",
+          "BE": "@bio.enoki.wood.be",
+          "First": "@bio.enoki.wood.first",
+          "Incubation": "@bio.enoki.wood.incubation",
+          "Picks": "@bio.enoki.wood.picks"
+        },
+        "enoki.wood.bran": {
+          "Source": "b.enoki",
+          "RecipeName": "Kavak talaşı · %20 kepek",
+          "NoGrowth": false,
+          "Note": "Tuğa ve ark., EN141 torba, S-5 (Tablo 1, 3 ve 4). BE, bildirilen taze ürün/kuru substrat ortalamasıdır. Çalışma ikinci flaş için ayrı bir verim veya tarih bildirmiyor.",
+          "Recipe": "@bio.enoki.wood.bran.recipe",
+          "BE": "@bio.enoki.wood.bran.be",
+          "First": "@bio.enoki.wood.bran.first",
+          "Incubation": "@bio.enoki.wood.bran.incubation",
+          "Picks": "@bio.enoki.wood.bran.picks"
+        },
+        "enoki.compost.bran": {
+          "Source": "b.enoki",
+          "RecipeName": "Kompost · %20 kepek",
+          "NoGrowth": false,
+          "Note": "Tuğa ve ark., EN141 torba, S-8 (Tablo 1, 3 ve 4). BE, bildirilen taze ürün/kuru substrat ortalamasıdır. Çalışma ikinci flaş için ayrı bir verim veya tarih bildirmiyor.",
+          "Recipe": "@bio.enoki.compost.bran.recipe",
+          "BE": "@bio.enoki.compost.bran.be",
+          "First": "@bio.enoki.compost.bran.first",
+          "Incubation": "@bio.enoki.compost.bran.incubation",
+          "Picks": "@bio.enoki.compost.bran.picks"
+        }
+      },
+      "Rooms": {
+        "oyster": {
+          "Source": "b.straw",
+          "Note": "P. ostreatus, saman deneyi. Meyvelendirmede gün ışığı kullanıldı. Sayısal ışık ve CO₂ hedefi bildirilmedi.",
+          "Incubation": [
+            {
+              "Key": "air",
+              "Source": "b.straw",
+              "Low": "@room.oyster.inc.air.low",
+              "High": "@room.oyster.inc.air.low",
+              "Ceiling": false,
+              "Floor": true,
+              "ReferenceOnly": false
+            },
+            {
+              "Key": "humidity",
+              "Source": "b.straw",
+              "Low": "@room.oyster.inc.humidity.low",
+              "High": "@room.oyster.inc.humidity.high",
+              "Ceiling": false,
+              "Floor": false,
+              "ReferenceOnly": false
+            },
+            {
+              "Key": "hours",
+              "Source": "b.straw",
+              "Low": "@room.oyster.inc.hours.low",
+              "High": "@room.oyster.inc.hours.low",
+              "Ceiling": false,
+              "Floor": false,
+              "ReferenceOnly": true
+            }
+          ],
+          "Fruiting": [
+            {
+              "Key": "air",
+              "Source": "b.straw",
+              "Low": "@room.oyster.fruit.air.low",
+              "High": "@room.oyster.fruit.air.high",
+              "Ceiling": false,
+              "Floor": false,
+              "ReferenceOnly": false
+            },
+            {
+              "Key": "humidity",
+              "Source": "b.straw",
+              "Low": "@room.oyster.fruit.humidity.low",
+              "High": "@room.oyster.fruit.humidity.high",
+              "Ceiling": false,
+              "Floor": false,
+              "ReferenceOnly": false
+            }
+          ]
+        },
+        "shiitake": {
+          "Source": "b.shiitake",
+          "Note": "S-5-3 talaş deneyi. Kuluçka satırları önceden kolonize blokların oda içi olgunlaştırılmasına aittir. Meyve satırları indüksiyon koşullarıdır.",
+          "Incubation": [
+            {
+              "Key": "air",
+              "Source": "b.shiitake",
+              "Low": "@room.shiitake.inc.air.low",
+              "High": "@room.shiitake.inc.air.high",
+              "Ceiling": false,
+              "Floor": false,
+              "ReferenceOnly": false
+            },
+            {
+              "Key": "humidity",
+              "Source": "b.shiitake",
+              "Low": "@room.shiitake.inc.humidity.low",
+              "High": "@room.shiitake.inc.humidity.high",
+              "Ceiling": false,
+              "Floor": false,
+              "ReferenceOnly": false
+            }
+          ],
+          "Fruiting": [
+            {
+              "Key": "air",
+              "Source": "b.shiitake",
+              "Low": "@room.shiitake.fruit.air.low",
+              "High": "@room.shiitake.fruit.air.high",
+              "Ceiling": false,
+              "Floor": false,
+              "ReferenceOnly": false
+            },
+            {
+              "Key": "humidity",
+              "Source": "b.shiitake",
+              "Low": "@room.shiitake.fruit.humidity.low",
+              "High": "@room.shiitake.fruit.humidity.low",
+              "Ceiling": false,
+              "Floor": false,
+              "ReferenceOnly": true
+            },
+            {
+              "Key": "co2",
+              "Source": "b.shiitake",
+              "Low": "@room.shiitake.fruit.co2.low",
+              "High": "@room.shiitake.fruit.co2.high",
+              "Ceiling": false,
+              "Floor": false,
+              "ReferenceOnly": false
+            },
+            {
+              "Key": "lux",
+              "Source": "b.shiitake",
+              "Low": "@room.shiitake.fruit.lux.low",
+              "High": "@room.shiitake.fruit.lux.high",
+              "Ceiling": false,
+              "Floor": false,
+              "ReferenceOnly": false
+            }
+          ]
+        },
+        "shiitake.straw": {
+          "Source": "b.shiitake",
+          "Note": "S-5-3 saman deneyi. Kolonize bloklar doğrudan meyvelendirmeye alındı. Misel dönemi için talaş kolunun sıcaklık ve nemi aktarılır.",
+          "Incubation": [
+            {
+              "Key": "air",
+              "Source": "b.shiitake",
+              "Low": "@room.shiitake.straw.inc.air.low",
+              "High": "@room.shiitake.straw.inc.air.high",
+              "Ceiling": false,
+              "Floor": false,
+              "ReferenceOnly": false
+            },
+            {
+              "Key": "humidity",
+              "Source": "b.shiitake",
+              "Low": "@room.shiitake.straw.inc.humidity.low",
+              "High": "@room.shiitake.straw.inc.humidity.high",
+              "Ceiling": false,
+              "Floor": false,
+              "ReferenceOnly": false
+            }
+          ],
+          "Fruiting": [
+            {
+              "Key": "air",
+              "Source": "b.shiitake",
+              "Low": "@room.shiitake.straw.fruit.air.low",
+              "High": "@room.shiitake.straw.fruit.air.high",
+              "Ceiling": false,
+              "Floor": false,
+              "ReferenceOnly": false
+            },
+            {
+              "Key": "humidity",
+              "Source": "b.shiitake",
+              "Low": "@room.shiitake.straw.fruit.humidity.low",
+              "High": "@room.shiitake.straw.fruit.humidity.high",
+              "Ceiling": false,
+              "Floor": false,
+              "ReferenceOnly": false
+            },
+            {
+              "Key": "co2",
+              "Source": "b.shiitake",
+              "Low": "@room.shiitake.straw.fruit.co2.low",
+              "High": "@room.shiitake.straw.fruit.co2.high",
+              "Ceiling": false,
+              "Floor": false,
+              "ReferenceOnly": false
+            },
+            {
+              "Key": "lux",
+              "Source": "b.shiitake",
+              "Low": "@room.shiitake.straw.fruit.lux.low",
+              "High": "@room.shiitake.straw.fruit.lux.high",
+              "Ceiling": false,
+              "Floor": false,
+              "ReferenceOnly": false
+            }
+          ]
+        },
+        "button": {
+          "Source": "m.buttonRoom",
+          "Note": "Ege Üniversitesi beyaz kültür mantarı oda deneyi. Yaklaşık 1.000 ppm CO₂ baş oluşumunda uygulanan ayardır. BE ve flaş takvimi ayrı bir Faz III kompost deneyinden gelir.",
+          "Incubation": [
+            {
+              "Key": "air",
+              "Source": "m.buttonRoom",
+              "Low": "@room.button.inc.air.low",
+              "High": "@room.button.inc.air.high",
+              "Ceiling": false,
+              "Floor": false,
+              "ReferenceOnly": false
+            },
+            {
+              "Key": "humidity",
+              "Source": "m.buttonRoom",
+              "Low": "@room.button.inc.humidity.low",
+              "High": "@room.button.inc.humidity.high",
+              "Ceiling": false,
+              "Floor": false,
+              "ReferenceOnly": false
+            }
+          ],
+          "Fruiting": [
+            {
+              "Key": "air",
+              "Source": "m.buttonRoom",
+              "Low": "@room.button.fruit.air.low",
+              "High": "@room.button.fruit.air.high",
+              "Ceiling": false,
+              "Floor": false,
+              "ReferenceOnly": false
+            },
+            {
+              "Key": "humidity",
+              "Source": "m.buttonRoom",
+              "Low": "@room.button.fruit.humidity.low",
+              "High": "@room.button.fruit.humidity.high",
+              "Ceiling": false,
+              "Floor": false,
+              "ReferenceOnly": false
+            },
+            {
+              "Key": "co2",
+              "Source": "m.buttonRoom",
+              "Low": "@room.button.fruit.co2.low",
+              "High": "@room.button.fruit.co2.low",
+              "Ceiling": false,
+              "Floor": false,
+              "ReferenceOnly": true
+            }
+          ]
+        },
+        "lions_mane": {
+          "Source": "b.lion",
+          "Note": "H. erinaceus için Atila, Tablo 1. Aydınlatma 8 saat/gün belirli bir armatürde uygulanmıştır.",
+          "Incubation": [
+            {
+              "Key": "air",
+              "Source": "b.lion",
+              "Low": "@room.lions_mane.inc.air.low",
+              "High": "@room.lions_mane.inc.air.high",
+              "Ceiling": false,
+              "Floor": false,
+              "ReferenceOnly": false
+            },
+            {
+              "Key": "hours",
+              "Source": "b.lion",
+              "Low": "@room.lions_mane.inc.hours.low",
+              "High": "@room.lions_mane.inc.hours.low",
+              "Ceiling": false,
+              "Floor": false,
+              "ReferenceOnly": true
+            }
+          ],
+          "Fruiting": [
+            {
+              "Key": "air",
+              "Source": "b.lion",
+              "Low": "@room.lions_mane.fruit.air.low",
+              "High": "@room.lions_mane.fruit.air.high",
+              "Ceiling": false,
+              "Floor": false,
+              "ReferenceOnly": false
+            },
+            {
+              "Key": "humidity",
+              "Source": "b.lion",
+              "Low": "@room.lions_mane.fruit.humidity.low",
+              "High": "@room.lions_mane.fruit.humidity.high",
+              "Ceiling": false,
+              "Floor": false,
+              "ReferenceOnly": false
+            },
+            {
+              "Key": "co2",
+              "Source": "b.lion",
+              "Low": "@room.lions_mane.fruit.co2.low",
+              "High": "@room.lions_mane.fruit.co2.high",
+              "Ceiling": true,
+              "Floor": false,
+              "ReferenceOnly": false
+            },
+            {
+              "Key": "lux",
+              "Source": "b.lion",
+              "Low": "@room.lions_mane.fruit.lux.low",
+              "High": "@room.lions_mane.fruit.lux.low",
+              "Ceiling": false,
+              "Floor": false,
+              "ReferenceOnly": true
+            },
+            {
+              "Key": "hours",
+              "Source": "b.lion",
+              "Low": "@room.lions_mane.fruit.hours.low",
+              "High": "@room.lions_mane.fruit.hours.low",
+              "Ceiling": false,
+              "Floor": false,
+              "ReferenceOnly": true
+            }
+          ]
+        },
+        "reishi": {
+          "Source": "b.reishi",
+          "Note": "Kırşehir'de G. lucidum üretim odasında kullanılan ayarlar. Çalışma ışık süresini bildirir, aydınlık düzeyini bildirmez.",
+          "Incubation": [
+            {
+              "Key": "air",
+              "Source": "b.reishi",
+              "Low": "@room.reishi.inc.air.low",
+              "High": "@room.reishi.inc.air.low",
+              "Ceiling": false,
+              "Floor": false,
+              "ReferenceOnly": true
+            },
+            {
+              "Key": "humidity",
+              "Source": "b.reishi",
+              "Low": "@room.reishi.inc.humidity.low",
+              "High": "@room.reishi.inc.humidity.high",
+              "Ceiling": false,
+              "Floor": false,
+              "ReferenceOnly": false
+            },
+            {
+              "Key": "hours",
+              "Source": "b.reishi",
+              "Low": "@room.reishi.inc.hours.low",
+              "High": "@room.reishi.inc.hours.low",
+              "Ceiling": false,
+              "Floor": false,
+              "ReferenceOnly": true
+            }
+          ],
+          "Fruiting": [
+            {
+              "Key": "air",
+              "Source": "b.reishi",
+              "Low": "@room.reishi.fruit.air.low",
+              "High": "@room.reishi.fruit.air.high",
+              "Ceiling": false,
+              "Floor": false,
+              "ReferenceOnly": false
+            },
+            {
+              "Key": "humidity",
+              "Source": "b.reishi",
+              "Low": "@room.reishi.fruit.humidity.low",
+              "High": "@room.reishi.fruit.humidity.high",
+              "Ceiling": false,
+              "Floor": false,
+              "ReferenceOnly": false
+            },
+            {
+              "Key": "co2",
+              "Source": "b.reishi",
+              "Low": "@room.reishi.fruit.co2.low",
+              "High": "@room.reishi.fruit.co2.high",
+              "Ceiling": true,
+              "Floor": false,
+              "ReferenceOnly": false
+            },
+            {
+              "Key": "hours",
+              "Source": "b.reishi",
+              "Low": "@room.reishi.fruit.hours.low",
+              "High": "@room.reishi.fruit.hours.low",
+              "Ceiling": false,
+              "Floor": false,
+              "ReferenceOnly": true
+            }
+          ]
+        },
+        "maitake": {
+          "Source": "b.maitake",
+          "Note": "G. frondosa torba deneyi, kepekli sert ağaç talaşı kontrolü. Verim yalnız ilk flaşı kapsar.",
+          "Incubation": [
+            {
+              "Key": "air",
+              "Source": "b.maitake",
+              "Low": "@room.maitake.inc.air.low",
+              "High": "@room.maitake.inc.air.high",
+              "Ceiling": false,
+              "Floor": false,
+              "ReferenceOnly": false
+            },
+            {
+              "Key": "co2",
+              "Source": "b.maitake",
+              "Low": "@room.maitake.inc.co2.low",
+              "High": "@room.maitake.inc.co2.high",
+              "Ceiling": true,
+              "Floor": false,
+              "ReferenceOnly": false
+            },
+            {
+              "Key": "hours",
+              "Source": "b.maitake",
+              "Low": "@room.maitake.inc.hours.low",
+              "High": "@room.maitake.inc.hours.low",
+              "Ceiling": false,
+              "Floor": false,
+              "ReferenceOnly": true
+            }
+          ],
+          "Fruiting": [
+            {
+              "Key": "air",
+              "Source": "b.maitake",
+              "Low": "@room.maitake.fruit.air.low",
+              "High": "@room.maitake.fruit.air.high",
+              "Ceiling": false,
+              "Floor": false,
+              "ReferenceOnly": false
+            },
+            {
+              "Key": "humidity",
+              "Source": "b.maitake",
+              "Low": "@room.maitake.fruit.humidity.low",
+              "High": "@room.maitake.fruit.humidity.high",
+              "Ceiling": false,
+              "Floor": false,
+              "ReferenceOnly": false
+            },
+            {
+              "Key": "co2",
+              "Source": "b.maitake",
+              "Low": "@room.maitake.fruit.co2.low",
+              "High": "@room.maitake.fruit.co2.high",
+              "Ceiling": false,
+              "Floor": false,
+              "ReferenceOnly": false
+            },
+            {
+              "Key": "lux",
+              "Source": "b.maitake",
+              "Low": "@room.maitake.fruit.lux.low",
+              "High": "@room.maitake.fruit.lux.low",
+              "Ceiling": false,
+              "Floor": false,
+              "ReferenceOnly": true
+            },
+            {
+              "Key": "hours",
+              "Source": "b.maitake",
+              "Low": "@room.maitake.fruit.hours.low",
+              "High": "@room.maitake.fruit.hours.low",
+              "Ceiling": false,
+              "Floor": false,
+              "ReferenceOnly": true
+            }
+          ]
+        },
+        "king_oyster": {
+          "Source": "king",
+          "Note": "Moonmoon ve arkadaşlarının Pe-1 dâhil üç suşla yaptığı deney. CO₂ aletle ölçülmedi. Tek flaş toplandı.",
+          "Incubation": [
+            {
+              "Key": "air",
+              "Source": "king",
+              "Low": "@room.king_oyster.inc.air.low",
+              "High": "@room.king_oyster.inc.air.high",
+              "Ceiling": false,
+              "Floor": false,
+              "ReferenceOnly": false
+            },
+            {
+              "Key": "hours",
+              "Source": "king",
+              "Low": "@room.king_oyster.inc.hours.low",
+              "High": "@room.king_oyster.inc.hours.low",
+              "Ceiling": false,
+              "Floor": false,
+              "ReferenceOnly": true
+            }
+          ],
+          "Fruiting": [
+            {
+              "Key": "air",
+              "Source": "king",
+              "Low": "@room.king_oyster.fruit.air.low",
+              "High": "@room.king_oyster.fruit.air.high",
+              "Ceiling": false,
+              "Floor": false,
+              "ReferenceOnly": false
+            },
+            {
+              "Key": "humidity",
+              "Source": "king",
+              "Low": "@room.king_oyster.fruit.humidity.low",
+              "High": "@room.king_oyster.fruit.humidity.high",
+              "Ceiling": false,
+              "Floor": false,
+              "ReferenceOnly": false
+            },
+            {
+              "Key": "lux",
+              "Source": "king",
+              "Low": "@room.king_oyster.fruit.lux.low",
+              "High": "@room.king_oyster.fruit.lux.high",
+              "Ceiling": false,
+              "Floor": false,
+              "ReferenceOnly": false
+            }
+          ]
+        },
+        "enoki": {
+          "Source": "b.enoki",
+          "Note": "EN141 torba deneyi. Sıcaklık ve nem sonuçları aynı çalışmadaki reçetelerle eşleştirilmiştir. CO₂ veya aydınlık şiddeti ölçütü bildirilmedi.",
+          "Incubation": [
+            {
+              "Key": "air",
+              "Source": "b.enoki",
+              "Low": "@room.enoki.inc.air.low",
+              "High": "@room.enoki.inc.air.high",
+              "Ceiling": false,
+              "Floor": false,
+              "ReferenceOnly": false
+            },
+            {
+              "Key": "humidity",
+              "Source": "b.enoki",
+              "Low": "@room.enoki.inc.humidity.low",
+              "High": "@room.enoki.inc.humidity.high",
+              "Ceiling": false,
+              "Floor": false,
+              "ReferenceOnly": false
+            },
+            {
+              "Key": "hours",
+              "Source": "b.enoki",
+              "Low": "@room.enoki.inc.hours.low",
+              "High": "@room.enoki.inc.hours.low",
+              "Ceiling": false,
+              "Floor": false,
+              "ReferenceOnly": true
+            }
+          ],
+          "Fruiting": [
+            {
+              "Key": "air",
+              "Source": "b.enoki",
+              "Low": "@room.enoki.fruit.air.low",
+              "High": "@room.enoki.fruit.air.high",
+              "Ceiling": false,
+              "Floor": false,
+              "ReferenceOnly": false
+            },
+            {
+              "Key": "humidity",
+              "Source": "b.enoki",
+              "Low": "@room.enoki.fruit.humidity.low",
+              "High": "@room.enoki.fruit.humidity.high",
+              "Ceiling": false,
+              "Floor": false,
+              "ReferenceOnly": false
+            }
+          ]
+        },
+        "enoki.bottle": {
+          "Source": "enoki",
+          "Note": "Kong ve ark., standart şişe kültürü, Şekil 1. Meyve değerleri soğuk uygulamayı izleyen son büyüme evresine aittir. EN141 torba veriminin şişeye aktarımı belirsizdir.",
+          "Incubation": [
+            {
+              "Key": "air",
+              "Source": "enoki",
+              "Low": "@room.enoki.bottle.inc.air.low",
+              "High": "@room.enoki.bottle.inc.air.high",
+              "Ceiling": false,
+              "Floor": false,
+              "ReferenceOnly": false
+            }
+          ],
+          "Fruiting": [
+            {
+              "Key": "air",
+              "Source": "enoki",
+              "Low": "@room.enoki.bottle.fruit.air.low",
+              "High": "@room.enoki.bottle.fruit.air.high",
+              "Ceiling": false,
+              "Floor": false,
+              "ReferenceOnly": false
+            },
+            {
+              "Key": "humidity",
+              "Source": "enoki",
+              "Low": "@room.enoki.bottle.fruit.humidity.low",
+              "High": "@room.enoki.bottle.fruit.humidity.high",
+              "Ceiling": false,
+              "Floor": false,
+              "ReferenceOnly": false
+            }
+          ]
         }
       }
     },

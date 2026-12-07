@@ -113,14 +113,25 @@ namespace HidroLab {
                 b.AppendLine("Ölçütlerin tepki üsleri (planlama) · "+string.Join(", ",p.Impact.Select(x=>x.Key+" "+Model.F(x.Value)))+". Işık doyum üssü "+Model.F(p.LightShape)+".");
                 foreach(var id in new[]{p.Source,p.LightSource,p.EcSource,"b.pm",s.Plant.Plant=="lettuce"?"b.romaine":s.Plant.Plant=="tomato"?"b.tomatolai":"b.wur"}.Distinct())AppendSource(b,id);
             }else{
-                var pair=BioCatalog.Pair(s);var key=s.Fungus.Species;
+                var pair=BioCatalog.Pair(s);var key=s.Fungus.Species;var room=BioCatalog.Room(s.Fungus);
                 b.AppendLine(Mycology.Profiles[key].Name+" · "+Mycology.Substrates[s.Fungus.Substrate]);
-                b.AppendLine(pair==null?"Bu tür ve substrat eşleşmesi için doğrudan bir BE verisi girilmemiştir. Tür katalog değeri ve flaş aralıkları planlama varsayımı olarak kullanılır.":pair.Note+"  Katalog BE %"+Model.F(pair.BE[0])+"–"+Model.F(pair.BE[1])+".");
+                b.AppendLine(FungusYieldBasis(s));if(pair!=null)b.AppendLine(pair.Note);
+                b.AppendLine(room.Note+" Tek ayar olarak bildirilen ışık, nem, sıcaklık veya CO₂ değeri koşul sayımına katılmaz. Uyum puanı, karşılaştırılabilen ölçütlerin aralıkta kalan payıdır.");
                 b.AppendLine("Parti bazında başlangıç kuru kg, kalan su, solunumda tüketilen karbonhidrat ve her flaşta çıkan ürün izlenir. Girilen parti BE değeri veya kullanıcı verim aralığı önceliklidir.");
-                double incub;var v=BioCatalog.Values(s);b.AppendLine("Seçili başlangıç evresinden ilk flaşa referans "+Model.F(BioCatalog.FirstFungus(s,out incub))+" gün · "+v.Picks+" tur. Hazır meyvelendirme bloklarında ön üretim tesis dışında kabul edilir.");
+                double incub;var v=BioCatalog.Values(s);var local=s.Harvest.For(s);
+                if(pair==null||!pair.NoGrowth||BioCatalog.HasLocalYield(s)){
+                    b.AppendLine("Seçili evreden ilk flaşa "+Model.F(BioCatalog.FirstFungus(s,out incub))+" referans gün · plan "+v.Picks+" tur. Hazır bloklarda ön üretim tesis dışındadır.");
+                    if(local.CustomFirst||pair==null||!pair.First.HasValue)b.AppendLine("İlk hasat süresi kullanıcı veya planlama değeridir.");
+                    if(s.Fungus.Stage=="incubation"&&pair!=null&&pair.Clock!=null)b.AppendLine("Odaya alınmadan önceki kolonizasyon deneyde zamanlanmadı. Aşılamadan başlayan planda tür takviminin %60'ı bu süreye eklenir.");
+                    if(s.Fungus.Stage!="incubation"&&pair!=null&&pair.Clock==null&&!pair.Incubation.HasValue)b.AppendLine("Hazır bloğun kalan süresi, tam referans süresinden tahmin edilen %60 misel dönemi çıkarılarak hesaplanır.");
+                    int cycle=BioCatalog.MinimumCycle(s);if(cycle>0)b.AppendLine("Bir partinin asgari oda kullanım süresi "+cycle+" gün. Yeni parti son flaş, çevrim süresi ve temizlik sonrasında başlar.");
+                    if(v.Picks>1)b.AppendLine(pair!=null&&pair.Interval.HasValue&&!local.CustomInterval&&v.Interval==pair.Interval?"İki flaş başlangıcı arasındaki deney aralığı "+v.Interval+" gündür.":"Tur aralığı planlama veya kullanıcı değeridir.");
+                    if(v.Picks>1)b.AppendLine(pair!=null&&pair.Shares!=null&&pair.Shares.Length==v.Picks?"Flaş payları tartılmış hasatlardan gelir.":"Flaşlar arasındaki kütle dağılımı planlama varsayımıdır.");
+                }
                 if(pair!=null&&pair.Picks.HasValue&&v.Picks!=pair.Picks.Value)b.AppendLine("Kaynağın kapsadığı "+pair.Picks.Value+" flaşın toplam BE bütçesi, seçilen "+v.Picks+" tura dağıtılmıştır.");
+                if(pair!=null&&pair.FruitDry.HasValue)b.AppendLine("Taze mantarda kuru madde %"+Model.F(100*pair.FruitDry.Value)+" · ayrı reçeteden aktarılan ölçüm.");
                 b.AppendLine(pair!=null&&pair.IncCO2Wet.HasValue?"Misel evresinde CO₂ ve ısı katsayıları yaş talaş kütlesine göre deneyden gelir. Diğer evrelerde türün planlama katsayıları kullanılır.":"Bu eşleşmede solunum ve ısı için türün planlama katsayıları kullanılır.");
-                if(pair!=null)AppendSource(b,pair.Source);AppendSource(b,"b.resp");
+                foreach(string id in new[]{room.Source,pair==null?null:pair.Source,pair==null?null:pair.DrySource,pair!=null&&pair.IncCO2Wet.HasValue?"b.resp":null}.Where(id=>id!=null).Distinct())AppendSource(b,id);
             }
             if(!s.Mushroom){b.AppendLine(s.Plant.Plant=="lettuce"?"LUE · ölçülmüş (marul, erken/geç), yenilebilir pay ve kuru madde planlama varsayımı.":"LUE · grup profili (marul deneyinden aktarım), yenilebilir pay ve kuru madde planlama varsayımı.");AppendSource(b,"c.lue");}
             return b.ToString();
@@ -128,7 +139,25 @@ namespace HidroLab {
         static void AppendSource(StringBuilder b,string id){var z=Catalog.Data.sources[id];b.AppendLine().AppendLine(z.title);if(!string.IsNullOrEmpty(z.url))b.AppendLine(z.url);}
         public static string EvidenceLabel(StudioCase scenario){
             if(!scenario.Mushroom)return BioCatalog.Data.Plants[scenario.Plant.Plant].Evidence+" · ilk hasat eşiği ve gelişim profili";
-            return BioCatalog.Pair(scenario)==null?"grup profili · bu substrat için türden aktarım":"ölçülmüş · bu tür ve substratta biyolojik etkinlik";
+            if(scenario.ModelRevision==7)return "grup profili · Model 7 tür takvimi";
+            var v=scenario.Harvest.For(scenario);
+            if(v.MeasuredBE&&!v.RecordedDry.HasValue)return "veri eksik · yerel parti tartımı bekleniyor";
+            if(BioCatalog.HasLocalYield(scenario))return v.MeasuredBE?"ölçülmüş · kullanıcı parti kaydı":"planlama varsayımı · kullanıcı verim aralığı";
+            var p=BioCatalog.Pair(scenario);
+            if(p==null)return "veri eksik · bu reçeteye ait BE yok";
+            if(p.Recipe==null)return "grup profili · aynı substrat, deney reçetesi tam eşleştirilemiyor";
+            if(!p.Matches(scenario.Fungus)||scenario.Fungus.System!="bag")return "grup profili · deneyden farklı reçete veya sistem";
+            return p.NoGrowth?"ölçülmüş · deneyde gelişme görülmedi":"ölçülmüş · yayımlanmış substrat deneyi";
+        }
+        public static string FungusYieldBasis(StudioCase scenario){
+            var v=BioCatalog.Values(scenario);
+            if(v.MeasuredBE){if(!v.RecordedDry.HasValue)return "Yerel BE için parti tartımını kaydedin.";double dry=v.RecordedDry.Value,fresh=v.RecordedFresh.Value;return "Yerel BE %"+Model.F(100*fresh/dry)+" ("+Model.F(fresh)+" kg taze / "+Model.F(dry)+" kg kuru).";}
+            var pair=BioCatalog.Pair(scenario);
+            if(!BioCatalog.HasLocalYield(scenario)){
+                if(pair==null)return "Bu reçete ve sistem için BE verisi eksik. Hasat planına parti verisi girebilirsiniz.";
+                if(pair.NoGrowth)return "Bu deney reçetesinde misel ve hasat görülmedi. Yerel parti kaydıyla değiştirilebilir.";
+            }
+            return EvidenceLabel(scenario)+" · BE %"+Model.F(v.Low)+(v.Low==v.High?"":"–"+Model.F(v.High))+".";
         }
         void ShowBioSources(){
             using(var d=HarvestDialog("Katsayıların dayanağı")){
@@ -161,7 +190,7 @@ namespace HidroLab {
                 Action<ClimateRisk> show=r=>{grid.Rows.Clear();Action<string,double[]> add=(k,v)=>grid.Rows.Add(k,Model.F(v[0]),Model.F(v[1]),Model.F(v[2]));
                     add("Sezon elektriği (kWh)",r.SeasonElectric);add("Yıl elektriği (kWh)",r.Electric);
                     if(r.YieldKnown){add("Sezon taze ürünü (kg)",r.SeasonYield);add("Yıl taze ürünü (kg)",r.YearYield);add("Yılda hasat turu",r.Tours);}
-                    else grid.Rows.Add("Üretim","Işık ölçümü gerekli","—","—");if(r.Threshold!=null)add("İlk hasat eşiği (°C·gün)",r.Threshold);if(r.FirstDays!=null)add("İlk hasat günü (hasatlı "+r.YearsWithHarvest+" yıl)",r.FirstDays);statusLabel.Text=r.Years+" sentetik yıl   ·   tohum "+r.Seed;};
+                    else grid.Rows.Add("Üretim",s.Mushroom?"BE verisi gerekli":"Işık ölçümü gerekli","—","—");if(r.Threshold!=null)add("İlk hasat eşiği (°C·gün)",r.Threshold);if(r.FirstDays!=null)add("İlk hasat günü (hasatlı "+r.YearsWithHarvest+" yıl)",r.FirstDays);statusLabel.Text=r.Years+" sentetik yıl   ·   tohum "+r.Seed;};
                 if(latestRisk!=null)show(latestRisk);
                 run.Click+=async(o,e)=>{
                     active=new CancellationTokenSource();var cancel=active;var token=cancel.Token;int n=(int)years.Value,k=(int)seed.Value;

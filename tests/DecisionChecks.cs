@@ -38,9 +38,9 @@ static class DecisionChecks {
         Sensors(ok);Finance(ok);Comparison(ok);
         var file=Path.Combine(Path.GetTempPath(),Guid.NewGuid().ToString("N")+".sera");
         try{s.Finance.Rates["loan"]=37;s.Finance.Quotes["lettuce"]=new MarketQuote{Unit="adet",UnitKg=.19,Low=9,High=11,Source="user"};s.ThermalOverrides["lettuce"]=local;
-            StudioCase.Save(file,s);var got=StudioCase.Load(file);ok("Format 6 yerel GDD, LUE ve finansmanı geri yükler",got.Format==6&&got.LightYield&&got.LightByPlant["lettuce"]["late"]==1.6&&got.ThermalOverrides["lettuce"].Samples.Length==2&&got.Finance.Rates["loan"]==37&&got.Finance.Quote(got).UnitKg==.19);
+            StudioCase.Save(file,s);var got=StudioCase.Load(file);ok("Güncel biçim yerel GDD, LUE ve finansmanı geri yükler",got.Format==7&&got.LightYield&&got.LightByPlant["lettuce"]["late"]==1.6&&got.ThermalOverrides["lettuce"].Samples.Length==2&&got.Finance.Rates["loan"]==37&&got.Finance.Quote(got).UnitKg==.19);
             var js=new System.Web.Script.Serialization.JavaScriptSerializer();var old=js.Deserialize<Dictionary<string,object>>(File.ReadAllText(file));old["Format"]=5;old.Remove("Finance");old.Remove("LightByPlant");old.Remove("LightYield");File.WriteAllText(file,js.Serialize(old));
-            var previous=StudioCase.Load(file);ok("Sürüm 5'e mali varsayılanlar eklenir",previous.Format==6&&previous.ModelRevision==8&&!previous.LightYield&&previous.Finance.Rates.Count>20);
+            var previous=StudioCase.Load(file);ok("Sürüm 5'e mali varsayılanlar eklenir",previous.Format==7&&previous.ModelRevision==8&&!previous.LightYield&&previous.Finance.Rates.Count>20);
         }finally{if(File.Exists(file))File.Delete(file);}
     }
     static void Sensors(Action<string,bool> ok){
