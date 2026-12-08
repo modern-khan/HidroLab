@@ -49,7 +49,7 @@ namespace HidroLab {
     public sealed class HarvestPlan {
         public string StartDate=new DateTime(DateTime.Today.Year,1,1).ToString("yyyy-MM-dd",CultureInfo.InvariantCulture);
         public int SeasonDays=(int)Catalog.Number("harvestInput.season"),Turnaround=(int)Catalog.Number("harvestInput.turn");
-        public bool YearRound=true;
+        public bool YearRound=true,LimitSubstrate;
         public double Occupancy=Catalog.Number("harvestInput.occupied"),Loss=Catalog.Number("harvestInput.loss"),DryPerUnit=Catalog.Number("harvestInput.perunit");
         public Dictionary<string,HarvestValues> Overrides=new Dictionary<string,HarvestValues>();
         public DateTime Start(){return DateTime.ParseExact(StartDate,"yyyy-MM-dd",CultureInfo.InvariantCulture);}
@@ -98,11 +98,33 @@ namespace HidroLab {
     public sealed class HarvestMonth {
         public DateTime Month;public HarvestPeriod Season=new HarvestPeriod(),Year=new HarvestPeriod();
     }
+    public sealed class BatchCapacity {
+        public readonly long SitesAtDensity,Planned,Planted;
+        public readonly double DryKg;
+        public readonly bool StockLimited;
+        internal BatchCapacity(StudioCase s,LayoutResult layout,double density){
+            SitesAtDensity=density>0?Math.Min(layout.Sites,(long)Math.Floor(layout.Surface*density+1e-8)):layout.Sites;
+            Planned=(long)Math.Floor(SitesAtDensity*s.Harvest.Occupancy/100+1e-8);
+            Planted=Planned;
+            if(!s.Mushroom)return;
+            if(s.Fungus.Values["subMoisture"]>=100){Planted=0;return;}
+            if(s.Harvest.LimitSubstrate){
+                long available=(long)Math.Floor(s.Fungus.Values["batchKg"]/s.Harvest.DryPerUnit+1e-8);
+                Planted=Math.Min(Planned,available);
+                StockLimited=Planted<Planned;
+            }
+            DryKg=Planted*s.Harvest.DryPerUnit;
+        }
+    }
     public sealed class HarvestResult {
-        public long Sites,Planted;public bool SuitabilityMissing,MissingFungusBE,NoGrowth;
+        public BatchCapacity Batch;
+        public long Sites;
+        public long Planted {get{return Batch.Planted;}}
+        public double DryKg {get{return Batch.DryKg;}}
+        public bool SuitabilityMissing,MissingFungusBE,NoGrowth;
         public bool YieldMissing {get{return SuitabilityMissing||MissingFungusBE;}}
         public string MissingReason {get{return MissingFungusBE?"Bu reçete için parti BE değeri veya verim aralığı girin.":"Verim tahmini için ışık ölçümünü düzeltin.";}}
-        public double DryKg,BatchLow,BatchHigh,GrossBatchLow,GrossBatchHigh;
+        public double BatchLow,BatchHigh,GrossBatchLow,GrossBatchHigh;
         public DateTime Start,SeasonEnd,YearEnd;
         public HarvestPeriod Season=new HarvestPeriod(),Year=new HarvestPeriod();
         public List<HarvestMonth> Months=new List<HarvestMonth>();
@@ -114,22 +136,20 @@ namespace HidroLab {
         // Sowing/stocking is day one. A harvest on the last operating day belongs to that period.
         internal static HarvestResult Capacity(StudioCase s,LayoutResult layout,bool missing){
             var p=s.Harvest;string key=HarvestPlan.Key(s);var v=s.ModelRevision==8?BioCatalog.Values(s):p.For(key);
-            var r=new HarvestResult{Sites=layout.Sites,Start=p.Start(),SuitabilityMissing=missing};r.SeasonEnd=r.Start.AddDays(p.SeasonDays-1);r.YearEnd=r.Start.AddYears(1).AddDays(-1);
+            var r=new HarvestResult{Sites=layout.Sites,Batch=new BatchCapacity(s,layout,v.Density),Start=p.Start(),SuitabilityMissing=missing};
+            r.SeasonEnd=r.Start.AddDays(p.SeasonDays-1);r.YearEnd=r.Start.AddYears(1).AddDays(-1);
             var firstMonth=new DateTime(r.Start.Year,r.Start.Month,1);
             for(var m=firstMonth;m<=r.YearEnd;m=m.AddMonths(1))r.Months.Add(new HarvestMonth{Month=m});
-            long limit=v.Density>0?Math.Min(layout.Sites,(long)Math.Floor(layout.Surface*v.Density+1e-8)):layout.Sites;
-            r.Planted=(long)Math.Floor(limit*p.Occupancy/100+1e-8);
             double low=v.Low,high=v.High,basis=r.Planted/1000.0;
             if(s.Mushroom){
                 if(s.ModelRevision==8){
                     var trial=BioCatalog.Pair(s);
                     bool local=BioCatalog.HasLocalYield(s);
-                    r.MissingFungusBE=!local&&(trial==null||v.MeasuredBE);
-                    r.NoGrowth=trial!=null&&trial.NoGrowth&&!local&&!v.MeasuredBE;
+                    r.MissingFungusBE=r.Planted>0&&!local&&(trial==null||v.MeasuredBE);
+                    r.NoGrowth=r.Planted>0&&trial!=null&&trial.NoGrowth&&!local&&!v.MeasuredBE;
                     if(r.MissingFungusBE)low=high=0;
                 }
-                r.Planted=Math.Min(r.Planted,(long)Math.Floor(s.Fungus.Values["batchKg"]/p.DryPerUnit+1e-8));
-                r.DryKg=r.Planted*p.DryPerUnit;basis=r.DryKg/100;
+                basis=r.DryKg/100;
                 if(v.MeasuredBE&&!r.MissingFungusBE)low=high=v.RecordedDry.HasValue?100*v.RecordedFresh.Value/v.RecordedDry.Value:s.Fungus.BiologicalEfficiency();
             }
             r.GrossBatchLow=low*basis;r.GrossBatchHigh=high*basis;

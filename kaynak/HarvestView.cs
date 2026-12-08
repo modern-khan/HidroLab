@@ -106,7 +106,18 @@ namespace HidroLab {
             var cols=harvestSplit.ColumnStyles;float left=compact?(singleEdit?0:100):60;
             if(cols[0].Width!=left){harvestSplit.SuspendLayout();cols[0].Width=left;cols[1].Width=100-left;harvestSplit.ResumeLayout(true);}
         }
-        void HarvestChanged(){if(s.ModelRevision==8)RefreshAll();else RefreshProduction();}
+        void HarvestChanged(){if(s.ModelRevision==8||s.Mushroom)RefreshAll();else RefreshProduction();}
+        void BatchInputs(InputPane pane,string controlKey){
+            pane.Choice("Parti kapasitesi",new[]{Pair("racks","Rafları doldur"),Pair("stock","Stokla sınırla")},s.Harvest.LimitSubstrate?"stock":"racks",value=>{
+                s.Harvest.LimitSubstrate=value=="stock";BindAll();
+            });
+            if(s.Harvest.LimitSubstrate)
+                targetControls[controlKey]=pane.Number(Catalog.InputFor("fungus","batchKg"),s.Fungus.Values["batchKg"],kg=>{s.Fungus.Values["batchKg"]=kg;LinkedRefresh();});
+        }
+        string MushroomBatchText(HarvestResult r){
+            string amount=r.Planted.ToString("N0",Model.Culture)+" kap × "+Model.F(s.Harvest.DryPerUnit)+" kg = "+Model.F(r.DryKg)+" kg kuru substrat/parti";
+            return amount+(r.Batch.StockLimited?" · stok sınırı ("+r.Batch.Planned.ToString("N0",Model.Culture)+" yer)":"");
+        }
         void BindHarvest(){
             var panel=new InputPane(harvestFields);var plan=s.Harvest;string key=HarvestPlan.Key(s);var p=HarvestCatalog.Data.Profiles[key];var v=BioCatalog.Values(s);
             panel.Group("Sezon ve işletme");
@@ -128,7 +139,7 @@ namespace HidroLab {
             panel.Number(Catalog.InputFor("harvestInput","occupied"),plan.Occupancy,x=>{plan.Occupancy=x;HarvestChanged();});
             panel.Number(Catalog.InputFor("harvestInput","density"),v.Density,x=>{plan.Edit(s).Density=x;HarvestChanged();});
             if(s.Mushroom){
-                targetControls["harvestBatch"]=panel.Number(Catalog.InputFor("fungus","batchKg","Partiye ayrılan kuru karışım"),s.Fungus.Values["batchKg"],x=>{s.Fungus.Values["batchKg"]=x;LinkedRefresh();});
+                BatchInputs(panel,"harvestBatch");
                 panel.Number(Catalog.InputFor("harvestInput","perunit"),plan.DryPerUnit,x=>{plan.DryPerUnit=x;HarvestChanged();});
                 var choices=new[]{Pair("source","Yayımlanmış deney"),Pair("range","Kendi BE aralığım"),Pair("record","Tartılmış parti BE")};
                 panel.Choice("Verim dayanağı",choices,v.MeasuredBE?"record":v.CustomYield?"range":"source",x=>{
@@ -140,8 +151,8 @@ namespace HidroLab {
             }
             if(fungus&&v.MeasuredBE){
                 panel.Note("Kuru substrat ile aynı partide tartılan toplam taze ürünü girin.",42);
-                double fresh=v.RecordedFresh??0,dry=v.RecordedDry??s.Fungus.Values["batchKg"];
-                var dryInput=Catalog.InputFor("fungus","dryWeight");dry=Math.Max(dryInput.Min,Math.Min(dryInput.Max,dry));
+                var dryInput=Catalog.InputFor("fungus","dryWeight");
+                double fresh=v.RecordedFresh??0,dry=v.RecordedDry??dryInput.Default;
                 panel.Number(dryInput,dry,x=>dry=x);
                 panel.Number(Catalog.InputFor("fungus","freshYield"),fresh,x=>fresh=x);
                 var save=Small("Parti ölçümünü kaydet",185,()=>{var record=plan.Edit(s);record.RecordedDry=dry;record.RecordedFresh=fresh;BindAll();});
@@ -171,8 +182,8 @@ namespace HidroLab {
             yieldChart.Set(r);yieldGrid.Rows.Clear();
             foreach(var m in r.Months)yieldGrid.Rows.Add(m.Month.ToString("MMM yyyy",Model.Culture),r.MissingFungusBE?"—":m.Season.Events.Count.ToString(),r.YieldText(m.Season.Low,m.Season.High),r.MissingFungusBE?"—":m.Year.Events.Count.ToString(),r.YieldText(m.Year.Low,m.Year.High));
             yieldGrid.ClearSelection();
-            string cap=r.Planted.ToString("N0",Model.Culture)+(s.Mushroom?" kap  ·  "+Model.F(r.DryKg)+" kg kuru substrat":" bitki")+"/parti";
-            harvestSummary.Text=cap+"   •   Sezonda "+r.Season.Events.Count+" tur   •   Yılda "+r.Year.Complete+" tam parti\n"+
+            string cap=s.Mushroom?layout.Racks+" raf × "+layout.Tiers+" kat · "+MushroomBatchText(r):r.Planted.ToString("N0",Model.Culture)+" bitki/parti";
+            harvestSummary.Text=cap+(s.Mushroom?"":"   •   Sezonda "+r.Season.Events.Count+" tur   •   Yılda "+r.Year.Complete+" tam parti")+"\n"+
                 (r.Year.Events.Count>0?"Planlanan ilk hasat "+r.Year.Events[0].Date.ToString("dd MMM yyyy",Model.Culture)+"   •   Yıllık taze ürün "+r.YieldText(r.Year.Low,r.Year.High):r.NoGrowth?"Deneyde bu reçetede misel ve hasat görülmedi.":r.Planted==0?"Üretime ayrılan yer veya substrat tam birime yetmiyor.":"Açık günlerde hasat edilebilir ürün oluşmadı.");
             if(r.MissingFungusBE)harvestSummary.Text=cap+"\n"+r.MissingReason;
             harvestTips.SetToolTip(harvestSummary,harvestSummary.Text);eventButton.Enabled=r.Year.Events.Count>0;
@@ -191,7 +202,7 @@ namespace HidroLab {
                 var txt=new RichTextBox{Dock=DockStyle.Fill,ReadOnly=true,DetectUrls=true,BackColor=Color.White,BorderStyle=BorderStyle.None,Font=Style.Font(15)};
                 string name=s.Mushroom?Mycology.Profiles[key].Name:Model.Data.plants[key].name;
                 string mass=s.Mushroom?"Taze ürün = kap sayısı × kap başına kuru kg × biyolojik etkinlik / 100.":"Taze ürün = kullanılabilen bitki sayısı × bitki başına tam parti gramı / 1000.";
-                if(s.ModelRevision==8){txt.Text=BioNotes()+"\n\n"+mass+" Doluluk, fiziksel kapasite ve satış kaybı sezon hesabına uygulanır. Her parti hasadında dalga payları kullanılır.";
+                if(s.ModelRevision==8){txt.Text=BioNotes()+"\n\n"+mass+(s.Mushroom?" "+MushroomBatchText(r)+". Raf alanı, yoğunluk ve doluluk kap sayısını belirler. Stok sınırı seçilirse kuru stok yalnız tam kaplara ayrılır.":" Doluluk, fiziksel kapasite ve satış kaybı sezon hesabına uygulanır. Her parti hasadında dalga payları kullanılır.");
                     txt.LinkClicked+=(o,e)=>OpenLink(e.LinkText);d.Controls.Add(txt);d.ShowDialog(this);return;}
                 txt.Text=name+" • "+profile.Method+"\n\n"+profile.Note+"\n\n"+
                     "Katalog profili    "+profile.Values.FirstDays+" gün • tam partide "+Model.F(profile.Values.Low)+"–"+Model.F(profile.Values.High)+(s.Mushroom?" % BE":" g/bitki")+

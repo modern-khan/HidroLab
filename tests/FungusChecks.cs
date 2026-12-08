@@ -15,6 +15,7 @@ static class FungusChecks {
     static BioYear Year(StudioCase s){return BioYear.Calculate(s,LayoutResult.Solve(s),null,false);}
     static bool Close(double x,double y){return Math.Abs(x-y)<1e-7;}
     static double First(StudioCase s){double inc;return BioCatalog.FirstFungus(s,out inc);}
+    static HarvestResult Capacity(StudioCase s){return new BioClimate(s,LayoutResult.Solve(s)).Harvest;}
     public static void Run(Action<string,bool,string> check){
         Action<string,bool> source=(k,v)=>check("KAYNAK · "+k,v,"");
         Action<string,bool> test=(k,v)=>check("SENTETİK · "+k,v,"");
@@ -72,11 +73,51 @@ static class FungusChecks {
         try{
             StudioCase.Save(file,compost);var loaded=StudioCase.Load(file);loaded.Fungus.Values["recipeBran"]=20;loaded.Fungus.Values["recipeBase"]=80;
             var record=loaded.Harvest.For(loaded);
-            test("Reçeteye özgü iki tartım dosyadan geri gelir",loaded.Format==7&&record.RecordedDry==10&&record.RecordedFresh==2.5);
+            test("Reçeteye özgü iki tartım dosyadan geri gelir",loaded.Format==StudioCase.CurrentFormat&&record.RecordedDry==10&&record.RecordedFresh==2.5);
             var old=Case("lions_mane","wood");old.Format=6;old.Harvest.Edit(old.Fungus.Species).MeasuredBE=true;old.Fungus.Values["dryWeight"]=15;old.Fungus.Values["freshYield"]=3;
             File.WriteAllText(file,new JavaScriptSerializer().Serialize(old));loaded=StudioCase.Load(file);var active=loaded.Harvest.For(loaded);loaded.Fungus.Substrate="mixed";
             test("Eski dosyada etkin mantarın tartımı özgün substratıyla aktarılır",active.RecordedDry==15&&active.RecordedFresh==3&&!loaded.Harvest.For(loaded).MeasuredBE);
+            var before=Case("oyster","straw");before.Format=7;
+            var serializer=new JavaScriptSerializer();
+            File.WriteAllText(file,serializer.Serialize(before));var migrated=StudioCase.Load(file);
+            before.Fungus.Values["batchKg"]=26;File.WriteAllText(file,serializer.Serialize(before));var manual=StudioCase.Load(file);
+            test("Eski varsayılan 10 kg raf kapasitesine geçer, özel 26 kg stok korunur",!migrated.Harvest.LimitSubstrate&&Capacity(migrated).DryKg>10&&manual.Harvest.LimitSubstrate&&Close(Capacity(manual).DryKg,26));
+            manual.Fungus.Values["batchKg"]=10;StudioCase.Save(file,manual);var ten=StudioCase.Load(file);
+            manual.Fungus.Values["batchKg"]=26;manual.Harvest.LimitSubstrate=false;StudioCase.Save(file,manual);var racks=StudioCase.Load(file);
+            test("Yeni dosyada elle seçilen 10 kg stok ile raf seçimi yeniden açılır",ten.Harvest.LimitSubstrate&&Close(Capacity(ten).DryKg,10)&&!racks.Harvest.LimitSubstrate&&Capacity(racks).DryKg>26);
         }finally{if(File.Exists(file))File.Delete(file);}
+        RackCapacity(test);
+    }
+    static void RackCapacity(Action<string,bool> test){
+        var s=Case("oyster","straw");
+        s.House["rows"]=s.House["bays"]=1;s.House["tiers"]=2;
+        var one=Year(s);s.House["rows"]=2;var two=Year(s);s.House["rows"]=3;var three=Year(s);
+        test("Bir, iki ve üç adet iki katlı raf 192, 384, 576 kap ve 96, 192, 288 kg kuru substrat kullanır",
+            one.Harvest.Planted==192&&two.Harvest.Planted==384&&three.Harvest.Planted==576&&Close(one.Harvest.DryKg,96)&&Close(two.Harvest.DryKg,192)&&Close(three.Harvest.DryKg,288));
+        test("Raf sayısı referans parti kütlesini ölçekler ve Ankara senaryosunda sezon ve yıl verimi artar",
+            Close(two.Harvest.GrossBatchLow,2*one.Harvest.GrossBatchLow)&&Close(three.Harvest.GrossBatchHigh,3*one.Harvest.GrossBatchHigh)&&
+            one.Harvest.Season.Low>0&&one.Harvest.Season.High<two.Harvest.Season.Low&&two.Harvest.Season.High<three.Harvest.Season.Low&&
+            one.Harvest.Year.High<two.Harvest.Year.Low&&two.Harvest.Year.High<three.Harvest.Year.Low);
+        var finance=FinanceResult.Calculate(s,three);
+        double wetCost=three.Harvest.DryKg/(1-s.Fungus.Values["subMoisture"]/100)*s.Finance.Rates["substrate"];
+        test("Substrat gideri yüklenen kapların yaş substrat kütlesi ve gerçek parti sayısıyla uyuşur",
+            Close(finance.Months.Sum(m=>m.Substrate),three.Days.Count(d=>d.NewBatch)*wetCost));
+        s.House["rows"]=30;test("Seraya sığmayan raflar ürün eklemez",Capacity(s).Planted==three.Harvest.Planted);
+        s.House["rows"]=1;s.House["tiers"]=1;
+        var lower=Capacity(s);s.House["bays"]=2;var longer=Capacity(s);
+        test("Kat ve boyuna modül sayıları fiziksel kapasiteye ayrı ayrı girer",lower.Planted*2==one.Harvest.Planted&&longer.Planted==one.Harvest.Planted);
+        s.House["bays"]=1;s.Harvest.Edit(s).Density=2;s.Harvest.Occupancy=50;
+        var sparse=Capacity(s);
+        test("7,2 m² rafta 2 kap/m² ve yüzde 50 doluluk 7 kap verir",sparse.Batch.SitesAtDensity==14&&sparse.Planted==7&&Close(sparse.DryKg,3.5));
+        s.Harvest.Occupancy=100;s.Harvest.Edit(s).Density=0;s.Harvest.DryPerUnit=.6;s.Harvest.LimitSubstrate=true;s.Fungus.Values["batchKg"]=10.1;
+        var capped=Capacity(s);s.House["rows"]=3;var cappedMore=Capacity(s);
+        test("Sabit stok seçilirse 10,1 kg ile 0,6 kg'lık 16 tam kap doldurulur",capped.Batch.StockLimited&&capped.Planted==16&&Close(capped.DryKg,9.6)&&cappedMore.Planted==16&&cappedMore.Batch.Planned>capped.Batch.Planned);
+        s.Fungus.Values["batchKg"]=0;var empty=Year(s);
+        test("Sıfır stokta hasat, solunum ve substrat alımı sıfırdır",empty.Harvest.Planted==0&&empty.Harvest.Year.High==0&&empty.Days.All(d=>d.SubRespired==0&&!d.NewBatch)&&FinanceResult.Calculate(s,empty).Months.Sum(m=>m.Substrate)==0);
+        s.Harvest.LimitSubstrate=false;s.House["rows"]=0;var none=Year(s);
+        test("Rafsız serada ürün ve hasat turu sıfırdır",none.Harvest.Planted==0&&none.Harvest.DryKg==0&&none.Harvest.Year.Events.Count==0&&none.Harvest.Season.High==0);
+        s.House["rows"]=1;s.Mushroom=false;var plantOne=Year(s);s.House["rows"]=2;var plantTwo=Year(s);
+        test("Bitkide ikinci rafla dikim yeri, sezonluk ve yıllık verim artar",plantOne.Harvest.Planted>0&&plantTwo.Harvest.Planted==plantOne.Harvest.Planted*2&&plantTwo.Harvest.Season.Low>plantOne.Harvest.Season.Low&&plantTwo.Harvest.Year.Low>plantOne.Harvest.Year.Low);
     }
     static bool FromSpawn(StudioCase s,double days){s.Fungus.Stage="incubation";bool yes=Close(First(s),days);s.Fungus.Stage="fruiting";return yes;}
 }

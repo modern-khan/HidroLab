@@ -36,7 +36,7 @@ static class BioChecks {
         ok("B4 geçersiz ışıkta sayısal ürün ve uyum bastırılır",invalid.Harvest.SuitabilityMissing&&invalid.Fit==null&&invalid.Harvest.YieldText(0,0)=="Ölçüm gerekli");
         s.Harvest.Occupancy=0;var empty=Year(s);
         ok("Boş raflarda terleme ve verim sıfır",empty.Harvest.Year.High==0&&empty.Days.All(v=>v.Transpired==0));
-        var fungi=Case();fungi.Mushroom=true;fungi.House["heat"]=fungi.House["cool"]=100;fungi.Bio["outRh"]=98;fungi.Bio["mistRate"]=30;fungi.Bio["blockWater"]=.025;fungi.Bio["rewater"]=.2;
+        var fungi=Case();fungi.Mushroom=true;fungi.Harvest.LimitSubstrate=true;fungi.Fungus.Values["batchKg"]=10;fungi.House["heat"]=fungi.House["cool"]=100;fungi.Bio["outRh"]=98;fungi.Bio["mistRate"]=30;fungi.Bio["blockWater"]=.025;fungi.Bio["rewater"]=.2;
         var engine=new BioClimate(fungi,LayoutResult.Solve(fungi));double prevDry=engine.Harvest.DryKg,prevWater=prevDry*.68/.32;
         var fd=engine.Advance(Start,null,true);double dryFraction=Catalog.Number("bio.fruitDry");
         ok("B5 kuru madde ve su kütlesi ayrı ayrı kapanır",Close(fd.DryKg,prevDry-fd.SubRespired-dryFraction*fd.Harvested)&&Close(fd.WaterKg,prevWater+fd.SubRespired*18/30+fd.Rewatered-fd.SubEvaporated-(1-dryFraction)*fd.Harvested));

@@ -46,6 +46,7 @@ static class FoundationChecks {
         ClimateCatalog.Cities.Add("analytic",new CityClimate{Lat=39.93,Lon=32.86,Mean=uniform,Low=uniform,High=uniform,Radiation=new double[12]});
         try{
             var free=new StudioCase{ModelRevision=7, Mushroom=true,City="analytic"};free.Devices.Clear();
+            free.Harvest.LimitSubstrate=true;free.Fungus.Values["batchKg"]=10;
             free.House["heat"]=free.House["cool"]=free.House["ach"]=free.House["groundU"]=0;free.House["mass"]=30000;
             var volume=LayoutResult.Solve(free);var trace=Energy.RunDay(free,volume,1,new Celsius(20));
             double conductance=free.House["u"]*volume.Envelope/1000,capacity=(1.10*1005*volume.Volume+4180*30000)/3600000;
@@ -68,7 +69,8 @@ static class FoundationChecks {
         var reference=new JavaScriptSerializer().Deserialize<ReferenceSet>(File.ReadAllText(path));
         Rows.Add("\nKaydedilmiş regresyonlar · "+reference.baseline+" · mutlak tolerans "+reference.absoluteTolerance.ToString("G",CultureInfo.InvariantCulture));
         foreach(var v in reference.cases){
-            var s=v.scenario;s.Format=7;s.ModelRevision=7;s.Check();
+            // The v6 reference scenarios used a fixed budget of dry substrate per batch.
+            var s=v.scenario;s.Format=StudioCase.CurrentFormat;s.ModelRevision=7;s.Harvest.LimitSubstrate=true;s.Check();
             var a=LayoutResult.Solve(s);var en=Energy.Run(s,a);var fit=DayFit.EvaluateYear(s,a,en);var h=Harvest.Estimate(s,a,fit);
             double[] expected={v.sites,v.electricDay,v.electricMonth,v.noonC,v.annualScore,v.yearTours,v.seasonLow,v.seasonHigh};
             double[] measured={a.Sites,en.Total,en.Monthly,en.Indoor[48],fit.AnnualMeanScore,h.Year.Events.Count,h.Season.Low,h.Season.High};
@@ -125,6 +127,7 @@ static class FoundationChecks {
         text.AppendLine("Bitkisel verim · su ve besin, ışık, sıcaklık ve CO₂ farklı şekillerde ürün kütlesini sınırlar.");
         text.AppendLine("Mantar · aynı türün iki substratta verdiği ürün ve su tüketimi farklı olabilir.");
         text.AppendLine("8.2 mantar düzeltmesi · BE yayımlanan reçete ve flaş kapsamına bağlandı. Deneydeki başlangıç evresi takvime, Reishi gövdesinin kuru payı su ve kütle dengesine işlendi. Ankara mantar odası ve tartılmış hasatlarıyla bağımsız doğrulama için saha verisi gerekir.");
+        text.AppendLine("8.3 raf kapasitesi · Önceki 10 kg varsayımı değişen rafları çoğu senaryoda boş bırakıyordu. Parti kuru kütlesi dolu kap sayısından hesaplanır. Sabit substrat stoku için ayrı seçim vardır.");
         text.AppendLine("İklim riski · gözlenen hava blokları sıcaklık ve bulutluluğun birlikte değişimini korur. 8.1'de günlük ışınım ve belgelenmiş hasat eşikleri de örneklenir.");
         text.AppendLine("Doğrulama · aynı girişlerde sürüm farkı, tek-girdi duyarlılığı ve bağımsız ölçüm ayrı okunur.");
         foreach(string line in Rows)text.AppendLine(line);

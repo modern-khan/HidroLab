@@ -280,7 +280,7 @@ namespace HidroLab {
             double rhPct=s.Mushroom?s.Fungus.Values["humidity"]:s.Plant.Values["humidity"];
             double esKpa=PhysicsConstants.SaturationKpa(new Celsius(targetT));
             outp.IndoorVpdKpa=Math.Max(0,esKpa*(1.0-Math.Max(0,Math.Min(100,rhPct))/100.0));
-            double mushDryKg=s.Mushroom?Math.Max(0,s.Fungus.Values["batchKg"]):0;
+            double mushDryKg=s.Mushroom?new BatchCapacity(s,a,s.Harvest.For(s).Density).DryKg:0;
             var mProf=s.Mushroom?Mycology.Profiles[s.Fungus.Species]:null;
             bool isFruiting=s.Mushroom && s.Fungus.Stage!="incubation";
             double metabolicKw=s.Mushroom?(mushDryKg*(isFruiting?mProf.RespFruitingWKg:mProf.RespIncubationWKg)*respScale/1000.0):0;

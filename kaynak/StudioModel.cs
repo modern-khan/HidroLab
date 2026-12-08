@@ -74,7 +74,8 @@ namespace HidroLab {
         public static List<Device> Defaults(){return Catalog.View<List<Device>>("devices");}
     }
     public sealed class StudioCase {
-        public int Format=7,Month=1,ModelRevision=8;
+        public const int CurrentFormat=8;
+        public int Format=CurrentFormat,Month=1,ModelRevision=8;
         public bool LightYield=false,SampleThreshold=true;
         public Dictionary<string,Dictionary<string,double>> LightByPlant=new Dictionary<string,Dictionary<string,double>>();
         public Dictionary<string,double> LightParameters(){
@@ -117,7 +118,7 @@ namespace HidroLab {
         public double Target(){return Mushroom?Fungus.Values["air"]:Plant.Values["air"];}
         public void Check(){
             Model.Validate(Plant);
-            if(Format!=7||(ModelRevision!=7&&ModelRevision!=8)||Month<1||Month>12||Harvest==null||Fungus==null||!Mycology.Profiles.ContainsKey(Fungus.Species)||!Mycology.Stages.ContainsKey(Fungus.Stage)||
+            if(Format!=CurrentFormat||(ModelRevision!=7&&ModelRevision!=8)||Month<1||Month>12||Harvest==null||Fungus==null||!Mycology.Profiles.ContainsKey(Fungus.Species)||!Mycology.Stages.ContainsKey(Fungus.Stage)||
                 !Mycology.Systems.ContainsKey(Fungus.System)||!Mycology.Lamps.ContainsKey(Fungus.Lamp)||!Mycology.Substrates.ContainsKey(Fungus.Substrate))
                 throw new InvalidDataException("Sera senaryosunun türü, evresi veya sürümü geçersiz.");
             Harvest.Check();Input.Check(House,Settings.Geometry.Concat(Settings.Climate));Input.Check(Fungus.Values,Settings.Fungi);Input.Check(Bio,Catalog.Inputs("bioInput"));
@@ -171,9 +172,16 @@ namespace HidroLab {
                         }
                     }
                 }
+                if(s.Format==7){s.UseLegacyStockSetting();s.Format=CurrentFormat;}
             }else if(keys.ContainsKey("PlantVals"))s=ImportAttached(keys,js);
             else {s=new StudioCase();s.Plant=Model.Load(path);}
             s.Check();return s;
+        }
+        void UseLegacyStockSetting(){
+            // Earlier files always stored 10 kg, even if the user never opened the stock input.
+            double stock;
+            if(Harvest!=null&&Fungus!=null&&Fungus.Values!=null&&Fungus.Values.TryGetValue("batchKg",out stock))
+                Harvest.LimitSubstrate=stock!=10;
         }
         static StudioCase ImportAttached(Dictionary<string,object> d,JavaScriptSerializer js){
             var s=new StudioCase();var p=s.Plant;var f=s.Fungus;
@@ -187,6 +195,7 @@ namespace HidroLab {
             }
             f.Species=str("MushroomKey")??f.Species;f.Stage=str("MushroomStageKey")??f.Stage;f.System=str("MushroomSystemKey")??f.System;f.Lamp=str("MushroomLampKey")??f.Lamp;
             s.Mushroom=string.Equals(str("Mode"),"mushroom",StringComparison.OrdinalIgnoreCase);
+            s.UseLegacyStockSetting();
             return s;
         }
     }

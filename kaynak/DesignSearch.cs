@@ -103,6 +103,7 @@ namespace HidroLab {
             add("Doluluk",Model.F(a.Harvest.Occupancy),Model.F(b.Harvest.Occupancy),t=>t.Harvest.Occupancy=b.Harvest.Occupancy);
             add("Hasat firesi",Model.F(a.Harvest.Loss),Model.F(b.Harvest.Loss),t=>t.Harvest.Loss=b.Harvest.Loss);
             add("Blok kuru kütlesi",Model.F(a.Harvest.DryPerUnit),Model.F(b.Harvest.DryPerUnit),t=>t.Harvest.DryPerUnit=b.Harvest.DryPerUnit);
+            add("Mantar parti kapasitesi",a.Harvest.LimitSubstrate?"Stokla sınırla":"Rafları doldur",b.Harvest.LimitSubstrate?"Stokla sınırla":"Rafları doldur",t=>t.Harvest.LimitSubstrate=b.Harvest.LimitSubstrate);
             structure("Tür hasat profilleri",a.Harvest.Overrides,b.Harvest.Overrides,t=>t.Harvest.Overrides=b.Harvest.Overrides);
             r.Changes=r.Changes.OrderByDescending(z=>Math.Abs(z.Impact)).ToList();return r;
         }

@@ -42,7 +42,7 @@ namespace HidroLab {
             s=scenario;string key=HarvestPlan.Key(s);baseline=HarvestCatalog.Data.Profiles[key];values=BioCatalog.Values(s);
             if(!s.Mushroom){Plant=BioCatalog.Data.Plants[key];Response=new PlantResponse(s,Plant,layout.Levels>0&&s.Devices.Any(d=>d.Role=="lamp"&&d.Count>0&&d.Watts>0));}
             Harvest=HidroLab.Harvest.Capacity(s,layout,!s.Mushroom&&Response.Optics.Error!=null);
-            long full=values.Density>0?Math.Min(layout.Sites,(long)Math.Floor(layout.Surface*values.Density+1e-8)):layout.Sites;
+            long full=Harvest.Batch.SitesAtDensity;
             Area=full<=0?0:layout.Surface*Harvest.Planted/full;
             Pair=s.Mushroom?BioCatalog.Pair(s):null;
             var allocation=Pair!=null&&Pair.Shares!=null?Pair.Shares:baseline.Shares;
@@ -54,8 +54,6 @@ namespace HidroLab {
                 fruitDry=Pair==null?BioPhysics.FruitDry:Pair.FruitDry??BioPhysics.FruitDry;
                 minimumCycle=BioCatalog.MinimumCycle(s);
                 double m=s.Fungus.Values["subMoisture"]/100;
-                // A pure-water block has zero solids and cannot be allocated dry kg.
-                if(m>=1){Harvest.Planted=0;Harvest.DryKg=Harvest.BatchLow=Harvest.BatchHigh=0;}
                 initialWater=m>=1?0:Harvest.DryKg*m/(1-m);
                 firstUnits=BioCatalog.FirstFungus(s,out incubationDays);
                 gapUnits=values.Interval;

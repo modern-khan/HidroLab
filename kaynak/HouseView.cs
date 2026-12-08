@@ -9,12 +9,15 @@ namespace HidroLab {
     public sealed class HouseView : Control {
         struct P {public double X,Y,Z; public P(double x,double y,double z){X=x;Y=y;Z=z;}}
         sealed class Mark {public int Kind;public PointF[] Points;public Color Fill,Edge;public float Width,Size;public double Depth;}
-        StudioCase scene; LayoutResult layout;double yaw=-1.12,tilt=.43,zoom=1,cs,sn,ct,st,cx,cy,cz;
+        StudioCase scene; LayoutResult layout;long planted;double yaw=-1.12,tilt=.43,zoom=1,cs,sn,ct,st,cx,cy,cz;
         float scale,ox,oy;bool dragging;Point anchor;
         readonly List<Mark> marks=new List<Mark>();
         static readonly Color Metal=Color.FromArgb(103,133,129),Post=Color.FromArgb(81,110,107);
         public HouseView(){DoubleBuffered=true;ResizeRedraw=true;TabStop=true;AccessibleName="Etkileşimli üç boyutlu sera";Cursor=Cursors.Hand;BackColor=Color.FromArgb(232,239,230);}
-        public void ShowScene(StudioCase s,LayoutResult a){scene=s;layout=a;Invalidate();}
+        public void ShowScene(StudioCase s,LayoutResult a){
+            scene=s;layout=a;planted=new BatchCapacity(s,a,BioCatalog.Values(s).Density).Planted;
+            AccessibleDescription=a.Racks+" raf · "+planted+" / "+a.Sites+" yer dolu";Invalidate();
+        }
         public void Preset(int i){yaw=i==1?-Math.PI/2:-1.12;tilt=i==1?Math.PI/2-.015:i==2?.19:.43;zoom=1;Invalidate();}
         protected override void OnMouseDown(MouseEventArgs e){base.OnMouseDown(e);if(e.Button==MouseButtons.Left){Focus();Capture=dragging=true;anchor=e.Location;Cursor=Cursors.SizeAll;}}
         protected override void OnMouseMove(MouseEventArgs e){base.OnMouseMove(e);if(!dragging)return;yaw+=(e.X-anchor.X)*.011;tilt=Math.Max(.10,Math.Min(1.56,tilt+(e.Y-anchor.Y)*.009));anchor=e.Location;Invalidate();}
@@ -123,6 +126,9 @@ namespace HidroLab {
             int rowStep=Math.Max(1,(int)Math.Ceiling(a.Rows/8.0)),bayStep=Math.Max(1,(int)Math.Ceiling(a.Bays/6.0)),tierStep=Math.Max(1,(int)Math.Ceiling(a.Tiers/4.0));
             int laneStep=Math.Max(1,(int)Math.Ceiling(a.Lanes/5.0)),sampleCap=a.Racks*a.Tiers>24?4:10;
             int posStep=Math.Max(1,(int)Math.Ceiling(a.Positions/(double)sampleCap));
+            int samples=SampleCount(a.Rows,rowStep)*SampleCount(a.Bays,bayStep)*SampleCount(a.Tiers,tierStep)*SampleCount(a.Lanes,laneStep)*SampleCount(a.Positions,posStep);
+            long occupiedSamples=a.Sites==0?0:(planted*samples+a.Sites-1)/a.Sites;
+            long remainder=samples/2;
             for(int row=0;row<a.Rows;row+=rowStep)for(int bay=0;bay<a.Bays;bay+=bayStep){
                 double x=a.FirstX+row*(h["rackW"]+h["aisle"]),z=a.FirstZ+bay*(h["rackL"]+h["aisle"]),rw=h["rackW"],rl=h["rackL"];
                 double top=a.Tiers==0?0:h["base"]+(a.Tiers-1)*h["pitch"];
@@ -135,6 +141,8 @@ namespace HidroLab {
                         if(!fungus){var trough=scene.Plant.System=="drip"?Color.FromArgb(145,119,91):scene.Plant.System=="dwc"?Color.FromArgb(114,164,173):Color.FromArgb(221,233,224);
                             for(int j=0;j<strips;j++)Flat(xx-h["lanePitch"]*.30,y+.035,z+j*rl/strips,h["lanePitch"]*.6,rl/strips,trough,Color.FromArgb(110,113,137,134));}
                         for(int pos=0;pos<a.Positions;pos+=posStep){
+                            // Distribute the occupied fraction across the sampled drawing positions.
+                            remainder+=occupiedSamples;if(remainder<samples)continue;remainder-=samples;
                             double zz=z+rl/2+(pos-(a.Positions-1)/2.0)*h["spacing"];
                             float symbol=(float)Math.Max(1,Math.Min(scale*h["plantH"]*.73,scale*h["lanePitch"]*.78));Crop(new P(xx,y+.055,zz),symbol,fungus,row+lane+pos);
                         }
@@ -148,9 +156,10 @@ namespace HidroLab {
                 string tag=Model.F(w)+" × "+Model.F(l)+" m";var size=g.MeasureString(tag,small);
                 Badge(g,tag,small,pine,Width-size.Width-14,10);
                 Badge(g,"Sürükle: döndür   ·   Tekerlek: yakınlaştır",normal,Style.Muted,12,Height-24);
-                if(rowStep>1||bayStep>1||tierStep>1||laneStep>1){string msg="Seyreltilmiş görünüm";Badge(g,msg,normal,Style.Muted,Width-g.MeasureString(msg,normal).Width-10,Height-24);}
+                if(samples<a.Sites){string msg="Seyreltilmiş görünüm";Badge(g,msg,normal,Style.Muted,Width-g.MeasureString(msg,normal).Width-10,Height-24);}
             }
         }
+        static int SampleCount(int count,int step){return (count+step-1)/step;}
     }
     public sealed class TemperatureChart : Control {
         EnergyResult data; double target;

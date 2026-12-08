@@ -1,6 +1,6 @@
 # HidroLab Sera Stüdyosu · Yöntem ve kanıt
 
-Bu belge Model 8.2 ve veri 3.1 ile üretilen sonuçları açıklar. Bir senaryo tek bir serayı, seçilen ürünün partilerini ve sezon başlangıcından sonraki bir yılı kapsar. Üst şeritte açık gün başına ortalama, sezon toplamı ve yıl toplamı elektrik gösterilir. Sezonun son günü hesaba dahildir. Yıl boyu işletme kapalıysa sezon dışındaki günlerin tüketimi sıfırdır.
+Bu belge Model 8.3 ve veri 3.2 ile üretilen sonuçları açıklar. Bir senaryo tek bir serayı, seçilen ürünün partilerini ve sezon başlangıcından sonraki bir yılı kapsar. Üst şeritte açık gün başına ortalama, sezon toplamı ve yıl toplamı elektrik gösterilir. Sezonun son günü hesaba dahildir. Yıl boyu işletme kapalıysa sezon dışındaki günlerin tüketimi sıfırdır.
 
 ## Yerleşim, ışık ve uygunluk
 
@@ -26,6 +26,8 @@ Bitkilerde her adımın iç sıcaklığı üst eşikte kesilir ve taban sıcakl�
 ## Mantar odası ve deney verileri
 
 Biyolojik etkinlik (BE), bir partinin toplam taze mantar kütlesinin başlangıçtaki kuru substrat kütlesine oranının yüzde karşılığıdır. Örneğin 10 kg kuru substrattan 4,942 kg taze ürün %49,42 BE verir. Payda kuru kütle olduğu için BE %100'ü aşabilir. Model bu referans kütlesini flaşlara dağıtır. Sera iklimi, blokta kalan su ve kuru madde gerçekleşebilir miktarı sınırlar. Pazarlanabilir ürün firesi son kütleden bir kez düşülür.
+
+**Raf ve parti kapasitesi.** Fiziksel kap sayısı seraya sığan raf × raf başına kullanılabilir kat × kat başına sığan hat × hat boyunca sığan kap sayısıdır. Yoğunluk sınırı girilmişse toplam raf yüzeyi × kap/m² ayrıca üst sınırdır. Doluluk yüzdesi uygulanır ve tam kap sayısına aşağı yuvarlanır. **Hasat planı → Parti kapasitesi → Rafları doldur** varsayılanında kuru substrat ihtiyacı, dolu kap sayısı × kap başına kuru kg olarak hesaplanır. **Stokla sınırla** seçildiğinde her partide yalnız eldeki kuru stokla doldurulabilen kaplar kullanılır. Karışım, biyolojik etkinlik, solunum ve maliyet hesapları aynı yerleşime dayanır. Bir hasat turu birlikte başlatılan bütün kapların aynı toplamasıdır. Ek raflar tur başına kilogramı artırabilir. Tur sayısı ve mevsimlik ürün, iç iklim ile gelişim süresine de bağlıdır.
 
 | Tür | Uygulamada kullanılan deney sonucu ve kapsamı |
 |---|---|

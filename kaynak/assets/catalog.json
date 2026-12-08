@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "modelVersion": "8.2",
-  "dataVersion": "3.1",
+  "modelVersion": "8.3",
+  "dataVersion": "3.2",
   "sources": {
     "osuph": {
       "title": "Oklahoma State · HLA-6722, Tablo 2",
@@ -526,7 +526,7 @@
       "value": 3,
       "unit": "adet",
       "range": [
-        1,
+        0,
         30
       ],
       "source": "v6",
@@ -539,7 +539,7 @@
       "value": 2,
       "unit": "adet",
       "range": [
-        1,
+        0,
         40
       ],
       "source": "v6",
@@ -604,7 +604,7 @@
       "value": 2,
       "unit": "adet",
       "range": [
-        1,
+        0,
         10
       ],
       "source": "v6",
@@ -1072,13 +1072,13 @@
       "value": 10,
       "unit": "kg",
       "range": [
-        0.01,
+        0,
         100000
       ],
       "source": "v6",
       "year": 2026,
       "uncertainty": null,
-      "name": "Planlanan kuru karışım",
+      "name": "Parti başına kuru stok",
       "step": 0.1
     },
     "fungus.recipeBase": {

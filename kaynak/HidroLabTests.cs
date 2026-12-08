@@ -71,7 +71,7 @@ static class HidroLabTests {
         s.House["uUncertainty"] = 15; s.House["tempUncertainty"] = 1.5;
 
         // 9) Mantar solunum ısısı (evreye bağlı: meyvelendirme 8,5 W/kg > inkübasyon 4,5 W/kg)
-        s.Mushroom = true; s.Fungus.Values["batchKg"] = 100; s.Fungus.Stage = "fruiting";
+        s.Mushroom = true; s.Harvest.LimitSubstrate = true; s.Fungus.Values["batchKg"] = 100; s.Fungus.Stage = "fruiting";
         var enMushF = Energy.Run(s, layout);
         double expF = 100 * (Mycology.Profiles["oyster"].RespFruitingWKg / 1000.0) * 24.0;
         Check("Mantar meyvelendirme solunum ısısı (türe özgü: İstiridye)", Math.Abs(enMushF.MetabolicHeat - expF) < 0.05,
@@ -180,7 +180,7 @@ static class HidroLabTests {
 
         // 20) Mantar RespUncertaintyPct belirsizlik bandına gerçek etkisi (U=0, dT=0 iken bile)
         var sResp = new StudioCase{ModelRevision=7, Mushroom = true, Month = 7 };
-        sResp.Fungus.Values["batchKg"] = 500;
+        sResp.Harvest.LimitSubstrate = true; sResp.Fungus.Values["batchKg"] = 500;
         sResp.House["uUncertainty"] = 0; sResp.House["tempUncertainty"] = 0;
         var enResp = Energy.Run(sResp, LayoutResult.Solve(sResp));
         Check("Mantar RespUncertaintyPct belirsizlik bandını etkiler",

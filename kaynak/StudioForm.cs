@@ -231,13 +231,13 @@ namespace HidroLab {
                                 culture.Wide(apply,35);
                             }
                         }
-                        if(i.Key=="dryWeight")culture.Group("Parti ve hasat");if(i.Key=="batchKg")culture.Group("Kuru karışım hesabı");
+                        if(i.Key=="dryWeight")culture.Group("Parti ve hasat");
+                        if(i.Key=="batchKg"){culture.Group("Kuru karışım hesabı");BatchInputs(culture,"cultureBatch");continue;}
                         var box=culture.Number(i,live[i.Key],v=>{
                             live[i.Key]=v;
                             if(s.ModelRevision==8&&i.Key.StartsWith("recipe"))BindHarvest();
                             LinkedRefresh();
                         });if(i.Key=="air"||i.Key=="distance")targetControls["bio"+i.Key]=box;
-                        if(i.Key=="batchKg")targetControls["cultureBatch"]=box;
                     }
                 }else{
                     culture.Group("Ortam ve ışık");foreach(var k in new[]{"air","humidity","water","ph","ec","hours","distance"}){
@@ -290,7 +290,9 @@ namespace HidroLab {
                 heatTable.Rows.Add("Elektrik","0 kWh");energySummary.Text="Bu ayda işletme günü yok. Takvimi Hasat planı bölümünde değiştirebilirsiniz.";
             }
             if(old>=0 && old<flows.Rows.Count)flows.CurrentCell=flows.Rows[old].Cells[0];
-            RefreshProduction();RefreshBio();RefreshFinance();UpdateBiology(err);status.Text=cty.Name+"  •  "+Ankara.Months[m]+" temsilî günü      |      "+(pathName==null?"Çalışma senaryosu":Path.GetFileName(pathName))+"      |      "+cty.TempSource;
+            RefreshProduction();
+            if(s.Mushroom)planSummary.Text+="\n"+MushroomBatchText(production);
+            RefreshBio();RefreshFinance();UpdateBiology(err);status.Text=cty.Name+"  •  "+Ankara.Months[m]+" temsilî günü      |      "+(pathName==null?"Çalışma senaryosu":Path.GetFileName(pathName))+"      |      "+cty.TempSource;
             if(energy.BioYear!=null){var selected=energy.BioYear.Selected;status.Text=cty.Name+"   ·   "+selected.Date.ToString("dd MMMM yyyy",Model.Culture)+"   ·   "+selected.Stage+"   ·   Model 8";}
         }
         void UpdateBiology(bool error){
@@ -302,7 +304,7 @@ namespace HidroLab {
                     var field=Settings.Fungi.First(x=>x.Key==band.Key);var src=Mycology.Sources[band.Source];bool ok=band.Meets(f.Effective(band.Key));
                     int row=biology.Rows.Add(field.Name,Model.F(f.Effective(band.Key))+" "+field.Unit,band.Display+" "+field.Unit,band.ReferenceOnly?"Deney ayarı":ok?"Aralıkta":"Dışında",src[0]);biology.Rows[row].Tag=src[1];
                 }
-                double basePct=v["recipeBase"],bran=v["recipeBran"],min=v["recipeMin"],batch=v["batchKg"];
+                double basePct=v["recipeBase"],bran=v["recipeBran"],min=v["recipeMin"],batch=production.DryKg;
                 string recipe=Math.Abs(basePct+bran+min-100)>.01?"Karışım paylarının toplamı %100 olmalı.":"Kuru karışım  "+Model.F(batch*basePct/100)+" kg baz + "+Model.F(batch*bran/100)+" kg kepek + "+Model.F(batch*min/100)+" kg mineral.";
                 var scored=b.Where(x=>!x.ReferenceOnly).ToList();
                 bioNote.Text="Ayarların kaynak koşullarıyla uyumu "+f.Score(s.ModelRevision)+" / 100 ("+scored.Count(x=>x.Meets(f.Effective(x.Key)))+" / "+scored.Count+" koşul). "+(s.ModelRevision==8?FungusYieldBasis(s):"Girilen parti BE %"+Model.F(f.BiologicalEfficiency()))+"\n"+recipe+"\n"+(s.ModelRevision==8?BioCatalog.Room(f).Note:profile.Note);
@@ -383,7 +385,9 @@ namespace HidroLab {
                         string n2=s2.Mushroom?Mycology.Profiles[s2.Fungus.Species].Name:Model.Data.plants[s2.Plant.Plant].name;
                         g.Rows.Add("Konum / Ay",ClimateCatalog.For(s.City).Name+" · "+Ankara.Months[s.Month-1],ClimateCatalog.For(s2.City).Name+" · "+Ankara.Months[s2.Month-1],"—");
                         g.Rows.Add("Mod / Tür",(s.Mushroom?"Mantar":"Bitki")+" · "+n1,(s2.Mushroom?"Mantar":"Bitki")+" · "+n2,"—");
-                        g.Rows.Add("Üretim kapasitesi (yer)",layout.Sites.ToString("N0",Model.Culture),lay2.Sites.ToString("N0",Model.Culture),(lay2.Sites-layout.Sites).ToString("+#,##0;-#,##0;0",Model.Culture));
+                        g.Rows.Add("Fiziksel raf yeri",layout.Sites.ToString("N0",Model.Culture),lay2.Sites.ToString("N0",Model.Culture),(lay2.Sites-layout.Sites).ToString("+#,##0;-#,##0;0",Model.Culture));
+                        g.Rows.Add("Partide dolu yer",production.Planted.ToString("N0",Model.Culture),hr2.Planted.ToString("N0",Model.Culture),(hr2.Planted-production.Planted).ToString("+#,##0;-#,##0;0",Model.Culture));
+                        if(s.Mushroom&&s2.Mushroom)g.Rows.Add("Parti kuru substratı (kg)",Model.F(production.DryKg),Model.F(hr2.DryKg),Model.F(hr2.DryKg-production.DryKg));
                         bool comparable=fit!=null&&fit2!=null;
                         g.Rows.Add("Yıllık uyum puanı (0–100)",fit==null?"Ölçüm gerekli":fit.AnnualMeanScore+" / 100",fit2==null?"Ölçüm gerekli":fit2.AnnualMeanScore+" / 100",comparable?(fit2.AnnualMeanScore-fit.AnnualMeanScore).ToString("+0;-0;0"):"—");
                         bool yieldComparable=!production.YieldMissing&&!hr2.YieldMissing;
@@ -415,6 +419,7 @@ namespace HidroLab {
                 sb.AppendLine("<h2>1. Özet Göstergeler</h2><table><tr><th>Ölçüt</th><th>Sonuç</th></tr>");
                 sb.AppendLine("<tr><td>Yıllık uyum puanı (0–100)</td><td>"+(fit==null?"Geçersiz":fit.AnnualMeanScore+" / 100")+"</td></tr>");
                 sb.AppendLine("<tr><td>Sezonluk taze verim ("+s.Harvest.SeasonDays+" gün)</td><td>"+production.YieldText(production.Season.Low,production.Season.High)+"</td></tr>");
+                if(s.Mushroom)sb.AppendLine("<tr><td>Mantar partisi kapasitesi</td><td>"+layout.Racks+" raf × "+layout.Tiers+" kat · "+MushroomBatchText(production)+"</td></tr>");
                 sb.AppendLine("<tr><td>Yıllık hasat planı / toplam verim</td><td>"+(production.MissingFungusBE?production.MissingReason:production.Year.Events.Count+" tur ("+production.Year.Complete+" parti) · "+production.YieldText(production.Year.Low,production.Year.High))+"</td></tr>");
                 sb.AppendLine("<tr><td>Günlük ortalama elektrik ("+electricity.OperatingDays+" açık gün)</td><td>"+Kwh(electricity.AverageOperatingDay.Value)+"</td></tr>");
                 sb.AppendLine("<tr><td>Sezonluk elektrik ("+s.Harvest.SeasonDays+" gün)</td><td>"+Kwh(electricity.Season.Total.Value)+"</td></tr>");
