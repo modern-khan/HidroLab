@@ -16,6 +16,7 @@ namespace HidroLab {
     }
     public sealed class FinancePlan {
         public Dictionary<string,double> Rates=Input.Defaults(Catalog.Inputs("finance"));
+        public bool ItemizedShell=true;
         public string Channel="wholesale";
         public Dictionary<string,MarketQuote> Quotes=new Dictionary<string,MarketQuote>();
         static readonly Dictionary<string,MarketQuote> market=Catalog.View<Dictionary<string,MarketQuote>>("markets");
@@ -40,14 +41,37 @@ namespace HidroLab {
         public double Operating{get{return Power+Water+Fertilizer+Seed+Substrate+Labour+Maintenance+Other;}}
         public double Net{get{return Revenue-Operating-Debt-Renewal;}}
     }
+    public sealed class InvestmentLine {
+        public string Key,Name,Unit;
+        public double Quantity,UnitPrice;
+        public double Amount {get{return Quantity*UnitPrice;}}
+    }
     public sealed class Investment {
-        public double Shell,Racks,Lights,Pumps,Climate,Extra;
-        public double Total {get{return Shell+Racks+Lights+Pumps+Climate+Extra;}}
+        public readonly List<InvestmentLine> Lines=new List<InvestmentLine>();
+        public double Total {get{return Lines.Sum(x=>x.Amount);}}
+        public double Shell {get{return Lines.Where(x=>x.Key=="structure"||x.Key=="cover"||x.Key=="delivery"||x.Key=="shell").Sum(x=>x.Amount);}}
+        double Amount(string key){return Lines.Where(x=>x.Key==key).Sum(x=>x.Amount);}
+        public double Racks {get{return Amount("rack");}}
+        public double Lights {get{return Amount("lamp");}}
+        public double Pumps {get{return Amount("pump");}}
+        public double Climate {get{return Amount("hvac");}}
+        public double Extra {get{return Amount("extra");}}
         public static Investment For(StudioCase s,LayoutResult layout){
             var p=s.Finance.Rates;var equipment=Energy.Equipment(s,layout);
-            return new Investment{Shell=layout.Area*p["shell"],Racks=layout.Surface*p["rack"],Lights=p["lamp"]*equipment.Where(d=>d.Device.Role=="lamp").Sum(d=>1000*d.Kw),
-                Pumps=p["pump"]*equipment.Where(d=>d.Device.Role=="pump"||d.Device.Role=="air").Sum(d=>d.Units),
-                Climate=Math.Max(s.House["heat"],s.House["cool"])*p["hvac"],Extra=p["extra"]};
+            var result=new Investment();
+            Action<string,string,double,string> add=(key,name,quantity,unit)=>result.Lines.Add(new InvestmentLine{Key=key,Name=name,Quantity=quantity,Unit=unit,UnitPrice=p[key]});
+            if(s.Finance.ItemizedShell){
+                add("structure","Sera iskeleti, bağlantılar ve montaj",layout.Area,"m² taban");
+                add("cover","Örtü (duvarlar ve çatı)",layout.Envelope,"m² örtü");
+                add("delivery","Sera nakliyesi",1,"sera");
+            }else add("shell","Sera yapısı ve montaj · toplu teklif",layout.Area,"m² taban");
+            add("rack","Raflar ("+layout.Racks+" raf × "+layout.Tiers+" kat)",layout.Surface,"m² raf");
+            if(!s.Mushroom&&s.Plant.System=="nft")add("nftChannel","NFT kanalı",layout.TotalLength,"m");
+            add("lamp","Kurulu aydınlatma",equipment.Where(d=>d.Device.Role=="lamp").Sum(d=>1000*d.Kw),"W");
+            add("pump","Su ve hava pompaları",equipment.Where(d=>d.Device.Role=="pump"||d.Device.Role=="air").Sum(d=>d.Units),"adet");
+            add("hvac","Isıtma / soğutma kapasitesi",Math.Max(s.House["heat"],s.House["cool"]),"kW");
+            add("extra","Diğer yatırım",1,"proje");
+            return result;
         }
     }
     public sealed class FinanceResult {

@@ -145,6 +145,7 @@ namespace HidroLab {
             if(BioCatalog.HasLocalYield(scenario))return v.MeasuredBE?"ölçülmüş · kullanıcı parti kaydı":"planlama varsayımı · kullanıcı verim aralığı";
             var p=BioCatalog.Pair(scenario);
             if(p==null)return "veri eksik · bu reçeteye ait BE yok";
+            if(!string.IsNullOrEmpty(p.Transfer))return "grup profili · "+p.Transfer;
             if(p.Recipe==null)return "grup profili · aynı substrat, deney reçetesi tam eşleştirilemiyor";
             if(!p.Matches(scenario.Fungus)||scenario.Fungus.System!="bag")return "grup profili · deneyden farklı reçete veya sistem";
             return p.NoGrowth?"ölçülmüş · deneyde gelişme görülmedi":"ölçülmüş · yayımlanmış substrat deneyi";
@@ -154,10 +155,10 @@ namespace HidroLab {
             if(v.MeasuredBE){if(!v.RecordedDry.HasValue)return "Yerel BE için parti tartımını kaydedin.";double dry=v.RecordedDry.Value,fresh=v.RecordedFresh.Value;return "Yerel BE %"+Model.F(100*fresh/dry)+" ("+Model.F(fresh)+" kg taze / "+Model.F(dry)+" kg kuru).";}
             var pair=BioCatalog.Pair(scenario);
             if(!BioCatalog.HasLocalYield(scenario)){
-                if(pair==null)return "Bu reçete ve sistem için BE verisi eksik. Hasat planına parti verisi girebilirsiniz.";
+                if(pair==null)return "Bu reçeteye ait BE bulunamadı. Hasat planından yayımlanmış deneyi seçebilir veya kendi tartımınızı girebilirsiniz.";
                 if(pair.NoGrowth)return "Bu deney reçetesinde misel ve hasat görülmedi. Yerel parti kaydıyla değiştirilebilir.";
             }
-            return EvidenceLabel(scenario)+" · BE %"+Model.F(v.Low)+(v.Low==v.High?"":"–"+Model.F(v.High))+".";
+            return Mycology.Substrates[scenario.Fungus.Substrate]+" · BE %"+Model.F(v.Low)+(v.Low==v.High?"":"–"+Model.F(v.High))+" · "+EvidenceLabel(scenario)+".";
         }
         void ShowBioSources(){
             using(var d=HarvestDialog("Katsayıların dayanağı")){
@@ -190,7 +191,7 @@ namespace HidroLab {
                 Action<ClimateRisk> show=r=>{grid.Rows.Clear();Action<string,double[]> add=(k,v)=>grid.Rows.Add(k,Model.F(v[0]),Model.F(v[1]),Model.F(v[2]));
                     add("Sezon elektriği (kWh)",r.SeasonElectric);add("Yıl elektriği (kWh)",r.Electric);
                     if(r.YieldKnown){add("Sezon taze ürünü (kg)",r.SeasonYield);add("Yıl taze ürünü (kg)",r.YearYield);add("Yılda hasat turu",r.Tours);}
-                    else grid.Rows.Add("Üretim",s.Mushroom?"BE verisi gerekli":"Işık ölçümü gerekli","—","—");if(r.Threshold!=null)add("İlk hasat eşiği (°C·gün)",r.Threshold);if(r.FirstDays!=null)add("İlk hasat günü (hasatlı "+r.YearsWithHarvest+" yıl)",r.FirstDays);statusLabel.Text=r.Years+" sentetik yıl   ·   tohum "+r.Seed;};
+                    else grid.Rows.Add("Üretim",s.Mushroom?production.MissingLabel:"Işık ölçümü gerekli","—","—");if(r.Threshold!=null)add("İlk hasat eşiği (°C·gün)",r.Threshold);if(r.FirstDays!=null)add("İlk hasat günü (hasatlı "+r.YearsWithHarvest+" yıl)",r.FirstDays);statusLabel.Text=r.Years+" sentetik yıl   ·   tohum "+r.Seed;};
                 if(latestRisk!=null)show(latestRisk);
                 run.Click+=async(o,e)=>{
                     active=new CancellationTokenSource();var cancel=active;var token=cancel.Token;int n=(int)years.Value,k=(int)seed.Value;

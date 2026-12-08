@@ -74,7 +74,7 @@ namespace HidroLab {
         public static List<Device> Defaults(){return Catalog.View<List<Device>>("devices");}
     }
     public sealed class StudioCase {
-        public const int CurrentFormat=8;
+        public const int CurrentFormat=9;
         public int Format=CurrentFormat,Month=1,ModelRevision=8;
         public bool LightYield=false,SampleThreshold=true;
         public Dictionary<string,Dictionary<string,double>> LightByPlant=new Dictionary<string,Dictionary<string,double>>();
@@ -172,7 +172,16 @@ namespace HidroLab {
                         }
                     }
                 }
-                if(s.Format==7){s.UseLegacyStockSetting();s.Format=CurrentFormat;}
+                if(s.Format==7){s.UseLegacyStockSetting();s.Format=8;}
+                if(s.Format==8){
+                    if(s.Finance!=null&&s.Finance.Rates!=null){
+                        double quote;
+                        s.Finance.ItemizedShell=s.Finance.Rates.TryGetValue("shell",out quote)&&quote==Catalog.Number("finance.shell");
+                        foreach(var key in new[]{"structure","cover","delivery","nftChannel"})
+                            if(!s.Finance.Rates.ContainsKey(key))s.Finance.Rates.Add(key,Catalog.Number("finance."+key));
+                    }
+                    s.Format=CurrentFormat;
+                }
             }else if(keys.ContainsKey("PlantVals"))s=ImportAttached(keys,js);
             else {s=new StudioCase();s.Plant=Model.Load(path);}
             s.Check();return s;

@@ -130,6 +130,21 @@ namespace HidroLab {
             panel.Group("Ürün takvimi");
             bool fungus=s.Mushroom&&s.ModelRevision==8;
             if(fungus)panel.Note(FungusYieldBasis(s),63);else panel.Note(p.Origin+" • "+p.Method,37);
+            if(fungus&&(v.MeasuredBE&&!v.RecordedDry.HasValue||!BioCatalog.HasLocalYield(s)&&BioCatalog.Pair(s)==null)){
+                string keyTrial=BioCatalog.SuggestedTrial(s.Fungus);var trial=BioCatalog.Data.Pairs[keyTrial];
+                string description=trial.RecipeName??Mycology.Substrates[keyTrial.Split('.')[1]];
+                var apply=Style.Button("Deneyi kullan · "+description);
+                apply.AccessibleName="Yayımlanmış BE verisini kullan";apply.Dock=DockStyle.Fill;
+                apply.Click+=(o,e)=>{BioCatalog.UsePublished(s);BindAll();};panel.Wide(apply,42);
+            }
+            if(fungus&&!v.MeasuredBE&&!BioCatalog.HasLocalYield(s)){
+                var trial=BioCatalog.Pair(s);
+                if(trial!=null){
+                    var publication=Catalog.Data.sources[trial.Source];
+                    var link=new LinkLabel{Text="BE araştırmasını aç · "+publication.year,AccessibleName="Yayımlanmış BE araştırması",Dock=DockStyle.Fill,TextAlign=ContentAlignment.MiddleLeft,Padding=new Padding(4,0,0,0)};
+                    link.LinkClicked+=(o,e)=>OpenLink(publication.url);panel.Wide(link,27);
+                }
+            }
             double incubation;double referenceFirst=s.ModelRevision==8&&s.Mushroom?BioCatalog.FirstFungus(s,out incubation):v.FirstDays;
             if(p.Perennial)panel.Choice("Taçların durumu",new[]{Pair("new","Yeni dikim"),Pair("old","Hasada hazır")},v.Established?"old":"new",x=>{plan.Edit(s).Established=x=="old";BindHarvest();HarvestChanged();});
             if(!(p.Perennial&&v.Established)&&!(s.ModelRevision==8&&!s.Mushroom&&s.ThermalOverrides.ContainsKey(key)))panel.Number(Catalog.InputFor("harvestInput","first",s.ModelRevision==8?"Referans iklimde ilk hasat":null),Math.Round(referenceFirst,MidpointRounding.AwayFromZero),x=>{var changed=plan.Edit(s);changed.FirstDays=(int)x;changed.CustomFirst=true;HarvestChanged();});
@@ -174,7 +189,7 @@ namespace HidroLab {
             if(binding||layout==null)return;production=energy!=null&&energy.BioYear!=null?energy.BioYear.Harvest:Harvest.Estimate(s,layout,fit);var p=s.Harvest;var r=production;
             string key=HarvestPlan.Key(s),name=s.Mushroom?Mycology.Profiles[key].Name:Model.Data.plants[key].name;
             cards[0].Set("Sezonluk verim",r.YieldText(r.Season.Low,r.Season.High));
-            cards[1].Set("Yıllık hasat",r.MissingFungusBE?"BE verisi gerekli":r.Year.Events.Count+" tur · "+r.Year.Complete+" parti");
+            cards[1].Set("Yıllık hasat",r.MissingFungusBE?r.MissingLabel:r.Year.Events.Count+" tur · "+r.Year.Complete+" parti");
             cards[2].Set("Yıllık toplam verim",r.YieldText(r.Year.Low,r.Year.High));
             cards[3].Set("Yıllık uyum puanı",layout.Sites==0?"Yer yok":fit==null?"Geçersiz":fit.AnnualMeanScore+" / 100");
             UpdateElectricity();

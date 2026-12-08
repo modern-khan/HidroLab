@@ -35,7 +35,7 @@ static class DecisionChecks {
         var dated=HarvestCalibration.Fit(Case(),"dikim;ilk_hasat\n2010-03-01;2010-03-10",Token);
         ok("Ölçümsüz parti tarihli dış havayı kullanır",dated.First>0&&dated.Provenance.Contains("10 gün tarihli dış hava"));
         ok("Her tür için dayanak ve her mantar için substrat etiketi",BioCatalog.Data.Plants.Values.All(p=>new[]{"ölçülmüş","grup profili","planlama varsayımı"}.Contains(p.Evidence))&&Mycology.Profiles.Keys.All(k=>{var sh=Case();sh.Mushroom=true;sh.Fungus.Species=k;return StudioForm.EvidenceLabel(sh).Length>5;}));
-        Sensors(ok);Finance(ok);Comparison(ok);
+        Sensors(ok);Finance(ok);Capital(ok);Comparison(ok);
         var file=Path.Combine(Path.GetTempPath(),Guid.NewGuid().ToString("N")+".sera");
         try{s.Finance.Rates["loan"]=37;s.Finance.Quotes["lettuce"]=new MarketQuote{Unit="adet",UnitKg=.19,Low=9,High=11,Source="user"};s.ThermalOverrides["lettuce"]=local;
             StudioCase.Save(file,s);var got=StudioCase.Load(file);ok("Güncel biçim yerel GDD, LUE ve finansmanı geri yükler",got.Format==StudioCase.CurrentFormat&&got.LightYield&&got.LightByPlant["lettuce"]["late"]==1.6&&got.ThermalOverrides["lettuce"].Samples.Length==2&&got.Finance.Rates["loan"]==37&&got.Finance.Quote(got).UnitKg==.19);
@@ -66,11 +66,44 @@ static class DecisionChecks {
         ok("Nemden tahmin biyofizik sözlüğüne yazılır",moisture.Record.Holdout.Rmse<moisture.Record.Before.Rmse);probe.ApplyCalibration(moisture.Record);probe.Check();
         ok("Tanımlanabilirlik veride etkisiz COP’u açıklar",CalibrationEngine.Identifiability(s,series,Token).Contains("heatCOP · bu ölçümde etkisiz"));
     }
+    static void Capital(Action<string,bool> ok){
+        var s=Case();s.House["rows"]=s.House["bays"]=s.House["tiers"]=1;s.Plant.System="nft";
+        Func<Investment> cost=()=>Investment.For(s,LayoutResult.Solve(s));
+        Func<Investment,string,double> amount=(investment,key)=>investment.Lines.Single(x=>x.Key==key).Amount;
+        var one=cost();s.House["rows"]=2;var two=cost();
+        ok("İkinci rafta raf, NFT ve aydınlatma iki katına çıkar",Close(amount(two,"rack"),2*amount(one,"rack"))&&amount(one,"rack")>0&&
+            Close(amount(two,"nftChannel"),2*amount(one,"nftChannel"))&&amount(one,"nftChannel")>0&&Close(amount(two,"lamp"),2*amount(one,"lamp"))&&two.Total>one.Total&&Close(two.Shell,one.Shell));
+        s.House["tiers"]=2;var levels=cost();ok("Ek kat gerçek raf alanı ve kanal metresiyle fiyatlanır",Close(amount(levels,"rack"),2*amount(two,"rack"))&&Close(amount(levels,"nftChannel"),s.Finance.Rates["nftChannel"]*LayoutResult.Solve(s).TotalLength));
+        s.House["length"]+=4;var longer=cost();var p=s.Finance.Rates;
+        ok("Dört metre ek uzunluk taban ve örtü maliyetini artırır, nakliye bir kez yazılır",Close(amount(longer,"structure")-amount(levels,"structure"),4*s.House["width"]*p["structure"])&&amount(longer,"cover")>amount(levels,"cover")&&Close(amount(longer,"delivery"),p["delivery"])&&Close(amount(longer,"rack"),amount(levels,"rack")));
+        s.House["eave"]+=1;var taller=cost();s.House["rise"]+=1;var roof=cost();
+        ok("Saçak yükselince duvarlar, çatı eğimi artınca örtü ayrıca fiyatlanır",Close(taller.Total-longer.Total,2*(s.House["width"]+s.House["length"])*p["cover"],.001)&&roof.Total>taller.Total&&Close(amount(roof,"structure"),amount(taller,"structure")));
+        s.House["rows"]=30;var limited=cost();s.House["rows"]=LayoutResult.Solve(s).Rows;
+        ok("Sığmayan raflar metraja ve yatırıma eklenmez",s.House["rows"]<30&&Close(cost().Total,limited.Total));
+        s.House["rows"]=0;var empty=cost();
+        ok("Rafsız serada raf, kanal ve raf armatürü sıfır, sera bedeli pozitif",amount(empty,"rack")==0&&amount(empty,"nftChannel")==0&&amount(empty,"lamp")==0&&empty.Shell>0);
+        s.House["rows"]=2;s.Plant.System="dwc";var dwc=cost();s.Mushroom=true;var fungal=cost();
+        ok("DWC ve mantarda NFT bedeli yok; mantar rafı ve iklimlendirme fiyatlanır",!dwc.Lines.Any(x=>x.Key=="nftChannel")&&!fungal.Lines.Any(x=>x.Key=="nftChannel")&&amount(fungal,"rack")>0&&amount(fungal,"hvac")>0);
+        s.Harvest.LimitSubstrate=true;s.Fungus.Values["batchKg"]=0;s.Harvest.Occupancy=0;
+        ok("Üretim doluluğu ve stok kurulu yatırımı değiştirmez",Close(fungal.Total,cost().Total));
+        s.Finance.ItemizedShell=false;p["shell"]=1234;var quoted=cost();
+        ok("Toplu taban teklifi örtü, iskelet ve nakliyeyi tek kalemde karşılar",quoted.Lines.Count(x=>new[]{"structure","cover","delivery","shell"}.Contains(x.Key))==1&&Close(quoted.Shell,1234*LayoutResult.Solve(s).Area));
+        var path=Path.Combine(Path.GetTempPath(),Guid.NewGuid().ToString("N")+".sera");
+        try{
+            s.Format=8;foreach(string key in new[]{"structure","cover","delivery","nftChannel"})p.Remove(key);
+            var js=new System.Web.Script.Serialization.JavaScriptSerializer();
+            File.WriteAllText(path,js.Serialize(s));var imported=StudioCase.Load(path);
+            p["shell"]=Catalog.Number("finance.shell");File.WriteAllText(path,js.Serialize(s));var standard=StudioCase.Load(path);
+            ok("Biçim 8 özel taban teklifini korur, standart teklif yeni metraja geçer",!imported.Finance.ItemizedShell&&imported.Finance.Rates["shell"]==1234&&standard.Finance.ItemizedShell&&standard.Finance.Rates["nftChannel"]==315);
+            imported.Finance.Rates["cover"]=428;StudioCase.Save(path,imported);var reload=StudioCase.Load(path);
+            ok("Yeni senaryonun fiyatları ve yöntemi yeniden açılır",!reload.Finance.ItemizedShell&&reload.Finance.Rates["cover"]==428);
+        }finally{if(File.Exists(path))File.Delete(path);}
+    }
     static void Finance(Action<string,bool> ok){
         var s=Case();var y=Year(s);var f=FinanceResult.Calculate(s,y);var p=s.Finance.Rates;var quote=s.Finance.Quote(s);var ms=f.Months;var a=LayoutResult.Solve(s);
         ok("Elektrik gideri sayaç integraliyle aynı, tohum parti başında",Close(ms.Sum(m=>m.Power),y.Electricity.Year.Total.Value*p["electric"],.001)&&Close(ms.Sum(m=>m.Seed),y.Days.Count(d=>d.NewBatch)*p["seed"]*y.Harvest.Planted));
         ok("Adet fiyatından kg; kalite, satış ve girdi kaybı tek uygulanır",Close(ms.Sum(m=>m.Revenue),ms.Sum(m=>m.QualityKg)*(quote.Low+quote.High)/2/quote.UnitKg,.001)&&Close(ms.Sum(m=>m.Kg),(y.Harvest.Year.Low+y.Harvest.Year.High)/2,.001));
-        ok("Amortisman ile nakit ayrımı",Close(f.OperatingProfit-f.AccountingProfit,f.Investment.Total/p["life"],.001)&&Close(ms.Sum(m=>m.Net),f.OperatingProfit,.001)&&Close(f.Investment.Shell,a.Area*p["shell"]));
+        ok("Amortisman ile nakit ayrımı",Close(f.OperatingProfit-f.AccountingProfit,f.Investment.Total/p["life"],.001)&&Close(ms.Sum(m=>m.Net),f.OperatingProfit,.001)&&Close(f.Investment.Shell,a.Area*p["structure"]+a.Envelope*p["cover"]+p["delivery"]));
         p["horizon"]=1;p["loanYears"]=4;p["loan"]=50;p["interest"]=0;p["discount"]=0;
         var credit=FinanceResult.Calculate(s,y);ok("Sıfır faiz ve kısa ufukta borcun kapanışı, özkaynak NPV",Close(credit.Months.Sum(m=>m.Debt),credit.Loan,.001)&&Close(credit.Npv,credit.OperatingProfit-credit.Investment.Total,.001));
         p["horizon"]=2;p["life"]=1;var renewal=FinanceResult.Calculate(s,y);

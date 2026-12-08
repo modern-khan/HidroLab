@@ -128,6 +128,7 @@ static class FoundationChecks {
         text.AppendLine("Mantar · aynı türün iki substratta verdiği ürün ve su tüketimi farklı olabilir.");
         text.AppendLine("8.2 mantar düzeltmesi · BE yayımlanan reçete ve flaş kapsamına bağlandı. Deneydeki başlangıç evresi takvime, Reishi gövdesinin kuru payı su ve kütle dengesine işlendi. Ankara mantar odası ve tartılmış hasatlarıyla bağımsız doğrulama için saha verisi gerekir.");
         text.AppendLine("8.3 raf kapasitesi · Önceki 10 kg varsayımı değişen rafları çoğu senaryoda boş bırakıyordu. Parti kuru kütlesi dolu kap sayısından hesaplanır. Sabit substrat stoku için ayrı seçim vardır.");
+        text.AppendLine("8.4 yatırım ve mantar BE · Çatı yüksekliği ve gerçek NFT uzunluğu maliyeti etkilediği için örtü alanı ile kanallar ayrı fiyatlanır. Tür değişiminde eksik kalan BE için deney reçetesi yüklenir. Özel reçete ile tartım kaydı ayrı tutulur.");
         text.AppendLine("İklim riski · gözlenen hava blokları sıcaklık ve bulutluluğun birlikte değişimini korur. 8.1'de günlük ışınım ve belgelenmiş hasat eşikleri de örneklenir.");
         text.AppendLine("Doğrulama · aynı girişlerde sürüm farkı, tek-girdi duyarlılığı ve bağımsız ölçüm ayrı okunur.");
         foreach(string line in Rows)text.AppendLine(line);

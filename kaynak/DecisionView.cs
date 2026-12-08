@@ -10,7 +10,8 @@ using System.Windows.Forms;
 namespace HidroLab {
     public sealed partial class StudioForm {
         readonly TabPage financePage=new TabPage("Ekonomi");
-        readonly DataGridView financeTotals=Grid("Kalem","Tutar veya sonuç");
+        readonly DataGridView financeTotals=Grid("Kalem","Tutar veya sonuç","Miktar × birim fiyat");
+        readonly TabControl financePages=new TabControl{Dock=DockStyle.Fill};
         readonly DataGridView cashGrid=Grid("Dönem","Satılan kg","Gelir TL","İşletme TL","Borç TL","Yenileme TL","Net nakit TL");
         FinanceRisk latestFinanceRisk;int financeSeed;
         readonly Label financeInfo=Style.Label("",13);
@@ -22,15 +23,20 @@ namespace HidroLab {
             var t=Style.Table(1,3);Style.Row(t,45);Style.Row(t,52);Style.Row(t,-1);financePage.Controls.Add(t);
             var bar=Bar();bar.Controls.Add(Small("Fiyat ve giderler",137,EditFinance));bar.Controls.Add(Small("Kârlılık riski",117,()=>DecisionRuns(false)));
             bar.Controls.Add(Small("Tasarım araması",138,()=>DecisionRuns(true)));bar.Controls.Add(Small("Senaryo kıyası",126,CompareScenariosDialog));t.Controls.Add(bar,0,0);
-            t.Controls.Add(financeInfo,0,1);var pages=new TabControl{Dock=DockStyle.Fill};Page(pages,"Yatırım ve sonuçlar",financeTotals);Page(pages,"Aylık nakit akışı",cashGrid);t.Controls.Add(pages,0,2);
+            t.Controls.Add(financeInfo,0,1);Page(financePages,"Yatırım ve sonuçlar",financeTotals);Page(financePages,"Aylık nakit akışı",cashGrid);t.Controls.Add(financePages,0,2);
         }
+        static string CostBasis(InvestmentLine line){return line.Quantity.ToString("#,##0.##",Model.Culture)+" "+line.Unit+" × "+line.UnitPrice.ToString("#,##0.####",Model.Culture)+" TL/"+line.Unit;}
         void RefreshFinance(){
             latestFinanceRisk=null;financeTotals.Rows.Clear();cashGrid.Rows.Clear();
-            if(energy.BioYear==null){financeInfo.Text="Ekonomi için Biyofizik → Model ayarları üzerinden Model 8 seçin.";return;}
-            var f=FinanceResult.Calculate(s,energy.BioYear);var inv=f.Investment;var q=s.Finance.Quote(s);
+            var f=energy.BioYear==null?null:FinanceResult.Calculate(s,energy.BioYear);
+            var inv=f==null?Investment.For(s,layout):f.Investment;
+            planCapital.Text="Başlangıç yatırımı  "+Amt(inv.Total)+" TL   ·   Maliyet dökümü ›";
+            financeTotals.Rows.Add("Başlangıç yatırımı",Amt(inv.Total)+" TL");
+            foreach(var line in inv.Lines)financeTotals.Rows.Add(line.Name,Amt(line.Amount)+" TL",CostBasis(line));
+            if(f==null){financeInfo.Text="Sera ve ekipman metrajına göre yatırım. İşletme giderleri ve nakit akışı için Model 8 seçin.";return;}
+            var q=s.Finance.Quote(s);
             financeInfo.Text=energy.BioYear.Harvest.YieldMissing?energy.BioYear.Harvest.MissingReason+(q==null?" Satış fiyatı da gerekli.":""):q==null?"Bu ürün için satış fiyatı girin. Yatırım ve giderler aşağıda.":(q.Source=="c.hal"?"12 Kasım 2026 Ankara hal bülteni":"Kullanıcı satış fiyatı")+" · "+Amt(q.Low)+"–"+Amt(q.High)+" TL/"+q.Unit+" · "+s.Finance.Rates["horizon"]+" yıllık sabit satın alma gücüyle hesap";
             Action<string,double> money=(label,n)=>financeTotals.Rows.Add(label,Amt(n)+" TL");
-            money("Başlangıç yatırımı",inv.Total);money("Sera / örtü / montaj",inv.Shell);money("Raflar",inv.Racks);money("Aydınlatma",inv.Lights);money("Pompalar",inv.Pumps);money("İklimlendirme",inv.Climate);money("Diğer yatırım",inv.Extra);
             money("Başlangıç kredisi",f.Loan);money("Başlangıç özkaynağı",inv.Total-f.Loan);
             var ms=f.Months;money("Yıl · elektrik",ms.Sum(m=>m.Power));money("Yıl · su",ms.Sum(m=>m.Water));money("Yıl · gübre",ms.Sum(m=>m.Fertilizer));
             money("Yıl · tohum veya fide",ms.Sum(m=>m.Seed));money("Yıl · substrat",ms.Sum(m=>m.Substrate));money("Yıl · işçilik",ms.Sum(m=>m.Labour));
@@ -40,6 +46,12 @@ namespace HidroLab {
             financeTotals.Rows.Add("Basit geri ödeme",double.IsNaN(f.Payback)?"Dönem içinde karşılanmadı / veri yok":Amt(f.Payback)+" yıl");
             financeTotals.Rows.Add("İşletme başa baş fiyatı",Amt(f.BreakEven)+" TL / birinci kalite eşdeğer kg");
             foreach(var m in f.Projection)cashGrid.Rows.Add(m.Start.ToString("dd.MM.yyyy"),Amt(m.Sold),Amt(m.Revenue),Amt(m.Operating),Amt(m.Debt),Amt(m.Renewal),Amt(m.Net));
+        }
+        void AppendInvestmentReport(System.Text.StringBuilder report){
+            var inv=Investment.For(s,layout);
+            report.Append("<h2>Başlangıç yatırımı</h2><table><tr><th>Kalem</th><th>Miktar × birim fiyat</th><th>Tutar</th></tr>");
+            foreach(var line in inv.Lines)report.Append("<tr><td>").Append(line.Name).Append("</td><td>").Append(CostBasis(line)).Append("</td><td>").Append(Amt(line.Amount)).Append(" TL</td></tr>");
+            report.Append("<tr><th>Toplam</th><td></td><th>").Append(Amt(inv.Total)).Append(" TL</th></tr></table>");
         }
         void AppendFinanceReport(System.Text.StringBuilder report){
             var f=FinanceResult.Calculate(s,energy.BioYear);
@@ -65,12 +77,18 @@ namespace HidroLab {
                 sale.Choice("Satış kanalı",new[]{Pair("wholesale","Toptancı hali"),Pair("direct","Doğrudan satış"),Pair("contract","Sözleşmeli satış")},plan.Channel,x=>plan.Channel=x);
                 var ratesPanel=new Panel();Page(pages,"Maliyet ve finansman",ratesPanel);var rates=new InputPane(ratesPanel);
                 var sources=Grid("Girdi","Kaynak veya varsayım");Page(pages,"Fiyatların dayanağı",sources);
+                var shellFields=new Dictionary<string,NumericUpDown>();
+                Action enableShell=()=>{foreach(var field in shellFields)field.Value.Enabled=field.Key=="shell"?!plan.ItemizedShell:plan.ItemizedShell;};
+                rates.Group("Başlangıç yatırımı");
+                rates.Choice("Sera yapısını fiyatlandır",new[]{Pair("geometry","İskelet, örtü ve nakliye metrajı"),Pair("quote","Taban m² başına toplu teklif")},plan.ItemizedShell?"geometry":"quote",x=>{plan.ItemizedShell=x=="geometry";enableShell();});
                 var refs=new List<string>();foreach(var p in Catalog.Inputs("finance")){
                     var par=Catalog.Data.parameters["finance."+p.Key];bool market=new[]{"quality","second","demand","demandSpread","wholesale","direct","contract"}.Contains(p.Key);
-                    if(p.Key=="shell")rates.Group("Başlangıç yatırımı");if(p.Key=="electric")rates.Group("İşletme");if(p.Key=="horizon")rates.Group("Analiz ve kredi");
-                    (market?sale:rates).Number(p,plan.Rates[p.Key],v=>plan.Rates[p.Key]=v);
+                    if(p.Key=="electric")rates.Group("İşletme");if(p.Key=="horizon")rates.Group("Analiz ve kredi");
+                    var number=(market?sale:rates).Number(p,plan.Rates[p.Key],v=>plan.Rates[p.Key]=v);
+                    if(new[]{"shell","structure","cover","delivery"}.Contains(p.Key))shellFields[p.Key]=number;
                     var cite=Catalog.Data.sources[par.source];sources.Rows.Add(p.Name,cite.title);refs.Add(cite.url);
                 }
+                enableShell();
                 if(original!=null&&original.Source=="c.hal"){sources.Rows.Add("Ürün fiyatı",Catalog.Data.sources["c.hal"].title);refs.Add(Catalog.Data.sources["c.hal"].url);}
                 sources.CellDoubleClick+=(o,e)=>{if(e.RowIndex>=0&&!string.IsNullOrEmpty(refs[e.RowIndex]))OpenLink(refs[e.RowIndex]);};
                 var bar=Bar();var ok=Small("Senaryoya uygula",151);bar.Controls.Add(ok);var note=Style.Label("Kaynaklar Fiyatların dayanağı sekmesindedir.",12);bar.Controls.Add(note);t.Controls.Add(bar,0,1);

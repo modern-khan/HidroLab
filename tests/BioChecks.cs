@@ -60,7 +60,7 @@ static class BioChecks {
             variants.Fungus.Species=species;variants.Fungus.Substrate=sub;var series1=new BioClimate(variants,LayoutResult.Solve(variants));var record=series1.Advance(Start,null,false);
             valid&=record.DryKg>=0&&record.WaterKg>=0&&series1.Harvest.BatchHigh>=series1.Harvest.BatchLow;
         }
-        ok("B normal girişten 25 bitki ve 40 mantar–substrat seçimi",valid);
+        ok("B normal girişten "+Model.Data.plants.Count+" bitki ve "+(Mycology.Profiles.Count*Mycology.Substrates.Count)+" mantar–substrat seçimi",valid);
         var revise=Case();var firstRun=Year(revise);revise.Harvest.Occupancy=0;
         ok("B4 eski uygunluk sonucu yeni bir hasat planını gölgeleyemez",Harvest.Estimate(revise,LayoutResult.Solve(revise),firstRun.Fit).Planted==0);
         var humidified=Case();humidified.Harvest.Occupancy=0;humidified.Bio["mistRate"]=5;humidified.Devices.Add(new Device("humidify","Sisleme",1,200,24,0,20));var mistDay=Year(humidified).Selected;

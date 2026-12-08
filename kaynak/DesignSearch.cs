@@ -57,6 +57,7 @@ namespace HidroLab {
             };
             foreach(var i in Settings.Geometry.Concat(Settings.Climate)) {var k=i.Key;add(i.Name,Model.F(a.House[k]),Model.F(b.House[k]),t=>t.House[k]=b.House[k]);}
             foreach(var i in Catalog.Inputs("bioInput")){var k=i.Key;add(i.Name,Model.F(a.Bio[k]),Model.F(b.Bio[k]),t=>t.Bio[k]=b.Bio[k]);}
+            add("Sera yapısı fiyat yöntemi",a.Finance.ItemizedShell?"Metraj":"Taban teklifi",b.Finance.ItemizedShell?"Metraj":"Taban teklifi",t=>t.Finance.ItemizedShell=b.Finance.ItemizedShell);
             foreach(var i in Catalog.Inputs("finance")){var k=i.Key;add(i.Name,a.Finance.Rates[k].ToString("G9",Model.Culture),b.Finance.Rates[k].ToString("G9",Model.Culture),t=>t.Finance.Rates[k]=b.Finance.Rates[k]);}
             add("İl",a.City,b.City,t=>t.City=b.City);add("Satış kanalı",a.Finance.Channel,b.Finance.Channel,t=>t.Finance.Channel=b.Finance.Channel);
             add("Hidrolik pompa hesabı",a.PumpHydraulic.ToString(),b.PumpHydraulic.ToString(),t=>t.PumpHydraulic=b.PumpHydraulic);

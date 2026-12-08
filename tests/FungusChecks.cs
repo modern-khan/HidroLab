@@ -19,6 +19,7 @@ static class FungusChecks {
     public static void Run(Action<string,bool,string> check){
         Action<string,bool> source=(k,v)=>check("KAYNAK · "+k,v,"");
         Action<string,bool> test=(k,v)=>check("SENTETİK · "+k,v,"");
+        Selection(source,test);
         var cotton=Case("enoki","cotton");var compost=Case("enoki","compost",20);
         source("EN141 Tablo 4 · pamuk, kavak ve kompostun ayrı işlem ortalamaları",
             new[]{"cotton","wood","compost"}.SelectMany(sub=>new[]{0,20}.Select(bran=>BioCatalog.Pair(Case("enoki",sub,bran)).BE[0])).SequenceEqual(new[]{69.27,58.20,6.84,20.18,0,49.42}));
@@ -48,10 +49,11 @@ static class FungusChecks {
         var unknown=Case("enoki","compost",12);unknown.Finance.Quotes["enoki"]=new MarketQuote{Unit="kg",UnitKg=1,Low=50,High=70};
         var empty=Year(unknown);var money=FinanceResult.Calculate(unknown,empty);var risk=ClimateRisk.Calculate(unknown,3,42,CancellationToken.None);
         test("Bilinmeyen reçete eksik kg ve gelir gösterir; iklim, enerji ve giderler hesaplanır",
-            empty.Harvest.MissingFungusBE&&!empty.Harvest.NoGrowth&&empty.Fit!=null&&empty.Harvest.YieldText(0,0)=="BE verisi gerekli"&&
+            empty.Harvest.MissingFungusBE&&!empty.Harvest.NoGrowth&&empty.Fit!=null&&empty.Harvest.YieldText(0,0)=="Deney reçetesi seçin"&&
             double.IsNaN(money.Npv)&&double.IsNaN(money.AnnualOutput)&&money.Months.All(m=>double.IsNaN(m.Revenue))&&money.Months.Sum(m=>m.Power)>0&&!risk.YieldKnown&&risk.SeasonYield==null);
         var pending=compost.Harvest.Edit(compost);pending.MeasuredBE=true;
-        test("Kullanıcı kaydetmeden örnek parti kütleleri ölçüm sayılmaz",Year(compost).Harvest.MissingFungusBE);
+        var waiting=Year(compost).Harvest;
+        test("Kullanıcı kaydetmeden örnek parti kütleleri ölçüm sayılmaz",waiting.MissingFungusBE&&waiting.AwaitingWeighing&&waiting.YieldText(0,0)=="Parti tartımı bekleniyor");
         pending.RecordedDry=10;pending.RecordedFresh=2.5;var local=Year(compost);
         var legacy=Case("enoki","compost",20);legacy.ModelRevision=7;legacy.Harvest.Overrides["enoki"]=pending.Copy();
         var area=LayoutResult.Solve(legacy);var previous=Harvest.Estimate(legacy,area,DayFit.EvaluateYear(legacy,area,Energy.Run(legacy,area)));
@@ -87,6 +89,30 @@ static class FungusChecks {
             test("Yeni dosyada elle seçilen 10 kg stok ile raf seçimi yeniden açılır",ten.Harvest.LimitSubstrate&&Close(Capacity(ten).DryKg,10)&&!racks.Harvest.LimitSubstrate&&Capacity(racks).DryKg>26);
         }finally{if(File.Exists(file))File.Delete(file);}
         RackCapacity(test);
+    }
+    static void Selection(Action<string,bool> source,Action<string,bool> test){
+        var s=Case("enoki","mixed");BioCatalog.UsePublished(s);
+        test("Tanımsız karışım için sunulan deney kaynağı tek seçimde etkinleşir",s.Fungus.Substrate=="cotton"&&BioCatalog.Pair(s).Matches(s.Fungus)&&!Capacity(s).YieldMissing);
+        bool all=true;
+        foreach(string species in Mycology.Profiles.Keys){
+            s.Fungus.Substrate="mixed";s.Fungus.Species=species=="enoki"?"button":"enoki";
+            BioCatalog.SelectSpecies(s,species);var selected=BioCatalog.Pair(s);
+            all&=selected!=null&&selected.BE[0]>0&&!Capacity(s).YieldMissing;
+        }
+        test("Sekiz tür de başka türün verisiz substratından kaynaklı BE tahminine geçer",all);
+        s=Case("enoki","straw",15);s.Fungus.Stage="incubation";BioCatalog.UsePublished(s);var straw=BioCatalog.Pair(s);
+        var rooms=BioCatalog.Room(s.Fungus);s.Fungus.Substrate="wood";var wood=BioCatalog.Pair(s);
+        source("Enoki Tablo 4 · %78/20/2 samanda 129,3 ve talaşta 32,6 BE",straw.Matches(s.Fungus)&&Close(straw.BE[0],129.3)&&Close(wood.BE[0],32.6)&&straw.Source==wood.Source);
+        source("Enoki deneyinin sıcaklıkları ve tek noktalı nem ile havalandırma ayarı",rooms.Source==straw.Source&&rooms.Incubation.First(x=>x.Key=="air").Low==26&&rooms.Fruiting.First(x=>x.Key=="air").High==15&&rooms.Fruiting.Where(x=>x.Key!="air").All(x=>x.ReferenceOnly)&&s.Fungus.Stage=="incubation");
+        var maitake=Case("maitake","cornrice");BioCatalog.ApplyTrial(maitake.Fungus,"maitake.cornrice");
+        source("Maitake Tablo 8 · koçan-pirinç karışımının ilk flaş BE ortalaması ±1 SS",Close(BioCatalog.Values(maitake).Low,43.5)&&Close(BioCatalog.Values(maitake).High,46.32)&&BioCatalog.Values(maitake).Picks==1&&Close(BioCatalog.Pair(maitake).First.Value,68.68));
+        source("Kral istiridye ve aslan yelesi saman deneylerinin ayrı kapsamı",Close(BioCatalog.Pair(Case("king_oyster","straw")).BE[0],76.7)&&BioCatalog.Pair(Case("lions_mane","straw")).BE.SequenceEqual(new[]{39.4,43.5}));
+        source("İstiridye P69 kavak talaşı ve üç flaş pamuk çırçır atığı",Close(BioCatalog.Pair(Case("oyster","wood")).BE[0],33.37)&&Close(BioCatalog.Pair(Case("oyster","cotton")).BE[0],59.96)&&BioCatalog.Pair(Case("oyster","cotton")).Picks==3);
+        var local=Case("enoki","mixed");var v=local.Harvest.Edit(local);v.MeasuredBE=true;v.RecordedDry=10;v.RecordedFresh=3;
+        local.Fungus.Species="oyster";BioCatalog.SelectSpecies(local,"enoki");
+        test("Tür değişimi yerel tartımı ve özgün karışımı korur",local.Fungus.Substrate=="mixed"&&Close(Capacity(local).GrossBatchLow,.3*Capacity(local).DryKg));
+        var fail=Case("enoki","compost");BioCatalog.UsePublished(fail);
+        test("Yayımlanmış sıfır BE pozitif reçeteyle otomatik değiştirilmez",BioCatalog.Pair(fail).NoGrowth&&Capacity(fail).NoGrowth);
     }
     static void RackCapacity(Action<string,bool> test){
         var s=Case("oyster","straw");

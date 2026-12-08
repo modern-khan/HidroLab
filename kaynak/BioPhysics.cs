@@ -13,7 +13,7 @@ namespace HidroLab {
     public sealed class SubstrateProfile {
         public double[] BE,Shares,Recipe;public int? Picks,Interval;
         public double? First,Incubation,Cycle,FruitDry,IncCO2Wet,IncHeatWet;
-        public string Source,Note,RecipeName,Clock,DrySource;public bool NoGrowth;
+        public string Source,Note,RecipeName,Clock,DrySource,RoomKey,Transfer;public bool NoGrowth;
         public bool Matches(FungusCase f){return Recipe!=null&&Math.Abs(Recipe[0]-f.Values["recipeBase"])<.005&&Math.Abs(Recipe[1]-f.Values["recipeBran"])<.005&&Math.Abs(Recipe[2]-f.Values["recipeMin"])<.005;}
     }
     public sealed class MushroomRoom {
@@ -23,6 +23,7 @@ namespace HidroLab {
     public sealed class BioCatalog {
         public Dictionary<string,ThermalProfile> Plants;
         public Dictionary<string,SubstrateProfile> Pairs;
+        public Dictionary<string,string> ReferencePairs;
         public Dictionary<string,MushroomRoom> Rooms;
         public static readonly BioCatalog Data=Read();
         static BioCatalog Read(){
@@ -37,7 +38,7 @@ namespace HidroLab {
             foreach(var entry in c.Pairs){
                 var names=entry.Key.Split('.');var p=entry.Value;
                 if(names.Length<2||names.Length>3||!Mycology.Profiles.ContainsKey(names[0])||!Mycology.Substrates.ContainsKey(names[1])||
-                    !Catalog.Bibliography.ContainsKey(p.Source)||p.BE.Length!=2||p.BE[0]<0||p.BE[1]<p.BE[0]||p.Picks<=0||p.Interval<=0||p.First<=0||p.Cycle<p.First||
+                    !Catalog.Bibliography.ContainsKey(p.Source)||p.RoomKey!=null&&!c.Rooms.ContainsKey(p.RoomKey)||p.BE.Length!=2||p.BE[0]<0||p.BE[1]<p.BE[0]||p.Picks<=0||p.Interval<=0||p.First<=0||p.Cycle<p.First||
                     p.Incubation<0||p.Incubation>p.First||p.FruitDry<=0||p.FruitDry>=1||p.FruitDry.HasValue&&!Catalog.Bibliography.ContainsKey(p.DrySource)||
                     p.NoGrowth&&(p.First.HasValue||p.BE[1]!=0)||p.Clock!=null&&(p.Clock!="ready"&&p.Clock!="filled"||!p.First.HasValue)||
                     p.Clock=="filled"&&(!p.Incubation.HasValue||p.Incubation>=p.First)||p.Cycle.HasValue&&!p.First.HasValue||
@@ -45,6 +46,9 @@ namespace HidroLab {
                     p.Shares!=null&&(p.Shares.Length!=p.Picks||p.Shares.Any(x=>x<0)||Math.Abs(1-p.Shares.Sum())>1e-8))
                     throw new System.IO.InvalidDataException("Mantar–substrat kaydı geçersiz: "+entry.Key);
             }
+            if(c.ReferencePairs==null||!new HashSet<string>(Mycology.Profiles.Keys).SetEquals(c.ReferencePairs.Keys)||
+                c.ReferencePairs.Any(x=>!x.Value.StartsWith(x.Key+".",StringComparison.Ordinal)||!c.Pairs.ContainsKey(x.Value)||c.Pairs[x.Value].BE[0]<=0))
+                throw new System.IO.InvalidDataException("Tür için başvuru deneyi eksik veya geçersiz.");
             if(!Mycology.Profiles.Keys.All(c.Rooms.ContainsKey)||c.Rooms.Values.Any(room=>!Catalog.Bibliography.ContainsKey(room.Source)||
                new[]{room.Incubation,room.Fruiting}.Any(rows=>rows==null||rows.Count(x=>x.Key=="air")!=1||rows.All(x=>x.ReferenceOnly)||
                rows.Select(x=>x.Key).Distinct().Count()!=rows.Count||rows.Any(x=>x.Low>x.High||x.Ceiling&&x.Floor||!Catalog.Bibliography.ContainsKey(x.Source)||!Settings.Fungi.Any(input=>input.Key==x.Key)))))
@@ -53,6 +57,9 @@ namespace HidroLab {
         }
         public static MushroomRoom Room(FungusCase f){
             if(f.Species=="enoki"&&f.System=="bottle")return Data.Rooms["enoki.bottle"];
+            if(f.Species=="enoki"){
+                var p=Pair(f);if(p!=null&&p.RoomKey!=null)return Data.Rooms[p.RoomKey];
+            }
             MushroomRoom room;return Data.Rooms.TryGetValue(f.Species+"."+f.Substrate,out room)?room:Data.Rooms[f.Species];
         }
         public static List<SubstrateProfile> Trials(FungusCase f){
@@ -62,16 +69,49 @@ namespace HidroLab {
             string key=species+"."+substrate;
             return Data.Pairs.Where(x=>x.Key==key||x.Key.StartsWith(key+".",StringComparison.Ordinal)).Select(x=>x.Value).ToList();
         }
-        public static SubstrateProfile Pair(StudioCase s){
-            var trials=Trials(s.Fungus);
-            var exact=trials.FirstOrDefault(p=>p.Matches(s.Fungus));
+        public static SubstrateProfile Pair(StudioCase s){return Pair(s.Fungus);}
+        static SubstrateProfile Pair(FungusCase f){
+            var trials=Trials(f);
+            var exact=trials.FirstOrDefault(p=>p.Matches(f));
             if(exact!=null){
                 // The failed EN141 control was observed in bags. Other systems have no matching failure observation.
-                if(exact.NoGrowth&&s.Fungus.System!="bag")return null;
+                if(exact.NoGrowth&&f.System!="bag")return null;
                 return exact;
             }
             // EN141 treatments on the same base include both crop failure and positive yields.
-            return s.Fungus.Species=="enoki"?null:trials.FirstOrDefault();
+            return f.Species=="enoki"?null:trials.FirstOrDefault();
+        }
+        public static string SuggestedTrial(FungusCase f){
+            string prefix=f.Species+"."+f.Substrate;
+            var match=Pair(f);
+            if(match!=null)return Data.Pairs.First(x=>x.Value==match).Key;
+            var other=Data.Pairs.Where(x=>(x.Key==prefix||x.Key.StartsWith(prefix+".",StringComparison.Ordinal))&&!x.Value.NoGrowth)
+                .OrderBy(x=>x.Key,StringComparer.Ordinal).FirstOrDefault();
+            return other.Key??Data.ReferencePairs[f.Species];
+        }
+        public static void ApplyTrial(FungusCase f,string key){
+            var study=Data.Pairs[key];var parts=key.Split('.');
+            if(parts[0]!=f.Species)throw new ArgumentException("Başvuru deneyi seçili türe ait olmalı.");
+            f.Substrate=parts[1];
+            if(study.Recipe!=null){
+                f.Values["recipeBase"]=study.Recipe[0];f.Values["recipeBran"]=study.Recipe[1];f.Values["recipeMin"]=study.Recipe[2];
+            }
+        }
+        public static void SelectSpecies(StudioCase s,string species){
+            if(s.Fungus.Species==species)return;
+            s.Fungus.Species=species;
+            if(s.ModelRevision!=8||HasLocalYield(s)||s.Harvest.For(s).MeasuredBE||s.Harvest.Overrides.ContainsKey(HarvestPlan.Scope(s)))return;
+            var trial=Pair(s);
+            if(trial==null||trial.Recipe!=null&&!trial.Matches(s.Fungus))
+                ApplyTrial(s.Fungus,SuggestedTrial(s.Fungus));
+        }
+        public static void UsePublished(StudioCase s){
+            ApplyTrial(s.Fungus,SuggestedTrial(s.Fungus));
+            var v=s.Harvest.For(s);
+            if(v.MeasuredBE||HasLocalYield(s)){
+                var change=s.Harvest.Edit(s);var baseline=HarvestCatalog.Data.Profiles[s.Fungus.Species].Values;
+                change.MeasuredBE=change.CustomYield=false;change.Low=baseline.Low;change.High=baseline.High;
+            }
         }
         public static bool HasLocalYield(StudioCase s){
             var v=s.Harvest.For(s);var baseValues=HarvestCatalog.Data.Profiles[s.Fungus.Species].Values;

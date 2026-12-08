@@ -121,15 +121,16 @@ namespace HidroLab {
         public long Sites;
         public long Planted {get{return Batch.Planted;}}
         public double DryKg {get{return Batch.DryKg;}}
-        public bool SuitabilityMissing,MissingFungusBE,NoGrowth;
+        public bool SuitabilityMissing,MissingFungusBE,AwaitingWeighing,NoGrowth;
         public bool YieldMissing {get{return SuitabilityMissing||MissingFungusBE;}}
-        public string MissingReason {get{return MissingFungusBE?"Bu reçete için parti BE değeri veya verim aralığı girin.":"Verim tahmini için ışık ölçümünü düzeltin.";}}
+        public string MissingLabel {get{return AwaitingWeighing?"Parti tartımı bekleniyor":"Deney reçetesi seçin";}}
+        public string MissingReason {get{return !MissingFungusBE?"Verim tahmini için ışık ölçümünü düzeltin.":AwaitingWeighing?"Hasat planında aynı partinin kuru substrat ve taze ürün tartımını kaydedin veya yayımlanmış deneyi seçin.":"Bu reçete için eşleşen BE yok. Hasat planında yayımlanmış deneyi seçin veya kendi parti verinizi girin.";}}
         public double BatchLow,BatchHigh,GrossBatchLow,GrossBatchHigh;
         public DateTime Start,SeasonEnd,YearEnd;
         public HarvestPeriod Season=new HarvestPeriod(),Year=new HarvestPeriod();
         public List<HarvestMonth> Months=new List<HarvestMonth>();
         public string YieldText(double low,double high){
-            return MissingFungusBE?"BE verisi gerekli":SuitabilityMissing?"Ölçüm gerekli":Harvest.Mass(low,high);
+            return MissingFungusBE?MissingLabel:SuitabilityMissing?"Ölçüm gerekli":Harvest.Mass(low,high);
         }
     }
     public static class Harvest {
@@ -146,6 +147,7 @@ namespace HidroLab {
                     var trial=BioCatalog.Pair(s);
                     bool local=BioCatalog.HasLocalYield(s);
                     r.MissingFungusBE=r.Planted>0&&!local&&(trial==null||v.MeasuredBE);
+                    r.AwaitingWeighing=r.MissingFungusBE&&v.MeasuredBE;
                     r.NoGrowth=r.Planted>0&&trial!=null&&trial.NoGrowth&&!local&&!v.MeasuredBE;
                     if(r.MissingFungusBE)low=high=0;
                 }

@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "modelVersion": "8.3",
-  "dataVersion": "3.2",
+  "modelVersion": "8.4",
+  "dataVersion": "3.3",
   "sources": {
     "osuph": {
       "title": "Oklahoma State · HLA-6722, Tablo 2",
@@ -369,7 +369,7 @@
       "year": 2019
     },
     "b.maitake": {
-      "title": "Grifola frondosa · talaş kontrolünde ilk flaş ve gelişim süresi, Tablo 8",
+      "title": "Grifola frondosa (2018) · talaş kontrolü ve mısır koçanı–pirinç samanı reçetesinde ilk flaş, Tablo 8",
       "url": "https://doi.org/10.1186/s13568-018-0565-8",
       "year": 2018
     },
@@ -404,7 +404,7 @@
       "year": 2026
     },
     "c.sera": {
-      "title": "SerProfil 100 m² örnek polikarbon yapı, montaj ve sevk · 677.000 TL / 100 m², KDV hariç",
+      "title": "SerProfil · 8 × 12,5 m sera, yaklaşık 180 m² örtü. Çelik 261.000, aksesuar 96.000, montaj 149.000, levha ve çıta 157.000, nakliye 14.000 TL. Temel ve KDV hariç örnek maliyet.",
       "url": "https://www.polikarbonsera.com/sera-fiyat-hesaplama/",
       "year": 2026
     },
@@ -467,6 +467,31 @@
       "title": "Ege Üniversitesi (2025) · A. bisporus üretim odasında misel ve hasat koşulları",
       "url": "https://doi.org/10.1007/s13399-025-06615-4",
       "year": 2025
+    },
+    "c.nftChannel": {
+      "title": "TorfMix · 80 × 50 mm, 1 m PVC NFT kanalı, 315 TL. Kanal kapakları ayrıca fiyatlanır. 8 Aralık 2026 erişimi.",
+      "url": "https://www.torfmix.com/tr/urun/nft-hidroponik-kanal-pvc-80x50-mm-1-metre",
+      "year": 2026
+    },
+    "b.kingstraw": {
+      "title": "Scientific Reports (2021) · Pleurotus eryngii, buğday samanının BE ve taze ürün sonuçları, Tablo 1",
+      "url": "https://doi.org/10.1038/s41598-021-94038-2",
+      "year": 2021
+    },
+    "b.lionstraw": {
+      "title": "Hassan (2007), Cultivation of the Monkey Head Mushroom in Egypt · buğday samanında üç dönem, Tablo 3",
+      "url": "https://www.aensiweb.com/old/jasr/jasr/2007/1229-1233.pdf#page=4",
+      "year": 2007
+    },
+    "b.pleurotuswaste": {
+      "title": "Philippoussis ve ark. (2000), Potential for the cultivation of exotic mushroom species by exploitation of Mediterranean agricultural wastes · Tablo 1 ve 2",
+      "url": "https://www.fungifun.org/docs/mushrooms/scef2000/scef523%20Potential%20for%20the%20cultivation%20of%20exotic%20mushroom%20species%20by%20exploitation%20of%20Mediterranean%20agricultural%20wastes.pdf",
+      "year": 2000
+    },
+    "b.enokiiraq": {
+      "title": "Abdulrazzaq ve ark. (2017), Iraqi Journal of Agricultural Sciences 48(4) · Flammulina velutipes, kepek katkılı saman ve talaş torbaları, Tablo 4",
+      "url": "https://doi.org/10.36103/ijas.v48i4.370",
+      "year": 2017
     }
   },
   "parameters": {
@@ -14532,7 +14557,7 @@
       "source": "c.sera",
       "year": 2026,
       "uncertainty": null,
-      "name": "Sera yapısı ve montaj",
+      "name": "Sera yapısı · toplu taban teklifi",
       "step": 1
     },
     "finance.rack": {
@@ -17094,6 +17119,344 @@
       "year": 2025,
       "uncertainty": null,
       "name": "Tablo 2, taze gövdenin kuru payı (reçeteden aktarım)"
+    },
+    "finance.structure": {
+      "value": 5060,
+      "unit": "TL/m² taban",
+      "range": [
+        0,
+        10000000
+      ],
+      "source": "c.sera",
+      "year": 2026,
+      "uncertainty": null,
+      "name": "İskelet, bağlantılar ve montaj",
+      "step": 0.01
+    },
+    "finance.cover": {
+      "value": 872.22,
+      "unit": "TL/m² örtü",
+      "range": [
+        0,
+        10000000
+      ],
+      "source": "c.sera",
+      "year": 2026,
+      "uncertainty": null,
+      "name": "Duvar ve çatı örtüsü",
+      "step": 0.01
+    },
+    "finance.delivery": {
+      "value": 14000,
+      "unit": "TL/sera",
+      "range": [
+        0,
+        10000000
+      ],
+      "source": "c.sera",
+      "year": 2026,
+      "uncertainty": null,
+      "name": "Sera nakliyesi",
+      "step": 0.01
+    },
+    "finance.nftChannel": {
+      "value": 315,
+      "unit": "TL/m",
+      "range": [
+        0,
+        10000000
+      ],
+      "source": "c.nftChannel",
+      "year": 2026,
+      "uncertainty": null,
+      "name": "NFT kanal gövdesi",
+      "step": 0.01
+    },
+    "bio.king_oyster.straw.be": {
+      "value": [
+        76.7,
+        76.7
+      ],
+      "unit": "% BE",
+      "range": [
+        0,
+        300
+      ],
+      "source": "b.kingstraw",
+      "year": 2021,
+      "uncertainty": null,
+      "name": "Biyolojik etkinlik"
+    },
+    "bio.king_oyster.straw.recipe": {
+      "value": [
+        100,
+        0,
+        0
+      ],
+      "unit": "% kuru karışım",
+      "range": [
+        0,
+        100
+      ],
+      "source": "b.kingstraw",
+      "year": 2021,
+      "uncertainty": null,
+      "name": "Baz / kepek / mineral"
+    },
+    "bio.lions_mane.straw.be": {
+      "value": [
+        39.4,
+        43.5
+      ],
+      "unit": "% BE",
+      "range": [
+        0,
+        300
+      ],
+      "source": "b.lionstraw",
+      "year": 2007,
+      "uncertainty": null,
+      "name": "Biyolojik etkinlik"
+    },
+    "bio.oyster.wood.be": {
+      "value": [
+        33.37,
+        33.37
+      ],
+      "unit": "% BE",
+      "range": [
+        0,
+        300
+      ],
+      "source": "b.pleurotuswaste",
+      "year": 2000,
+      "uncertainty": null,
+      "name": "Biyolojik etkinlik"
+    },
+    "bio.oyster.cotton.be": {
+      "value": [
+        59.96,
+        59.96
+      ],
+      "unit": "% BE",
+      "range": [
+        0,
+        300
+      ],
+      "source": "b.pleurotuswaste",
+      "year": 2000,
+      "uncertainty": null,
+      "name": "Biyolojik etkinlik"
+    },
+    "bio.oyster.cotton.picks": {
+      "value": 3,
+      "unit": "tur",
+      "range": [
+        1,
+        100
+      ],
+      "source": "b.pleurotuswaste",
+      "year": 2000,
+      "uncertainty": null
+    },
+    "bio.enoki.straw.be": {
+      "value": [
+        129.3,
+        129.3
+      ],
+      "unit": "% BE",
+      "range": [
+        0,
+        300
+      ],
+      "source": "b.enokiiraq",
+      "year": 2017,
+      "uncertainty": null,
+      "name": "Biyolojik etkinlik"
+    },
+    "bio.enoki.straw.recipe": {
+      "value": [
+        78,
+        20,
+        2
+      ],
+      "unit": "% kuru karışım",
+      "range": [
+        0,
+        100
+      ],
+      "source": "b.enokiiraq",
+      "year": 2017,
+      "uncertainty": null,
+      "name": "Baz / kepek / mineral"
+    },
+    "bio.enoki.wood.iraq.be": {
+      "value": [
+        32.6,
+        32.6
+      ],
+      "unit": "% BE",
+      "range": [
+        0,
+        300
+      ],
+      "source": "b.enokiiraq",
+      "year": 2017,
+      "uncertainty": null,
+      "name": "Biyolojik etkinlik"
+    },
+    "bio.enoki.wood.iraq.recipe": {
+      "value": [
+        78,
+        20,
+        2
+      ],
+      "unit": "% kuru karışım",
+      "range": [
+        0,
+        100
+      ],
+      "source": "b.enokiiraq",
+      "year": 2017,
+      "uncertainty": null,
+      "name": "Baz / kepek / mineral"
+    },
+    "bio.maitake.cornrice.be": {
+      "value": [
+        43.5,
+        46.32
+      ],
+      "unit": "% BE",
+      "range": [
+        0,
+        300
+      ],
+      "source": "b.maitake",
+      "year": 2018,
+      "uncertainty": null,
+      "name": "Biyolojik etkinlik"
+    },
+    "bio.maitake.cornrice.recipe": {
+      "value": [
+        75,
+        23,
+        2
+      ],
+      "unit": "% kuru karışım",
+      "range": [
+        0,
+        100
+      ],
+      "source": "b.maitake",
+      "year": 2018,
+      "uncertainty": null,
+      "name": "Baz / kepek / mineral"
+    },
+    "bio.maitake.cornrice.picks": {
+      "value": 1,
+      "unit": "tur",
+      "range": [
+        1,
+        100
+      ],
+      "source": "b.maitake",
+      "year": 2018,
+      "uncertainty": null
+    },
+    "bio.maitake.cornrice.first": {
+      "value": 68.68,
+      "unit": "gün",
+      "range": [
+        1,
+        400
+      ],
+      "source": "b.maitake",
+      "year": 2018,
+      "uncertainty": null
+    },
+    "room.enoki.iraq.inc.air.low": {
+      "value": 26,
+      "unit": "°C",
+      "range": [
+        -20,
+        60
+      ],
+      "source": "b.enokiiraq",
+      "year": 2017,
+      "uncertainty": null,
+      "name": "Hava sıcaklığı"
+    },
+    "room.enoki.iraq.inc.air.high": {
+      "value": 28,
+      "unit": "°C",
+      "range": [
+        -20,
+        60
+      ],
+      "source": "b.enokiiraq",
+      "year": 2017,
+      "uncertainty": null,
+      "name": "Hava sıcaklığı"
+    },
+    "room.enoki.iraq.inc.humidity.low": {
+      "value": 70,
+      "unit": "%",
+      "range": [
+        0,
+        100
+      ],
+      "source": "b.enokiiraq",
+      "year": 2017,
+      "uncertainty": null,
+      "name": "Bağıl nem"
+    },
+    "room.enoki.iraq.fruit.air.low": {
+      "value": 12,
+      "unit": "°C",
+      "range": [
+        -20,
+        60
+      ],
+      "source": "b.enokiiraq",
+      "year": 2017,
+      "uncertainty": null,
+      "name": "Hava sıcaklığı"
+    },
+    "room.enoki.iraq.fruit.air.high": {
+      "value": 15,
+      "unit": "°C",
+      "range": [
+        -20,
+        60
+      ],
+      "source": "b.enokiiraq",
+      "year": 2017,
+      "uncertainty": null,
+      "name": "Hava sıcaklığı"
+    },
+    "room.enoki.iraq.fruit.humidity.low": {
+      "value": 90,
+      "unit": "%",
+      "range": [
+        0,
+        100
+      ],
+      "source": "b.enokiiraq",
+      "year": 2017,
+      "uncertainty": null,
+      "name": "Bağıl nem"
+    },
+    "room.enoki.iraq.fruit.co2.low": {
+      "value": 1000,
+      "unit": "ppm",
+      "range": [
+        0,
+        100000
+      ],
+      "source": "b.enokiiraq",
+      "year": 2017,
+      "uncertainty": null,
+      "name": "Havalandırma için CO₂ ayarı"
     }
   },
   "groups": {
@@ -17234,7 +17597,11 @@
     ],
     "finance": [
       "shell",
+      "structure",
+      "cover",
+      "delivery",
       "rack",
+      "nftChannel",
       "lamp",
       "pump",
       "hvac",
@@ -19300,7 +19667,8 @@
         "wood": "Sert ağaç talaşı",
         "compost": "Kompost / örtü toprağı",
         "mixed": "Diğer karışım",
-        "cotton": "Pamuk çırçır atığı"
+        "cotton": "Pamuk çırçır atığı",
+        "cornrice": "Mısır koçanı + pirinç samanı (39:1)"
       }
     },
     "cities": {
@@ -20422,6 +20790,57 @@
           "First": "@bio.enoki.compost.bran.first",
           "Incubation": "@bio.enoki.compost.bran.incubation",
           "Picks": "@bio.enoki.compost.bran.picks"
+        },
+        "king_oyster.straw": {
+          "Source": "b.kingstraw",
+          "BE": "@bio.king_oyster.straw.be",
+          "Note": "Tablo 1, buğday samanı. 1 kg kuru bazda 767,4 g taze ürün. Bildirilen primordiyum günü ilk hasat tarihi olarak kullanılmaz.",
+          "Recipe": "@bio.king_oyster.straw.recipe",
+          "RecipeName": "Katkısız buğday samanı",
+          "Transfer": "saman deneyi pelet forma aktarılır"
+        },
+        "lions_mane.straw": {
+          "Source": "b.lionstraw",
+          "BE": "@bio.lions_mane.straw.be",
+          "Note": "Tablo 3, buğday samanında üç üretim döneminin BE ortalamaları %39,4, %40,5 ve %43,5. Aralık dönemler arası en küçük ve en büyük değerdir. Çalışmada buğday kepeği, kalsiyum karbonat ve şeker eklenmiştir."
+        },
+        "oyster.wood": {
+          "Source": "b.pleurotuswaste",
+          "BE": "@bio.oyster.wood.be",
+          "Note": "P. ostreatus P69, Tablo 1. Kavak talaşı, %30 buğday kepeği ve kalsiyum karbonat. Verim 124,70 g ve BE %33,37. Diğer sert ağaçlara ve farklı katkı oranlarına aktarım yaklaşık."
+        },
+        "oyster.cotton": {
+          "Source": "b.pleurotuswaste",
+          "BE": "@bio.oyster.cotton.be",
+          "Note": "P. ostreatus P69, Tablo 2, ikinci deneme. Pamuk çırçır atığı ve kepek (90:10), kalsiyum karbonat. Üç flaşın toplamı 213,51 g, BE %59,96.",
+          "Picks": "@bio.oyster.cotton.picks"
+        },
+        "enoki.straw": {
+          "Source": "b.enokiiraq",
+          "BE": "@bio.enoki.straw.be",
+          "Note": "Tablo 4, WSw. Kuru karışım %78 buğday samanı, %20 buğday kepeği, %2 kireç. Torba başına 306,7 g taze ürün ve %129,3 BE, deney ortalaması. Samanın fiziksel formu uygulamadaki peletten farklıdır.",
+          "Recipe": "@bio.enoki.straw.recipe",
+          "RecipeName": "Buğday samanı %78 · kepek %20 · kireç %2",
+          "Transfer": "buğday samanı deneyi pelet forma aktarılır",
+          "RoomKey": "enoki.iraq"
+        },
+        "enoki.wood.iraq": {
+          "Source": "b.enokiiraq",
+          "BE": "@bio.enoki.wood.iraq.be",
+          "Note": "Tablo 4, SDw. Kuru karışım %78 talaş, %20 buğday kepeği, %2 kireç. Torba başına 137,7 g taze ürün ve %32,6 BE. Makale ağaç türünü belirtmez.",
+          "Recipe": "@bio.enoki.wood.iraq.recipe",
+          "RecipeName": "Talaş %78 · kepek %20 · kireç %2",
+          "Transfer": "deneyde talaşın ağaç türü belirtilmemiştir",
+          "RoomKey": "enoki.iraq"
+        },
+        "maitake.cornrice": {
+          "Source": "b.maitake",
+          "BE": "@bio.maitake.cornrice.be",
+          "Note": "Tablo 8, optimize karışım. %73,125 mısır koçanı, %1,875 pirinç samanı, %23 buğday kepeği ve %2 CaCO₃. İlk flaş BE %44,91 ±1,41 (ortalama ±1 SS). Bildirilen gelişim çevrimi 68,68 gündür.",
+          "Recipe": "@bio.maitake.cornrice.recipe",
+          "RecipeName": "Koçan ve pirinç samanı %75 · kepek %23 · kireç %2",
+          "Picks": "@bio.maitake.cornrice.picks",
+          "First": "@bio.maitake.cornrice.first"
         }
       },
       "Rooms": {
@@ -21017,7 +21436,60 @@
               "ReferenceOnly": false
             }
           ]
+        },
+        "enoki.iraq": {
+          "Source": "b.enokiiraq",
+          "Note": "Irak torba deneyi. Misel döneminde 27 ±1 °C ve %70 bağıl nem, meyvelemede 12–15 °C ve %90 bağıl nem. 1.000 ppm CO₂, havalandırmanın devreye girme ayarıdır.",
+          "Incubation": [
+            {
+              "Key": "air",
+              "Source": "b.enokiiraq",
+              "Low": "@room.enoki.iraq.inc.air.low",
+              "High": "@room.enoki.iraq.inc.air.high",
+              "ReferenceOnly": false
+            },
+            {
+              "Key": "humidity",
+              "Source": "b.enokiiraq",
+              "Low": "@room.enoki.iraq.inc.humidity.low",
+              "High": "@room.enoki.iraq.inc.humidity.low",
+              "ReferenceOnly": true
+            }
+          ],
+          "Fruiting": [
+            {
+              "Key": "air",
+              "Source": "b.enokiiraq",
+              "Low": "@room.enoki.iraq.fruit.air.low",
+              "High": "@room.enoki.iraq.fruit.air.high",
+              "ReferenceOnly": false
+            },
+            {
+              "Key": "humidity",
+              "Source": "b.enokiiraq",
+              "Low": "@room.enoki.iraq.fruit.humidity.low",
+              "High": "@room.enoki.iraq.fruit.humidity.low",
+              "ReferenceOnly": true
+            },
+            {
+              "Key": "co2",
+              "Source": "b.enokiiraq",
+              "Low": "@room.enoki.iraq.fruit.co2.low",
+              "High": "@room.enoki.iraq.fruit.co2.low",
+              "ReferenceOnly": true
+            }
+          ]
         }
+      },
+      "ReferencePairs": {
+        "oyster": "oyster.straw",
+        "king_oyster": "king_oyster.wood",
+        "button": "button.compost",
+        "shiitake": "shiitake.wood",
+        "lions_mane": "lions_mane.wood",
+        "maitake": "maitake.wood",
+        "reishi": "reishi.wood",
+        "enoki": "enoki.cotton"
       }
     },
     "markets": {

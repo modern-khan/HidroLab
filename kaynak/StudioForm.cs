@@ -13,6 +13,7 @@ namespace HidroLab {
         readonly TabPage planPage=new TabPage("Sera planı"),harvestPage=new TabPage("Hasat planı"),climatePage=new TabPage("İklim ve enerji"),
             devicePage=new TabPage("Cihazlar"),culturePage=new TabPage("Yetiştirme"),auditPage=new TabPage("İnceleme");
         readonly HouseView scene=new HouseView();readonly TemperatureChart chart=new TemperatureChart();
+        readonly Button planCapital=Style.Button("Başlangıç yatırımı");
         readonly Label planSummary=Style.Label("",14,true),planWarning=Style.Label("",13),energySummary=Style.Label("",13),status=Style.Label("",12),bioNote=Style.Label("",13),cultureHeading=Style.Label("",17,true);
         readonly Panel planFields=new Panel(),climateFields=new Panel(),cultureFields=new Panel();
         readonly DataGridView flows=Grid("Cihaz veya sistem","Adet","Güç / birim","Süre / gün","Elektrik / gün"),
@@ -78,7 +79,7 @@ namespace HidroLab {
             for(int i=0;i<boxes.Length;i++){var b=boxes[i];b.AccessibleName=names[i];b.Dock=DockStyle.Fill;b.Font=Style.Font(14);b.DropDownStyle=ComboBoxStyle.DropDownList;
                 t.Controls.Add(Style.Label(names[i],12,true),i,0);t.Controls.Add(b,i,1);}
             mode.SelectedIndexChanged+=(o,e)=>{if(binding||mode.SelectedValue==null)return;s.Mushroom=(string)mode.SelectedValue=="fungus";BindAll();};
-            species.SelectedIndexChanged+=(o,e)=>{if(binding||species.SelectedValue==null)return;if(s.Mushroom)s.Fungus.Species=(string)species.SelectedValue;else s.Plant.Plant=(string)species.SelectedValue;BindAll();};
+            species.SelectedIndexChanged+=(o,e)=>{if(binding||species.SelectedValue==null)return;if(s.Mushroom)BioCatalog.SelectSpecies(s,(string)species.SelectedValue);else s.Plant.Plant=(string)species.SelectedValue;BindAll();};
             system.SelectedIndexChanged+=(o,e)=>{if(binding||system.SelectedValue==null)return;if(s.Mushroom)s.Fungus.System=(string)system.SelectedValue;else s.Plant.System=(string)system.SelectedValue;BindAll();};
             stage.SelectedIndexChanged+=(o,e)=>{if(binding||!s.Mushroom||stage.SelectedValue==null)return;s.Fungus.Stage=(string)stage.SelectedValue;BindAll();};
             cityBox.SelectedIndexChanged+=(o,e)=>{if(binding||cityBox.SelectedValue==null)return;s.City=(string)cityBox.SelectedValue;RefreshAll();};
@@ -96,9 +97,11 @@ namespace HidroLab {
         }
         void BuildPlan(){
             var split=GridTable(63,37);planPage.Controls.Add(split);
-            var left=Style.Table(1,4);Style.Row(left,40);Style.Row(left,-1);Style.Row(left,76);Style.Row(left,44);left.Padding=new Padding(0,0,8,0);
+            var left=Style.Table(1,5);Style.Row(left,40);Style.Row(left,-1);Style.Row(left,76);Style.Row(left,36);Style.Row(left,44);left.Padding=new Padding(0,0,8,0);
             var b=Bar();b.Controls.Add(Small("İzometrik",86,()=>scene.Preset(0)));b.Controls.Add(Small("Üstten",72,()=>scene.Preset(1)));b.Controls.Add(Small("Yan görünüm",114,()=>scene.Preset(2)));b.Controls.Add(Small("Sıfırla",72,()=>scene.Preset(0)));var hint=Style.Label("  Sürükle: döndür · Tekerlek: yakınlaştır · Home: sıfırla",11);hint.Padding=new Padding(6,8,0,0);b.Controls.Add(hint);left.Controls.Add(b,0,0);
-            scene.Dock=DockStyle.Fill;left.Controls.Add(scene,0,1);planSummary.Padding=planWarning.Padding=new Padding(5,0,3,0);left.Controls.Add(planSummary,0,2);left.Controls.Add(planWarning,0,3);
+            scene.Dock=DockStyle.Fill;left.Controls.Add(scene,0,1);planSummary.Padding=planWarning.Padding=new Padding(5,0,3,0);left.Controls.Add(planSummary,0,2);left.Controls.Add(planWarning,0,4);
+            planCapital.Dock=DockStyle.Fill;planCapital.AccessibleName="Başlangıç yatırımı ve metraj";
+            planCapital.Click+=(o,e)=>{tabs.SelectedTab=financePage;financePages.SelectedIndex=0;};left.Controls.Add(planCapital,0,3);
             var right=Style.Table(1,2);Style.Row(right,36);Style.Row(right,-1);right.Controls.Add(Title("Yerleşim ölçüleri"),0,0);planFields.Dock=DockStyle.Fill;right.Controls.Add(planFields,0,1);
             split.Controls.Add(left,0,0);split.Controls.Add(right,1,0);
         }
@@ -430,7 +433,7 @@ namespace HidroLab {
                 sb.AppendLine("</table>");
                 if(!string.IsNullOrEmpty(sensTxt))sb.AppendLine("<div class='note'>"+sensTxt+"</div>");
                 sb.AppendLine("<h2>2. Varsayımlar, Sınırlar ve Kalibrasyon Uyarısı</h2><div class='note'>Bu çıktılar ön tasarım tahminidir. Saha sıcaklık ve elektrik sayaç kayıtlarıyla kalibre edilmeden yatırım kararı için tek başına kullanılmamalıdır. Uyum puanı (0–100) olasılık veya garanti edilen verim oranı değildir.</div>");
-                AppendBioReport(sb);sb.AppendLine("</body></html>");
+                AppendInvestmentReport(sb);AppendBioReport(sb);sb.AppendLine("</body></html>");
                 File.WriteAllText(sfd.FileName,sb.ToString(),System.Text.Encoding.UTF8);
                 status.Text="Rapor dışa aktarıldı: "+Path.GetFileName(sfd.FileName);
                 try{System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(sfd.FileName){UseShellExecute=true});}catch{}
