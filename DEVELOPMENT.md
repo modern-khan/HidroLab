@@ -9,6 +9,30 @@ Windows Forms uygulaması .NET Framework derleyicisiyle oluşturulur. PowerShell
 
 Sürüm, bilimsel katalogdaki modelVersion ve dataVersion birleşimidir. Derleme şemayı doğrular, kaynakları EXE içine gömer. Testler dağıtılan EXE'ye bağlanır ve aynı dizinde Model-karti.txt oluşturur. Kartta EXE SHA256 özeti yer alır. Yerel commit kancası hazırlanan dosyaların bir kopyasında aynı kontrolleri çalıştırır. Yeni klonda etkinleştirmek için `git config core.hooksPath .githooks` kullanılır. Windows CI tanımı .github/workflows/windows.yml içindedir.
 
+## Windows paketini hazırlama
+
+Derlemeyi ve testleri çalıştırdıktan sonra proje kökünde PowerShell 7 ile aşağıdaki komutu çalıştırın.
+
+```powershell
+./ci/package-windows.ps1
+```
+
+Paketleyici `Windows/<sürüm>/` altındaki EXE sürümünü, test sonuçlarını ve model kartındaki EXE özetini doğrular. `Windows/` dizinine `HidroLab-<sürüm>-Windows.zip` ile ZIP'in özetini içeren `.zip.sha256` dosyasını yazar. ZIP'in kökünde `HidroLab.exe` ve `Model-karti.txt` bulunur. Mevcut ZIP'in özeti yeni arşivle eşleşirse aynı dosya kullanılır. Yerel senaryo ve pilot dosyaları paket kapsamı dışındadır.
+
+## GitHub Releases
+
+İlk yayın için bu Git deposunu GitHub'daki hedef depoya bağlayın. GitHub Desktop'ta **File → Add local repository** ile HidroLab proje klasörünü seçip **Publish repository** adımında hesabı, depo adını ve görünürlüğü belirleyebilirsiniz. [GitHub Desktop ile yerel depoyu yayımlama](https://docs.github.com/en/desktop/adding-and-cloning-repositories/adding-an-existing-project-to-github-using-github-desktop?platform=windows)
+
+Sürüm etiketinin biçimi `v<modelVersion>.<dataVersion>` olur. Örneğin Model 8.4 ve veri 3.3 için etiket `v8.4.3.3` olur. Yeni sürümlerde doğrulanmış commit üzerinde açıklamalı etiket oluşturun. Aşağıdaki örnekte yerel etiket henüz yoksa ilk komutu çalıştırın.
+
+```powershell
+git tag -a v8.4.3.3 -m "HidroLab 8.4.3.3 Windows sürümü"
+git push -u origin main
+git push origin v8.4.3.3
+```
+
+Dal gönderimleri, çekme istekleri ve elle başlatılan iş akışları Windows üzerinde derleme, test ve paketleme yapar. Sürüm etiketi gönderildiğinde katalog ve etiket eşleşirse aynı iş akışının test ettiği ZIP ile SHA-256 dosyası **Releases** bölümüne yüklenir. Yarım kalmış bir taslak aynı etiketin iş akışını yeniden çalıştırarak tamamlanabilir. Yayımlanmış bir sürüm için iki dosyanın varlığı kontrol edilir. Paylaşım için depo adresinin sonuna `/releases/latest` ekleyebilirsiniz. [GitHub sürüm bağlantıları](https://docs.github.com/en/repositories/releasing-projects-on-github/linking-to-releases)
+
 Katalogdaki sayılar birim, aralık, belirsizlik ve kaynakla tanımlıdır. Birincil ölçüm, grup aktarımı ve planlama varsayımını ayırın. Varsayılanları değiştirirken veri sürümünü güncelleyin. Bitki/mantar profillerinin, fiziksel integrallerin, tarih aralıklarının ve dosya geçişlerinin testleri tests altında ve kaynak/HidroLabTests.cs içindedir.
 
 Senaryo biçimi 9, sera metrajı veya toplu taban teklifi seçimini ve birim fiyatları saklar. Eski dosyada standart 6.770 TL/m² korunmuşsa metraj yöntemi etkinleşir. Özel taban fiyatı varsa toplu teklif etkin kalır. Önceki dosyalar bu tutarın katalog fiyatıyla aynı olacak şekilde elle girildiğini ayırt edemez. Biçim 8'den itibaren raf kapasitesi ve sabit stok seçimi saklanır. Biçim 3–7 dosyalarında önceki varsayılan 10 kg raf kapasitesine geçirilir, farklı bir miktar varsa stok sınırı olarak korunur.

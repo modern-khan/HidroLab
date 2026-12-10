@@ -1,5 +1,10 @@
 name: HidroLab Windows
-on: [push, pull_request, workflow_dispatch]
+on:
+  push:
+    branches: ['**']
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
@@ -9,17 +14,72 @@ jobs:
       run:
         shell: pwsh
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - name: Windows uygulamasını derle
         run: ./kaynak/build.ps1
       - name: Dağıtılan EXE ve model kartı
         run: ./kaynak/build_tests.ps1
-      - name: Uygulama ve model kartını sakla
-        if: always()
-        uses: actions/upload-artifact@v4
+      - name: Doğrulanan ZIP ve SHA-256 dosyasını hazırla
+        env:
+          RELEASE_TAG: ${{ github.ref_type == 'tag' && github.ref_name || '' }}
+        run: ./ci/package-windows.ps1 -OutDir build/release -Tag $env:RELEASE_TAG
+      - name: Windows dağıtım dosyalarını sakla
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: HidroLab-Windows
-          path: |
-            Windows/*/HidroLab.exe
-            Windows/*/Model-karti.txt
+          path: build/release/
+          compression-level: 0
           if-no-files-found: error
+  release:
+    needs: verify
+    if: github.event_name == 'push' && github.ref_type == 'tag'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    concurrency:
+      group: hidrolab-release-${{ github.ref }}
+      cancel-in-progress: false
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: HidroLab-Windows
+          path: release
+      - name: Windows paketini GitHub Releases'te yayımla
+        shell: pwsh
+        working-directory: release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $false
+          $tag = $env:GITHUB_REF_NAME
+          $version = $tag.Substring(1)
+          $zip = "HidroLab-$version-Windows.zip"
+          $hash = (Get-FileHash -LiteralPath $zip -Algorithm SHA256).Hash.ToLowerInvariant()
+          if ((Get-Content -Raw -LiteralPath "$zip.sha256").TrimEnd() -cne "$hash  $zip") { throw 'İndirilen ZIP ve SHA-256 eşleşmiyor.' }
+          $state = gh release view $tag --repo $env:GITHUB_REPOSITORY --json isDraft,assets 2>$null
+          if ($LASTEXITCODE -eq 0) {
+            $release = $state | ConvertFrom-Json
+            if (!$release.isDraft) {
+              if ($release.assets.name -cnotcontains $zip -or $release.assets.name -cnotcontains "$zip.sha256") {
+                throw 'Yayımlanmış sürümün ZIP veya SHA-256 dosyası eksik.'
+              }
+              Write-Output "$tag sürümü zaten yayımlanmış."
+              return
+            }
+            gh release upload $tag $zip "$zip.sha256" --repo $env:GITHUB_REPOSITORY --clobber
+            if ($LASTEXITCODE -ne 0) { throw 'Taslağın dosyaları yüklenemedi.' }
+            gh release edit $tag --repo $env:GITHUB_REPOSITORY --draft=false
+          } else {
+            $downloads = "$env:GITHUB_SERVER_URL/$env:GITHUB_REPOSITORY/releases/download/$tag"
+            $notes = @(
+              "[**Windows için HidroLab $version indir (ZIP)**]($downloads/$zip) · [SHA-256]($downloads/$zip.sha256)"
+              'ZIP dosyasını bir klasöre çıkarın ve **HidroLab.exe** dosyasını açın. Paketteki **Model-karti.txt** bu derlemenin test sonuçlarını ve saha doğrulamasının durumunu gösterir.'
+              "[Bu sürümün hesap yöntemleri]($env:GITHUB_SERVER_URL/$env:GITHUB_REPOSITORY/blob/$tag/METHODS.md)"
+            ) -join "`n`n"
+            $file = Join-Path $env:RUNNER_TEMP 'hidrolab-release.md'
+            Set-Content -LiteralPath $file -Value $notes -Encoding utf8NoBOM
+            gh release create $tag $zip "$zip.sha256" --repo $env:GITHUB_REPOSITORY --verify-tag --title "HidroLab $version · Windows" --notes-file $file --generate-notes
+          }
+          if ($LASTEXITCODE -ne 0) { throw 'GitHub sürümü yayımlanamadı.' }

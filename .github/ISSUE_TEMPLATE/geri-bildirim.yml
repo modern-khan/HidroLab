@@ -1,0 +1,25 @@
+name: Hata veya model geri bildirimi
+description: Bir ekran sorununu ya da belirli bir sera senaryosundaki hesap farkını bildirin.
+body:
+  - type: input
+    id: version
+    attributes:
+      label: HidroLab sürümü
+      description: ZIP adındaki veya Model-karti.txt dosyasındaki EXE sürümünü yazın.
+      placeholder: 8.4.3.3
+    validations:
+      required: true
+  - type: textarea
+    id: scenario
+    attributes:
+      label: Senaryo ve adımlar
+      description: Hangi ekranda hangi ayarı değiştirdiniz? Hesapla ilgiliyse şehir, tür, sistem veya substrat ve ilgili sera ölçülerini ekleyin.
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: Beklediğiniz ve gördüğünüz sonuç
+      description: Varsa ölçülen değeri, birimini ve dönemi belirtin. Örneğin kg/parti veya kWh/sezon.
+    validations:
+      required: true
