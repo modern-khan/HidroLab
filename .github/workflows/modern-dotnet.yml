@@ -38,6 +38,7 @@ jobs:
         run: |
           dotnet publish modern/Desktop/HidroLab.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o build/modern/windows
           if ($LASTEXITCODE -ne 0) { throw 'Modern paket derlenemedi.' }
+          Copy-Item -LiteralPath LICENSE,NOTICE.txt,PRE-RELEASE.md -Destination build/modern/windows/
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: HidroLab-Modern-Windows-candidate

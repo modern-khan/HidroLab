@@ -27,6 +27,6 @@
     <Compile Include="JsonCompatibility.cs" />
     <Compile Include="Friends.cs" />
     <EmbeddedResource Include="../../kaynak/assets/*.png;../../kaynak/assets/*.json;../../kaynak/assets/*.gz" LogicalName="%(Filename)%(Extension)" />
-    <EmbeddedResource Include="../../METHODS.md;../../Karsilastirma.txt" LogicalName="%(Filename)%(Extension)" />
+    <EmbeddedResource Include="../../METHODS.md;../../Karsilastirma.txt;../../LICENSE;../../NOTICE.txt" LogicalName="%(Filename)%(Extension)" />
   </ItemGroup>
 </Project>

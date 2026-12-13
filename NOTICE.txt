@@ -1,0 +1,34 @@
+HidroLab Sera Stüdyosu
+Copyright (C) 2026 HidroLab contributors
+
+SPDX-License-Identifier: AGPL-3.0-only
+
+HidroLab is free software: you can redistribute it and/or modify it
+under the terms of the GNU Affero General Public License as published
+by the Free Software Foundation, version 3 of the License.
+
+HidroLab is distributed in the hope that it will be useful, but WITHOUT
+ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
+FITNESS FOR A PARTICULAR PURPOSE. See the GNU Affero General Public
+License for more details.
+
+You should have received a copy of the GNU Affero General Public License
+along with HidroLab. If not, see https://www.gnu.org/licenses/agpl-3.0.html.
+
+The project's original software is offered under AGPL-3.0-only,
+including the original software in the previously published
+v8.5.3.3 and v8.6.3.4-rc.1 releases. Third-party materials and data
+remain subject to their respective rights and terms; this notice
+does not grant rights the project does not hold. Scientific source
+attributions are documented in METHODS.md and the catalog.
+
+Source code and build scripts:
+https://github.com/modern-khan/HidroLab
+
+Corresponding source for released versions is available at the respective tags:
+https://github.com/modern-khan/HidroLab/releases
+https://github.com/modern-khan/HidroLab/tree/v8.5.3.3
+https://github.com/modern-khan/HidroLab/tree/v8.6.3.4-rc.1
+
+Support and contact:
+https://github.com/modern-khan/HidroLab/issues

@@ -48,4 +48,4 @@ Bu sürüm adayı kontrollü kullanıcı testine yöneliktir. Sonuçlar henüz b
 - [ ] HTML raporu, model kartı, hata mesajları.
 - [ ] Sorun bildirirken sürüm, Windows sürümü, tekrar adımları ve anonimleştirilmiş örnek senaryo. Ticari veya kişisel verileri paylaşmayın.
 
-Kaynak ve uygulama üzerinde açık kaynak lisansı verilmiş olduğu varsayılmamalıdır. Depo erişim izinleri korunur.
+HidroLab özgün yazılımı AGPL-3.0-only lisanslıdır. [LICENSE](LICENSE) ve [NOTICE.txt](NOTICE.txt) dosyalarına bakın. Üçüncü taraf hakları saklıdır.

@@ -25,6 +25,10 @@ $hashes = @{
     'HidroLab.exe' = (Get-FileHash -LiteralPath $app -Algorithm SHA256).Hash
     'Model-karti.txt' = (Get-FileHash -LiteralPath $card -Algorithm SHA256).Hash
 }
+$license = (Get-Item -LiteralPath (Join-Path $project 'LICENSE')).FullName
+$notice = (Get-Item -LiteralPath (Join-Path $project 'NOTICE.txt')).FullName
+$hashes['LICENSE'] = (Get-FileHash -LiteralPath $license -Algorithm SHA256).Hash
+$hashes['NOTICE.txt'] = (Get-FileHash -LiteralPath $notice -Algorithm SHA256).Hash
 $lines = Get-Content -Encoding utf8 -LiteralPath $card
 if ([Reflection.AssemblyName]::GetAssemblyName($app).Version -ne $version -or
     $lines -cnotcontains "Model $($catalog.modelVersion) · Veri $($catalog.dataVersion) · EXE $version" -or
@@ -38,7 +42,7 @@ $name = "HidroLab-$($Tag.Substring(1))-Windows.zip"
 $bundle = Join-Path $output $name
 $temp = Join-Path $output ([guid]::NewGuid().ToString('N') + '.zip')
 try {
-    $inputs = @($app, $card)
+    $inputs = @($app, $card, $license, $notice)
     if ($notesPath) {
         $inputs += $notesPath
         $hashes['PRE-RELEASE.md'] = (Get-FileHash -LiteralPath $notesPath -Algorithm SHA256).Hash
