@@ -122,6 +122,7 @@ namespace HidroLab {
                 !Mycology.Systems.ContainsKey(Fungus.System)||!Mycology.Lamps.ContainsKey(Fungus.Lamp)||!Mycology.Substrates.ContainsKey(Fungus.Substrate))
                 throw new InvalidDataException("Sera senaryosunun türü, evresi veya sürümü geçersiz.");
             Harvest.Check();Input.Check(House,Settings.Geometry.Concat(Settings.Climate));Input.Check(Fungus.Values,Settings.Fungi);Input.Check(Bio,Catalog.Inputs("bioInput"));
+            if(Bio["zones"]%1!=0||Bio["dynamicCarbon"]%1!=0||Bio["reservoirEnabled"]%1!=0)throw new InvalidDataException("Bölge sayısı veya model seçimi geçersiz.");
             if(Bio["measuredFae"]!=0&&Bio["measuredFae"]!=1)throw new InvalidDataException("Havalandırma yöntemi geçersiz.");
             if(ThermalOverrides==null||ThermalOverrides.Any(x=>!BioCatalog.Data.Plants.ContainsKey(x.Key)||x.Value==null||
                 !Catalog.Allows("bioTune.base",x.Value.Base)||x.Value.Base>=BioCatalog.Data.Plants[x.Key].Cap||!Catalog.Allows("bioTune.first",x.Value.First)))
@@ -187,6 +188,7 @@ namespace HidroLab {
             // Older scenarios predate annual price-growth assumptions. Preserve their zero-growth behavior.
             if(s.Finance!=null&&s.Finance.Rates!=null)foreach(var key in new[]{"inflation","energyGrowth","productGrowth"})
                 if(!s.Finance.Rates.ContainsKey(key))s.Finance.Rates.Add(key,Catalog.Number("finance."+key));
+            if(s.Bio!=null)foreach(var input in Catalog.Inputs("bioInput"))if(!s.Bio.ContainsKey(input.Key))s.Bio.Add(input.Key,input.Default);
             s.Check();return s;
         }
         void UseLegacyStockSetting(){

@@ -13,6 +13,13 @@ static class BioChecks {
     static BioYear Year(StudioCase s){return BioYear.Calculate(s,LayoutResult.Solve(s));}
     public static void Run(Action<string,bool,string> check,Action<string> log){
         Action<string,bool> ok=(k,v)=>check(k,v,"");
+        var zoneValues=new[]{10.0,20,30};ZoneExchange.Relax(zoneValues,2,.25);
+        ok("Bölge karışımı toplamı korur, farkı azaltır",Close(zoneValues.Sum(),60)&&zoneValues[2]-zoneValues[0]<20);
+        ok("Karbon kinetiği CO₂ ve ışığa yanıt verir, karanlıkta solunum olur",
+            CarbonKinetics.Net(500,800,20,1,12,1.5,20)>CarbonKinetics.Net(500,400,20,1,12,1.5,20)&&CarbonKinetics.Net(0,800,20,1,12,1.5,20)<0);
+        var extended=Case();extended.House["tiers"]=2;extended.Bio["zones"]=2;extended.Bio["dynamicCarbon"]=1;extended.Bio["reservoirEnabled"]=1;
+        var recordExtended=new BioClimate(extended,LayoutResult.Solve(extended)).Advance(Start,null,true);
+        ok("Çok bölgeli model ve tank bilançosu sonlu; element kütlesi kapanır",recordExtended.ZoneTemperature.Length==2&&recordExtended.ZoneTemperature.All(x=>!double.IsNaN(x))&&recordExtended.NutrientMgL.All(x=>x>=0)&&Close(recordExtended.NutrientAddedG,recordExtended.NutrientMassG+recordExtended.NutrientUptakeG+recordExtended.NutrientDischargedG,.001));
         var s=Case();ok("B varsayılanı ve 25 türün katalog bağlantısı",s.ModelRevision==8&&BioCatalog.Data.Plants.Keys.OrderBy(k=>k).SequenceEqual(Model.Data.plants.Keys.OrderBy(k=>k))&&BioCatalog.Data.Plants.Values.All(p=>p.First>0&&p.Cap>p.Base&&p.Lai.Length==3&&p.Rs.Length==3&&p.Impact.ContainsKey("ec")));
         ok("B1 kapalı hacimde su/CO₂ ve saf hava değişiminin analitik çözümü",Close(BioPhysics.Mix(10,4,0,2,3),16)&&Close(BioPhysics.Mix(800,400,2,0,1),400+400*Math.Exp(-2)));
         ok("B1 doygunluk, bağıl nem ve VPD dönüşümleri",Close(BioPhysics.Rh(21,BioPhysics.Vapor(21,67)),67)&&Close(BioPhysics.Vpd(21,BioPhysics.Vapor(21,100)),0));

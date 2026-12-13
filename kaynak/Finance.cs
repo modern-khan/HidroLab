@@ -108,7 +108,8 @@ namespace HidroLab {
                 // Humidification uses plain water; nutrient dosing applies only to solution replacement.
                 double solution=d.Transpired+Math.Max(0,d.Evaporated-d.SubEvaporated);
                 double makeup=solution+d.Misted+d.Rewatered;
-                m.Water+=makeup/1000*p["water"];if(!s.Mushroom)m.Fertilizer+=solution*p["dose"]/1000*p["fert"];
+                if(!s.Mushroom&&d.NutrientMgL!=null){m.Water+=(d.ReservoirWaterL+d.Misted)/1000*p["water"];m.Fertilizer+=d.NutrientAddedG*s.Bio["nutrientProductFactor"]/1000*p["fert"];}
+                else {m.Water+=makeup/1000*p["water"];if(!s.Mushroom)m.Fertilizer+=solution*p["dose"]/1000*p["fert"];}
                 if(d.NewBatch){
                     if(!s.Mushroom)m.Seed+=year.Harvest.Planted*p["seed"];
                     else if(s.Fungus.Values["subMoisture"]<100)m.Substrate+=year.Harvest.DryKg/(1-s.Fungus.Values["subMoisture"]/100)*p["substrate"];

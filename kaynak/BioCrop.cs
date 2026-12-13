@@ -9,6 +9,8 @@ namespace HidroLab {
         public bool Operating;
         public double MeanT,Rh,Co2,Vpd,Gdd,Progress,Lai,LeafResistance,DryKg,WaterKg,Moisture,Response,Fit,AirHours,
             Transpired,Evaporated,Misted,Drained,Condensed,DehumKwh,SubRespired,SubEvaporated,Harvested,Rewatered,AbsorbedMol,LightDryKg,ThermalUnits,FungusDays;public bool NewBatch;
+        public double[] ZoneTemperature,ZoneHumidity,ZoneCo2,NutrientMgL;
+        public double Co2InjectedG,NetCarbonMol,ReservoirWaterL,NutrientAddedG,NutrientUptakeG,NutrientDischargedG,NutrientMassG;
         public ElectricityUse Use;
         public EnergyResult Trace;
     }
@@ -118,7 +120,7 @@ namespace HidroLab {
             if(!Active)day.Response=0;
             if(Active&&!holding){
                 double development=s.Mushroom?day.FungusDays:day.Gdd;
-                Progress+=development;responseSum+=day.Response;photonDry+=day.LightDryKg;exposureDays++;
+                Progress+=development;responseSum+=day.Response;photonDry=Math.Max(0,photonDry+day.LightDryKg);exposureDays++;
                 if(Progress+1e-8>=Threshold||(!s.Mushroom&&baseline.Perennial&&values.Established&&pick==0)){
                     double response=responseSum/exposureDays,share=shares[pick],low=Harvest.GrossBatchLow*share*response,high=Harvest.GrossBatchHigh*share*response;
                     if(!s.Mushroom&&s.LightYield){

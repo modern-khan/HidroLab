@@ -14,6 +14,9 @@ namespace HidroLab {
         readonly double volume,capacity,cover,ground,groundT,target,heatCap,coolCap,copH,copC,targetRh,exteriorRh,exteriorCo2,
             mistRate,dryRate,dryKwh,pressure,ppmToG,openSurface,shift;
         double temperature,vapor,co2;
+        readonly int zones;readonly double[] zoneT,zoneV,zoneC;
+        readonly double exchange,solarBias;readonly bool dynamicCarbon;
+        readonly NutrientLedger nutrients;
         public HarvestResult Harvest {get{return crop.Harvest;}}
         public BioClimate(StudioCase scenario,LayoutResult a):this(scenario,a,scenario.House["start"]){}
         public BioClimate(StudioCase scenario,LayoutResult a,double initialTemperature){
@@ -26,6 +29,10 @@ namespace HidroLab {
             pressure=Catalog.Number("bio.referencePressure")*Math.Pow(1-.0000225577*(s.City=="ankara"?952.5:s.City=="konya"?1030.5:s.City=="izmir"?125.6:50),5.25588);
             ppmToG=pressure*44.01/(8.31446*(BioPhysics.Kelvin+20))/1000;
             temperature=initialTemperature;vapor=BioPhysics.Vapor(temperature,targetRh);co2=s.Mushroom?s.Fungus.Values["co2"]:exteriorCo2;
+            zones=Math.Max(1,Math.Min((int)s.Bio["zones"],Math.Max(1,a.Tiers)));
+            zoneT=Enumerable.Repeat(temperature,zones).ToArray();zoneV=Enumerable.Repeat(vapor,zones).ToArray();zoneC=Enumerable.Repeat(co2,zones).ToArray();
+            exchange=s.Bio["zoneExchange"];solarBias=s.Bio["zoneSolarBias"];dynamicCarbon=!s.Mushroom&&s.Bio["dynamicCarbon"]==1;
+            if(!s.Mushroom&&s.Bio["reservoirEnabled"]==1)nutrients=new NutrientLedger(s);
             for(int m=0;m<12;m++)timetable[m]=BuildMonth(m);
         }
         Slot[] BuildMonth(int m){
@@ -54,7 +61,8 @@ namespace HidroLab {
             return day;
         }
         public BioDay Advance(DateTime date,ObservedWeather weather,bool trace){
-            crop.Begin();var day=new BioDay{Date=date,Operating=true};
+            crop.Begin();var day=new BioDay{Date=date,Operating=true,ZoneTemperature=new double[zones],ZoneHumidity=new double[zones],ZoneCo2=new double[zones]};
+            if(nutrients!=null)nutrients.BeginDay(day);
             if(s.Mushroom&&crop.Active){day.Rewatered=crop.Dry*s.Bio["blockWater"];crop.Water+=day.Rewatered;}
             var en=trace?new EnergyResult{Humidity=new double[97],Carbon=new double[97],Meter=new double[97]}:null;day.Trace=en;
             double heatElectric=0,coolElectric=0,devices=0,respired=0,metabolicHeat=0;var mistKwh=trace?new double[loads.Count]:null;
@@ -69,26 +77,36 @@ namespace HidroLab {
             solarDli*=ratio;
             double efficiency=light["early"]+(light["late"]-light["early"])*(crop.Stage=="Yerleşme"?0:crop.Stage=="Vejetatif gelişim"?.5:1);
             for(int i=0;i<Steps;i++){
-                var x=slots[i];double before=temperature;
+                var x=slots[i];double prior=temperature;double stepHeat=0,stepCool=0,stepPeakH=0,stepPeakC=0,stepRequired=0,stepTransp=0,stepEvap=0,stepDry=0,stepReach=-1,stepToReach=0;
+                if(zones>1){ZoneExchange.Relax(zoneT,exchange,Dt);ZoneExchange.Relax(zoneV,exchange,Dt);ZoneExchange.Relax(zoneC,exchange,Dt);}
+                double nutrientStress=nutrients==null?1:nutrients.Stress,initialDry=crop.Dry,initialWater=crop.Water;
+                for(int z=0;z<zones;z++){
+                double before=zoneT[z],vaporLocal=zoneV[z],co2Local=zoneC[z];
+                double vZone=volume/zones,cZone=capacity/zones,area=crop.Area/zones;
+                double sunWeight=zones==1?1:1+solarBias*(2.0*z/(zones-1)-1);
+                double solarWeight=sunWeight/zones;
                 double outside=(weather==null?x.Outside:weather.Outside(x.Phase))+shift;
                 double outsideVapor=weather==null?BioPhysics.Vapor(outside,exteriorRh):
                     Math.Min(BioPhysics.Vapor(outside,100),BioPhysics.Sat(weather.Dew)*1000/(BioPhysics.Rv*(BioPhysics.Kelvin+outside)));
-                double ach=x.Vent/volume,vpd=BioPhysics.Vpd(before,vapor);
-                double leafFlux=lampPpfd*x.LampOn+solarDli*1000000*x.SunFraction/(Dt*3600);
-                if(!s.Mushroom&&s.Plant.Lamp=="day")leafFlux=solarDli*1000000*x.SunFraction/(Dt*3600);
-                double transp=0,evap=openSurface*BioPhysics.SurfaceFlux*vpd,sourceCo2=0,metabolic=0;
+                double ach=x.Vent/volume,vpd=BioPhysics.Vpd(before,vaporLocal);
+                double leafFlux=lampPpfd*x.LampOn+solarDli*sunWeight*1000000*x.SunFraction/(Dt*3600);
+                if(!s.Mushroom&&s.Plant.Lamp=="day")leafFlux=solarDli*sunWeight*1000000*x.SunFraction/(Dt*3600);
+                double transp=0,evap=openSurface/zones*BioPhysics.SurfaceFlux*vpd,sourceCo2=0,metabolic=0,netAssim=0;
                 if(crop.Active&&!s.Mushroom){
                     double radiation=leafFlux/BioPhysics.PhotonConversion*interception;
                     double stomata=crop.Rs*(1+(BioPhysics.DarkRs-1)/(1+leafFlux/40));
-                    transp=BioPhysics.Transpiration(before,vpd,radiation,crop.Lai,stomata,BioPhysics.Ra,pressure)*crop.Area;
-                    double assimilation=BioPhysics.Assim*leafFlux/(leafFlux+180)*Math.Max(0,co2-50)/(co2+BioPhysics.CO2Half)-BioPhysics.DarkResp;
-                    sourceCo2=-assimilation*crop.Area*interception*44.01*3600/1000000;
-                    sourceCo2=Math.Max(-Math.Max(0,co2-40)*ppmToG*volume/Dt,sourceCo2);
+                    if(dynamicCarbon)stomata*=1+vpd/s.Bio["photoVpdHalf"];
+                    transp=BioPhysics.Transpiration(before,vpd,radiation,crop.Lai,stomata,BioPhysics.Ra,pressure)*area;
+                    double assimilation=dynamicCarbon?CarbonKinetics.Net(leafFlux,co2Local,before,vpd,s.Bio["photoAmax"],s.Bio["photoVpdHalf"],crop.Plant.Reference):
+                        BioPhysics.Assim*leafFlux/(leafFlux+180)*Math.Max(0,co2Local-50)/(co2Local+BioPhysics.CO2Half)-BioPhysics.DarkResp;
+                    sourceCo2=-assimilation*area*interception*44.01*3600/1000000;
+                    sourceCo2=Math.Max(-Math.Max(0,co2Local-40)*ppmToG*vZone/Dt,sourceCo2);
+                    netAssim=-sourceCo2*Dt/44.01; // mol net carbon fixation in this zone
                 }else if(crop.Active){
-                    double factor=crop.RespFactor(before)*s.RespirationScale,dry=crop.Dry;
+                    double factor=crop.RespFactor(before)*s.RespirationScale,dry=Math.Min(crop.Dry,initialDry/zones);
                     double coefficient=crop.Incubating?crop.Fungus.Co2IncubationGKgH:crop.Fungus.Co2FruitingGKgH;
                     sourceCo2=Math.Min(dry*factor*coefficient,dry*1000*44/30/Dt);
-                    double wetMass=dry+crop.Water;
+                    double wetMass=dry+initialWater/zones;
                     if(crop.Incubating&&crop.Pair!=null&&crop.Pair.IncCO2Wet.HasValue)
                         sourceCo2=Math.Min(wetMass*crop.Pair.IncCO2Wet.Value*factor/Math.Pow(BioPhysics.Q10,.1),dry*1000*44/30/Dt);
                     double oxidized=sourceCo2*Dt/1000*30/44;
@@ -96,62 +114,86 @@ namespace HidroLab {
                     metabolic=dry*factor*(crop.Incubating?crop.Fungus.RespIncubationWKg:crop.Fungus.RespFruitingWKg)/1000;
                     if(crop.Incubating&&crop.Pair!=null&&crop.Pair.IncHeatWet.HasValue)
                         metabolic=wetMass*crop.Pair.IncHeatWet.Value*factor/Math.Pow(BioPhysics.Q10,.1)/1000;
-                    double subEvap=Math.Min(crop.Water/Dt,dry*BioPhysics.FungusEvap*vpd*Math.Min(1,crop.Moisture/BioPhysics.DryHalf));
+                    double subEvap=Math.Min(Math.Min(crop.Water,initialWater/zones)/Dt,dry*BioPhysics.FungusEvap*vpd*Math.Min(1,crop.Moisture/BioPhysics.DryHalf));
                     crop.Water-=subEvap*Dt;day.SubEvaporated+=subEvap*Dt;evap+=subEvap;
                     respired+=sourceCo2*Dt;metabolicHeat+=metabolic*Dt;
                 }
-                double nextV=BioPhysics.Mix(vapor,outsideVapor,ach,(transp+evap)/volume,Dt);
+                double nextV=BioPhysics.Mix(vaporLocal,outsideVapor,ach,(transp+evap)/vZone,Dt);
                 double retention=ach<1e-8?Dt:(1-Math.Exp(-ach*Dt))/ach;
                 double desired=BioPhysics.Vapor(before,targetRh);
-                double mist=Math.Min(x.MistUnits*mistRate,Math.Max(0,(desired-nextV)*volume/retention));
-                double remove=Math.Min(dryRate,Math.Max(0,(nextV-desired)*volume/retention));
-                nextV=Math.Max(0,nextV+(mist-remove)*retention/volume);
-                double duty=x.MistUnits*mistRate>0?mist/(x.MistUnits*mistRate):0;
-                double appliance=x.Power+x.MistPower*duty+remove*dryKwh;
-                double exterior=cover+PhysicsConstants.AirDensity*PhysicsConstants.AirCp*x.Vent/3600000,h=exterior+ground;
-                double gain=exterior*outside+ground*groundT+x.Solar*ratio+x.EquipmentHeat+x.MistHeat*duty+metabolic
+                double mist=Math.Min(x.MistUnits*mistRate/zones,Math.Max(0,(desired-nextV)*vZone/retention));
+                double remove=Math.Min(dryRate/zones,Math.Max(0,(nextV-desired)*vZone/retention));
+                nextV=Math.Max(0,nextV+(mist-remove)*retention/vZone);
+                double duty=x.MistUnits*mistRate>0?mist*zones/(x.MistUnits*mistRate):0;
+                double appliance=(x.Power+x.MistPower*duty)/zones+remove*dryKwh;
+                double exterior=(cover+PhysicsConstants.AirDensity*PhysicsConstants.AirCp*x.Vent/3600000)/zones;
+                double groundZone=z==0?ground:0,h=exterior+groundZone;
+                double gain=exterior*outside+groundZone*groundT+x.Solar*ratio*solarWeight+(x.EquipmentHeat+x.MistHeat*duty)/zones+metabolic
                     -(transp+evap+mist-remove)*BioPhysics.Lambda+remove*dryKwh;
-                var thermal=BioPhysics.HeatStep(before,target,h,gain,capacity,heatCap,coolCap,Dt);
+                var thermal=BioPhysics.HeatStep(before,target,h,gain,cZone,heatCap/zones,coolCap/zones,Dt);
                 // Condensate releases its latent heat indoors. Solve saturation and the thermostat together.
-                double condensed=0,excess=(nextV-BioPhysics.Vapor(thermal.End,100))*volume;
+                double condensed=0,excess=(nextV-BioPhysics.Vapor(thermal.End,100))*vZone;
                 if(excess>1e-9){
                     double lo=0,hi=excess;
                     for(int k=0;k<15;k++){
                         double mid=(lo+hi)/2;
-                        var trial=BioPhysics.HeatStep(before,target,h,gain+mid*BioPhysics.Lambda/Dt,capacity,heatCap,coolCap,Dt);
-                        if(nextV-mid/volume>BioPhysics.Vapor(trial.End,100))lo=mid;else hi=mid;
+                        var trial=BioPhysics.HeatStep(before,target,h,gain+mid*BioPhysics.Lambda/Dt,cZone,heatCap/zones,coolCap/zones,Dt);
+                        if(nextV-mid/vZone>BioPhysics.Vapor(trial.End,100))lo=mid;else hi=mid;
                     }
-                    condensed=hi;nextV-=condensed/volume;gain+=condensed*BioPhysics.Lambda/Dt;
-                    thermal=BioPhysics.HeatStep(before,target,h,gain,capacity,heatCap,coolCap,Dt);
+                    condensed=hi;nextV-=condensed/vZone;gain+=condensed*BioPhysics.Lambda/Dt;
+                    thermal=BioPhysics.HeatStep(before,target,h,gain,cZone,heatCap/zones,coolCap/zones,Dt);
                 }
-                co2=Math.Max(0,BioPhysics.Mix(co2,exteriorCo2,ach,sourceCo2/(ppmToG*volume),Dt));
-                temperature=thermal.End;vapor=nextV;
-                double t=(before+temperature)/2,rh=BioPhysics.Rh(temperature,vapor);
-                day.MeanT+=t/Steps;day.Rh+=rh/Steps;day.Co2+=co2/Steps;day.Vpd+=BioPhysics.Vpd(temperature,vapor)/Steps;
-                if(!s.Mushroom){double units=BioPhysics.DegreeDay(t,crop.BaseTemperature,crop.Plant.Cap)/Steps;day.ThermalUnits+=units;if(crop.Active)day.Gdd+=units;day.Response+=crop.Response.Growth(t,rh,co2)/Steps;
-                    if(crop.Active&&s.LightYield){double mol=leafFlux*interception*crop.Area*Dt*.0036;day.AbsorbedMol+=mol;day.LightDryKg+=mol*efficiency*crop.Response.Growth(t,rh,co2,false)/1000;}day.Fit+=crop.Response.Fit(t,rh)/Steps;}
+                double injection=0;
+                if(dynamicCarbon&&crop.Active&&leafFlux>0){
+                    double baseCo2=BioPhysics.Mix(co2Local,exteriorCo2,ach,sourceCo2/(ppmToG*vZone),Dt);
+                    injection=Math.Min(s.Bio["co2Injection"]/zones,Math.Max(0,(s.Bio["co2Target"]-baseCo2)*ppmToG*vZone/retention));
+                }
+                co2Local=Math.Max(0,BioPhysics.Mix(co2Local,exteriorCo2,ach,(sourceCo2+injection)/(ppmToG*vZone),Dt));
+                day.Co2InjectedG+=injection*Dt;day.NetCarbonMol+=netAssim;
+                zoneT[z]=thermal.End;zoneV[z]=nextV;zoneC[z]=co2Local;
+                double t=(before+thermal.End)/2,rh=BioPhysics.Rh(thermal.End,nextV),scale=1.0/(Steps*zones);
+                day.ZoneTemperature[z]+=t/Steps;day.ZoneHumidity[z]+=rh/Steps;day.ZoneCo2[z]+=co2Local/Steps;
+                day.MeanT+=t*scale;day.Rh+=rh*scale;day.Co2+=co2Local*scale;day.Vpd+=BioPhysics.Vpd(thermal.End,nextV)*scale;
+                if(!s.Mushroom){double units=BioPhysics.DegreeDay(t,crop.BaseTemperature,crop.Plant.Cap)*scale;day.ThermalUnits+=units;if(crop.Active)day.Gdd+=units;
+                    double factor=dynamicCarbon&&leafFlux>0?CarbonKinetics.Relative(leafFlux,co2Local,before,vpd,s.Bio["photoAmax"],s.Bio["photoVpdHalf"],crop.Plant.Reference):1;
+                    day.Response+=crop.Response.Growth(t,rh,co2Local,true,!dynamicCarbon||leafFlux<=0)*factor*nutrientStress*scale;
+                    if(crop.Active){
+                        double mol=leafFlux*interception*area*Dt*.0036;
+                        double dry=dynamicCarbon?netAssim*.030*crop.Response.Growth(t,rh,co2Local,false,false):mol*efficiency*crop.Response.Growth(t,rh,co2Local,false)/1000;
+                        dry*=nutrientStress;stepDry+=Math.Max(0,dry);
+                        if(s.LightYield){day.AbsorbedMol+=mol;day.LightDryKg+=dry;}
+                    }
+                    day.Fit+=crop.Response.Fit(t,rh)*scale;}
                 else{
-                    if(crop.Active)day.FungusDays+=crop.FungusDevelopment(t)/Steps;
-                    day.Response+=crop.FungusFit(t,rh,co2,true)*Math.Min(1,crop.Moisture/BioPhysics.DryHalf)/Steps;
-                    day.Fit+=crop.FungusFit(t,rh,co2,false)/Steps;
+                    if(crop.Active)day.FungusDays+=crop.FungusDevelopment(t)*scale;
+                    day.Response+=crop.FungusFit(t,rh,co2Local,true)*Math.Min(1,crop.Moisture/BioPhysics.DryHalf)*scale;
+                    day.Fit+=crop.FungusFit(t,rh,co2Local,false)*scale;
                 }
-                if(crop.AirMeets(t))day.AirHours+=Dt;
+                if(crop.AirMeets(t))day.AirHours+=Dt/zones;
                 day.Transpired+=transp*Dt;day.Evaporated+=evap*Dt;day.Misted+=mist*Dt;day.Drained+=remove*Dt;day.Condensed+=condensed;
                 day.DehumKwh+=remove*dryKwh*Dt;
                 heatElectric+=thermal.Heat/copH;coolElectric+=thermal.Cool/copC;devices+=appliance*Dt;
+                stepTransp+=transp*Dt;stepEvap+=evap*Dt;
+                stepHeat+=thermal.Heat;stepCool+=thermal.Cool;stepPeakH+=thermal.PeakHeat;stepPeakC+=thermal.PeakCool;stepRequired+=h*target-gain;
+                stepToReach+=Math.Max(0,thermal.ToReach)/copH+Math.Max(0,-thermal.ToReach)/copC;
+                if(thermal.Reach>=0)stepReach=Math.Max(stepReach,thermal.Reach);
+                if(trace&&x.MistKw!=null)for(int n=0;n<loads.Count;n++)mistKwh[n]+=x.MistKw[n]*duty*Dt/zones;
+                }
+                temperature=zoneT.Average();vapor=zoneV.Average();co2=zoneC.Average();
+                if(nutrients!=null)nutrients.Advance(day,stepTransp+stepEvap,stepDry,Dt);
                 if(!trace)continue;
-                if(x.MistKw!=null)for(int n=0;n<loads.Count;n++)mistKwh[n]+=x.MistKw[n]*duty*Dt;
                 en.Indoor[i+1]=temperature;en.Outdoor[i+1]=(weather==null?city.Outside(date.Month-1,(i+1)*Dt):weather.Outside(Math.Cos(((i+1)*Dt-Ankara.OutdoorPeakHour)*Math.PI/12)))+shift;
-                en.Humidity[i+1]=rh;en.Carbon[i+1]=co2;
+                en.Humidity[i+1]=BioPhysics.Rh(temperature,vapor);en.Carbon[i+1]=co2;
                 en.MinIndoor=Math.Min(en.MinIndoor,temperature);en.MaxIndoor=Math.Max(en.MaxIndoor,temperature);en.FullDaySolar+=x.Solar*ratio*Dt;en.Meter[i+1]=heatElectric+coolElectric+devices;
-                if(en.ReachHour<0){en.ToReach+=Math.Max(0,thermal.ToReach)/copH+Math.Max(0,-thermal.ToReach)/copC;if(thermal.Reach>=0)en.ReachHour=i*Dt+thermal.Reach;}
-                en.Heat+=thermal.Heat;en.Cool+=thermal.Cool;en.PeakHeat=Math.Max(en.PeakHeat,thermal.PeakHeat);en.PeakCool=Math.Max(en.PeakCool,thermal.PeakCool);
-                double required=h*target-gain;en.HoldHeat+=Math.Max(0,required)*Dt;en.HoldCool+=Math.Max(0,-required)*Dt;
-                en.PeakRequiredHeat=Math.Max(en.PeakRequiredHeat,required);en.PeakRequiredCool=Math.Max(en.PeakRequiredCool,-required);
-                if(Math.Abs(t-target)>.5)en.HoursOff+=Dt;
+                if(en.ReachHour<0){en.ToReach+=stepToReach;if(stepReach>=0&&(zones==1||Math.Abs(temperature-target)<.5))en.ReachHour=i*Dt+stepReach;}
+                en.Heat+=stepHeat;en.Cool+=stepCool;en.PeakHeat=Math.Max(en.PeakHeat,stepPeakH);en.PeakCool=Math.Max(en.PeakCool,stepPeakC);
+                en.HoldHeat+=Math.Max(0,stepRequired)*Dt;en.HoldCool+=Math.Max(0,-stepRequired)*Dt;
+                en.PeakRequiredHeat=Math.Max(en.PeakRequiredHeat,stepRequired);en.PeakRequiredCool=Math.Max(en.PeakRequiredCool,-stepRequired);
+                if(Math.Abs((prior+temperature)/2-target)>.5)en.HoursOff+=Dt;
             }
             day.Use=new ElectricityUse(new KilowattHour(heatElectric),new KilowattHour(coolElectric),new KilowattHour(devices));
             crop.End(day);
+            if(nutrients!=null)nutrients.EndDay(day);
             if(trace){
                 en.BioSample=day;
                 en.FinalTemperature=new Celsius(temperature);en.End=temperature;en.HeatElectric=heatElectric;en.CoolElectric=coolElectric;en.DeviceElectric=devices;

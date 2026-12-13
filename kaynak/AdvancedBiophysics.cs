@@ -1,0 +1,60 @@
+using System;
+using System.Linq;
+
+namespace HidroLab {
+    // Equal-volume nodes: conservative exact relaxation to the common mean.
+    public static class ZoneExchange {
+        public static void Relax(double[] values,double rate,double hours){
+            if(values.Length<2||rate<=0||hours<=0)return;
+            double mean=values.Average(),remaining=Math.Exp(-rate*hours);
+            for(int i=0;i<values.Length;i++)values[i]=mean+(values[i]-mean)*remaining;
+        }
+    }
+    // Reduced-order C3-like response, not a calibrated Farquhar parameterization.
+    public static class CarbonKinetics {
+        static double Gross(double light,double co2,double temp,double vpd,double amax,double vpdHalf,double optimum){
+            double alpha=.05,theta=.7,capacity=amax*Math.Exp(-Math.Pow((temp-optimum)/12,2));
+            double incident=alpha*Math.Max(0,light),sum=incident+capacity;
+            double discriminant=Math.Max(0,sum*sum-4*theta*incident*capacity);
+            double gross=sum==0?0:2*incident*capacity/(sum+Math.Sqrt(discriminant));
+            return gross*Math.Max(0,co2-50)/(Math.Max(0,co2)+250)/(1+Math.Max(0,vpd)/vpdHalf);
+        }
+        public static double Net(double light,double co2,double temp,double vpd,double amax,double vpdHalf,double optimum){
+            return Gross(light,co2,temp,vpd,amax,vpdHalf,optimum)-.6*Math.Pow(2,BioPhysics.Clip((temp-20)/10,-3,3));
+        }
+        public static double Relative(double light,double co2,double temp,double vpd,double amax,double vpdHalf,double optimum){
+            double reference=Gross(light,800,optimum,0,amax,vpdHalf,optimum);
+            return reference<=0?0:BioPhysics.Clip(Gross(light,co2,temp,vpd,amax,vpdHalf,optimum)/reference,0,1);
+        }
+    }
+    // Tracked elemental mass in a well-mixed constant-volume hydroponic reservoir.
+    public sealed class NutrientLedger {
+        readonly double volume,purge,dose;readonly double[] target,mass;
+        // g element / kg dry biomass; generic planning coefficients, not species measurements.
+        static readonly double[] uptake={35,5,45,15,5,.1};
+        bool filled;
+        public NutrientLedger(StudioCase s){
+            volume=s.Bio["reservoirLitres"];purge=s.Bio["nutrientPurge"];dose=s.Bio["nutrientDoseRate"];
+            target=Model.Minerals.Select(k=>Math.Max(0,Model.Nutrient(s.Plant,k))*volume/1000).ToArray();
+            mass=new double[target.Length];
+        }
+        public double Stress {get{return target.Select((t,i)=>t<=0?0:BioPhysics.Clip(mass[i]/t,0,1)).Min();}}
+        public void BeginDay(BioDay day){
+            if(filled)return;filled=true;Array.Copy(target,mass,target.Length);
+            day.ReservoirWaterL+=volume;day.NutrientAddedG+=mass.Sum();
+        }
+        public void Advance(BioDay day,double lostLitres,double dryKg,double hours){
+            double fraction=1-Math.Exp(-purge*hours/24);
+            day.ReservoirWaterL+=Math.Max(0,lostLitres)+volume*fraction;
+            double attainable=Math.Max(0,dryKg);
+            for(int i=0;i<mass.Length;i++)attainable=Math.Min(attainable,mass[i]/uptake[i]);
+            double refill=1-Math.Exp(-dose*hours/24);
+            for(int i=0;i<mass.Length;i++){
+                double used=attainable*uptake[i];mass[i]-=used;day.NutrientUptakeG+=used;
+                double removed=mass[i]*fraction;mass[i]-=removed;day.NutrientDischargedG+=removed;
+                double added=Math.Max(0,target[i]-mass[i])*refill;mass[i]+=added;day.NutrientAddedG+=added;
+            }
+        }
+        public void EndDay(BioDay day){day.NutrientMgL=mass.Select(m=>m*1000/volume).ToArray();day.NutrientMassG=mass.Sum();}
+    }
+}

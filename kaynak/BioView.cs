@@ -58,6 +58,9 @@ namespace HidroLab {
             row("Kanıt düzeyi",EvidenceLabel(s));if(!s.Mushroom)row("Verim yöntemi",s.LightYield?"Yakalanan ışık × ışık kullanım verimi":"Sade çevresel tepki");
             row("Ortalama iç hava",Model.F(d.MeanT)+" °C   ·   %"+Model.F(d.Rh)+" BN");
             row("VPD ve CO₂",Model.F(d.Vpd)+" kPa   ·   "+Model.F(d.Co2)+" ppm");
+            if(d.ZoneTemperature!=null&&d.ZoneTemperature.Length>1)for(int z=0;z<d.ZoneTemperature.Length;z++)row("Raf bölgesi "+(z+1),Model.F(d.ZoneTemperature[z])+" °C · %"+Model.F(d.ZoneHumidity[z])+" BN · "+Model.F(d.ZoneCo2[z])+" ppm");
+            if(!s.Mushroom&&s.Bio["dynamicCarbon"]==1)row("Net karbon / verilen CO₂",Model.F(d.NetCarbonMol)+" mol / "+Model.F(d.Co2InjectedG)+" g");
+            if(d.NutrientMgL!=null){row("Tank suyu / element dozu",Model.F(d.ReservoirWaterL)+" L / "+Model.F(d.NutrientAddedG)+" g");for(int j=0;j<Model.Minerals.Length;j++)row(Model.Minerals[j]+" · tank",Model.F(d.NutrientMgL[j])+" mg/L");}
             row("Sisleme / nem alma",Model.F(d.Misted)+" / "+Model.F(d.Drained)+" L");
             row("Yüzey buharlaşması / yoğuşma",Model.F(d.Evaporated)+" / "+Model.F(d.Condensed)+" L");
             if(!s.Mushroom){row("Terleme",Model.F(d.Transpired)+" L");row("Yaprak alanı / yaprak direnci",Model.F(d.Lai)+" m²/m²   ·   "+Model.F(d.LeafResistance)+" s/m");
@@ -77,6 +80,7 @@ namespace HidroLab {
                         if(s.Mushroom)pane.Choice("Taze hava hesabı",new[]{Pair("0","Fan programı ve sızıntı"),Pair("1","Ölçülen toplam hava değişimi")},settings[i.Key]==1?"1":"0",x=>settings[i.Key]=x=="1"?1:0);
                         continue;
                     }
+                    if(s.Mushroom&&(i.Key.StartsWith("photo")||i.Key.StartsWith("co2")||i.Key.StartsWith("reservoir")||i.Key.StartsWith("nutrient")||i.Key=="dynamicCarbon"))continue;
                     if(s.Mushroom&&(i.Key=="laiScale"||i.Key=="rsScale")||!s.Mushroom&&(i.Key=="rewater"||i.Key=="blockWater"))continue;
                     pane.Number(i,settings[i.Key],x=>settings[i.Key]=x);
                 }

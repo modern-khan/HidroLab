@@ -248,7 +248,7 @@ namespace HidroLab {
             }
         }
         static double Blend(double value,double[] nodes){return BioPhysics.Clip((value-nodes[0])/(nodes[1]-nodes[0]),0,1);}
-        public double Growth(double t,double rh,double co2,bool includeLight=true){
+        public double Growth(double t,double rh,double co2,bool includeLight=true,bool includeCarbon=true){
             if(Optics.Error!=null)return 0;
             double thermal=BioPhysics.BandResponse(t,profile.air[0],profile.air[1],airWidth),light=fixedLight;
             if(species=="basil"){
@@ -258,7 +258,7 @@ namespace HidroLab {
                 thermal=BioPhysics.BandResponse(t,BasilT[0],BasilT[1],airWidth);
             }
             double humidity=BioPhysics.BandResponse(rh,profile.humidity[0],profile.humidity[1],rhWidth);
-            double carbon=BioPhysics.Clip((co2-50)/(co2+BioPhysics.CO2Half)*675/375,0,1);
+            double carbon=!includeCarbon?1:BioPhysics.Clip((co2-50)/(co2+BioPhysics.CO2Half)*675/375,0,1);
             return Math.Min(solution,Math.Min(Math.Pow(humidity,traits.Impact["humidity"]),Math.Pow(carbon,traits.Impact["co2"])))*(includeLight?light:1)*Math.Pow(thermal,traits.Impact["air"]);
         }
         public double Fit(double t,double rh){
