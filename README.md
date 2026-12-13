@@ -8,6 +8,8 @@ HidroLab özgün yazılımı **GNU Affero General Public License v3.0 only (AGPL
 
 Bu lisans, daha önce yayımlanmış 8.5.3.3 ve 8.6.3.4 RC1 sürümlerindeki özgün yazılımı da kapsar. Üçüncü taraf veri ve materyallerinin kendi hakları ve kullanım koşulları saklıdır. Yazılım garanti olmaksızın sunulur; bağımsız saha doğrulaması tamamlanmamıştır.
 
+[Ticari kullanım ve beta politikası](LICENSING.md) · [Güvenlik bildirimi](SECURITY.md) · [Geri bildirim](https://github.com/modern-khan/HidroLab/issues/new/choose)
+
 ## Windows sürümünü indirme
 
 **Herkese açık beta:** [8.6.3.4 RC1 — Windows ZIP ve sürüm notları](https://github.com/modern-khan/HidroLab/releases/tag/v8.6.3.4-rc.1). Kararlı sürüm aşağıdaki bağlantıdan edinilebilir.

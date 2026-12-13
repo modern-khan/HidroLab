@@ -85,3 +85,7 @@ Senaryo biçimi 10 yeni biyofizik ve fiyat alanları taşır. Biçim 3–9 okunu
 ## Lisans ve dağıtım
 
 HidroLab özgün yazılımı AGPL-3.0-only lisanslıdır. `LICENSE` ve `NOTICE.txt` dağıtımlarda korunur. Yayımlanmış eski ZIP dosyaları değiştirilmez; eski sürümlerin özgün yazılımına uygulanan lisans için güncel kök `NOTICE.txt` belgesine bakın. Dağıtımdan önce üçüncü taraf materyallerin kullanım koşullarını kontrol edin. Yerel değiştirilmiş derlemeler dağıtılırsa karşılık gelen değiştirilmiş kaynak ayrıca sunulmalıdır.
+
+## Güvenlik ve ekran görüntüleri
+
+`python ci/audit-history.py` erişilebilir ref'lerin Git geçmişini yaygın sır desenleriyle denetler. Sonuçlar eşleşen sır içeriği olmadan raporlanır. `ci/capture-screenshots.ps1` gerçek derlenmiş uygulamanın WinForms yüzeyini örnek senaryolarla PNG olarak render eder; görseller veri veya ekran maketi değildir. CI çıktısında kaynak commit ve EXE sürümü saklanır.

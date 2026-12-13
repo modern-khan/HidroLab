@@ -49,3 +49,5 @@ Bu sürüm adayı kontrollü kullanıcı testine yöneliktir. Sonuçlar henüz b
 - [ ] Sorun bildirirken sürüm, Windows sürümü, tekrar adımları ve anonimleştirilmiş örnek senaryo. Ticari veya kişisel verileri paylaşmayın.
 
 HidroLab özgün yazılımı AGPL-3.0-only lisanslıdır. [LICENSE](LICENSE) ve [NOTICE.txt](NOTICE.txt) dosyalarına bakın. Üçüncü taraf hakları saklıdır.
+
+Beta kullanımı AGPL-3.0-only lisansı kapsamındadır; ek bir kısıtlayıcı beta EULA'sı yoktur. [Lisans ve ticari kullanım politikası](LICENSING.md). Güvenlik sorunlarını [SECURITY.md](SECURITY.md) üzerinden bildirin.

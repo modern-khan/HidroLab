@@ -1,12 +1,15 @@
 name: Hata veya model geri bildirimi
 description: Bir ekran sorununu ya da belirli bir sera senaryosundaki hesap farkını bildirin.
 body:
+  - type: markdown
+    attributes:
+      value: 'Kişisel veya ticari tesis verilerini, erişim anahtarlarını ve parolaları eklemeyin. Güvenlik sorunlarını herkese açık issue yerine SECURITY.md üzerinden bildirin.'
   - type: input
     id: version
     attributes:
       label: HidroLab sürümü
       description: ZIP adındaki veya Model-karti.txt dosyasındaki EXE sürümünü yazın.
-      placeholder: 8.4.3.3
+      placeholder: 8.6.3.4-rc.1
     validations:
       required: true
   - type: textarea
