@@ -79,6 +79,7 @@ static class FoundationChecks {
                 "sapma "+(measured[i]-expected[i]).ToString("G4",CultureInfo.InvariantCulture));
         }
     }
+    [STAThread]
     public static int Main(string[] args){
         string pilotStatus="Ölçüm sağlanmadı. Saha doğruluğu henüz değerlendirilemedi.";
         var field=new List<string>();bool supplied=args[3]!= "-";bool fieldPass=false;bool mathDone=false;
@@ -86,7 +87,8 @@ static class FoundationChecks {
             Analytic();Regressions(args[0]);Rows.Add("\nSENTETİK · kontrollü veri, sensör ve kalibrasyon deneyleri");CalibrationChecks.Run(Check);
             Check("SENTETİK · pilot üstbilgisindeki Türkçe ve İngilizce sentetik veri etiketi",new[]{"# SENTETİK","# SENTETIK","# sentetik","# Synthetic"}.All(MarkedSynthetic)&&!MarkedSynthetic("# Sera sayacı\nzaman;sayac_kwh"));
             Rows.Add("\nSENTETİK · biyofizik, gözlemlerden üretilen iklim yılları ve sabit senaryo kıyası");BioChecks.Run(Check,Rows.Add);DecisionChecks.Run(Check);
-            Rows.Add("\nMantar verileri · yayın tablolarıyla karşılaştırma ve sentetik model kontrolleri");FungusChecks.Run(Check);mathDone=true;
+            Rows.Add("\nMantar verileri · yayın tablolarıyla karşılaştırma ve sentetik model kontrolleri");FungusChecks.Run(Check);
+            Rows.Add("\nWindows masaüstü · örnek senaryolarla arayüz kontrolleri");DesktopChecks.Run(Check);mathDone=true;
             if(args[3]!="-"){
                 var scenario=StudioCase.Load(args[4]);var config=new CalibrationOptions{ReferenceDate=scenario.Harvest.Start(),InputIsTurkey=args[7]=="Turkey",
                     UtcOffsetMinutes=args[7]=="Turkey"?180:int.Parse(args[7],CultureInfo.InvariantCulture),SensorDelayMinutes=int.Parse(args[8]),SampleMinutes=int.Parse(args[9])};
@@ -129,6 +131,7 @@ static class FoundationChecks {
         text.AppendLine("8.2 mantar düzeltmesi · BE yayımlanan reçete ve flaş kapsamına bağlandı. Deneydeki başlangıç evresi takvime, Reishi gövdesinin kuru payı su ve kütle dengesine işlendi. Ankara mantar odası ve tartılmış hasatlarıyla bağımsız doğrulama için saha verisi gerekir.");
         text.AppendLine("8.3 raf kapasitesi · Önceki 10 kg varsayımı değişen rafları çoğu senaryoda boş bırakıyordu. Parti kuru kütlesi dolu kap sayısından hesaplanır. Sabit substrat stoku için ayrı seçim vardır.");
         text.AppendLine("8.4 yatırım ve mantar BE · Çatı yüksekliği ve gerçek NFT uzunluğu maliyeti etkilediği için örtü alanı ile kanallar ayrı fiyatlanır. Tür değişiminde eksik kalan BE için deney reçetesi yüklenir. Özel reçete ile tartım kaydı ayrı tutulur.");
+        text.AppendLine("8.5 sonuçların yorumu · Ayar ve simülasyon puanları farklı dönemleri anlattığı için ayrı gösterilir. Yerleşim özeti raf başına katı gösterir. İlk yıl faaliyet nakdi işletme giderleri düşülerek sunulur. Verim ve iklim denklemleri korunmuştur.");
         text.AppendLine("İklim riski · gözlenen hava blokları sıcaklık ve bulutluluğun birlikte değişimini korur. 8.1'de günlük ışınım ve belgelenmiş hasat eşikleri de örneklenir.");
         text.AppendLine("Doğrulama · aynı girişlerde sürüm farkı, tek-girdi duyarlılığı ve bağımsız ölçüm ayrı okunur.");
         foreach(string line in Rows)text.AppendLine(line);

@@ -67,6 +67,15 @@ static class DecisionChecks {
         ok("Tanımlanabilirlik veride etkisiz COP’u açıklar",CalibrationEngine.Identifiability(s,series,Token).Contains("heatCOP · bu ölçümde etkisiz"));
     }
     static void Capital(Action<string,bool> ok){
+        var room=Case();room.House["rows"]=4;room.House["bays"]=2;room.House["tiers"]=2;
+        var before=LayoutResult.Solve(room);var changes=before.FittedCounts(room);
+        ok("8 raf istendiğinde 6 raf sığar, yalnızca enine sıra düzeltilir",before.Racks==6&&before.Tiers==2&&before.Levels==12&&changes.Count==1&&changes["rows"]==3&&room.House["rows"]==4);
+        var amountBefore=Investment.For(room,before).Total;
+        foreach(var pair in changes)room.House[pair.Key]=pair.Value;
+        var after=LayoutResult.Solve(room);
+        ok("Sığan planı uygulamak yer sayısını veya yatırımı tekrar değiştirmez",after.FittedCounts(room).Count==0&&after.Sites==before.Sites&&Close(Investment.For(room,after).Total,amountBefore));
+        room.House["rows"]=4;room.House["bays"]=0;
+        ok("Yer yoksa otomatik düzeltme istenen planı silmez",LayoutResult.Solve(room).FittedCounts(room).Count==0);
         var s=Case();s.House["rows"]=s.House["bays"]=s.House["tiers"]=1;s.Plant.System="nft";
         Func<Investment> cost=()=>Investment.For(s,LayoutResult.Solve(s));
         Func<Investment,string,double> amount=(investment,key)=>investment.Lines.Single(x=>x.Key==key).Amount;
@@ -100,10 +109,14 @@ static class DecisionChecks {
         }finally{if(File.Exists(path))File.Delete(path);}
     }
     static void Finance(Action<string,bool> ok){
+        var seasonal=Case();seasonal.Harvest.YearRound=false;seasonal.Harvest.SeasonDays=45;
+        var run=Year(seasonal);var open=run.Days.Where(d=>d.Operating).ToArray();
+        ok("Yıllık uyum yalnızca açık 45 günün ortalamasıdır",open.Length==45&&run.Electricity.OperatingDays==45&&run.Fit.AnnualMeanScore==(int)Math.Round(open.Average(d=>d.Fit)));
         var s=Case();var y=Year(s);var f=FinanceResult.Calculate(s,y);var p=s.Finance.Rates;var quote=s.Finance.Quote(s);var ms=f.Months;var a=LayoutResult.Solve(s);
         ok("Elektrik gideri sayaç integraliyle aynı, tohum parti başında",Close(ms.Sum(m=>m.Power),y.Electricity.Year.Total.Value*p["electric"],.001)&&Close(ms.Sum(m=>m.Seed),y.Days.Count(d=>d.NewBatch)*p["seed"]*y.Harvest.Planted));
         ok("Adet fiyatından kg; kalite, satış ve girdi kaybı tek uygulanır",Close(ms.Sum(m=>m.Revenue),ms.Sum(m=>m.QualityKg)*(quote.Low+quote.High)/2/quote.UnitKg,.001)&&Close(ms.Sum(m=>m.Kg),(y.Harvest.Year.Low+y.Harvest.Year.High)/2,.001));
         ok("Amortisman ile nakit ayrımı",Close(f.OperatingProfit-f.AccountingProfit,f.Investment.Total/p["life"],.001)&&Close(ms.Sum(m=>m.Net),f.OperatingProfit,.001)&&Close(f.Investment.Shell,a.Area*p["structure"]+a.Envelope*p["cover"]+p["delivery"]));
+        ok("Özetteki faaliyet nakdi, ilk yıl geliri eksi ilk yıl gideridir",Close(f.OperatingProfit,ms.Sum(m=>m.Revenue)-ms.Sum(m=>m.Operating),.001));
         p["horizon"]=1;p["loanYears"]=4;p["loan"]=50;p["interest"]=0;p["discount"]=0;
         var credit=FinanceResult.Calculate(s,y);ok("Sıfır faiz ve kısa ufukta borcun kapanışı, özkaynak NPV",Close(credit.Months.Sum(m=>m.Debt),credit.Loan,.001)&&Close(credit.Npv,credit.OperatingProfit-credit.Investment.Total,.001));
         p["horizon"]=2;p["life"]=1;var renewal=FinanceResult.Calculate(s,y);

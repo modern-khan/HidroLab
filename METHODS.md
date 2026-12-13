@@ -1,8 +1,12 @@
 # HidroLab Sera Stüdyosu · Yöntem ve kanıt
 
-Bu belge Model 8.4 ve veri 3.3 ile üretilen sonuçları açıklar. Bir senaryo tek bir serayı, seçilen ürünün partilerini ve sezon başlangıcından sonraki bir yılı kapsar. Üst şeritte açık gün başına ortalama, sezon toplamı ve yıl toplamı elektrik gösterilir. Sezonun son günü hesaba dahildir. Yıl boyu işletme kapalıysa sezon dışındaki günlerin tüketimi sıfırdır.
+Bu belge Model 8.5 ve veri 3.3 ile üretilen sonuçları açıklar. Bir senaryo tek bir serayı, seçilen ürünün partilerini ve sezon başlangıcından sonraki bir yılı kapsar. Üst şeritte açık gün başına ortalama, sezon toplamı ve yıl toplamı elektrik gösterilir. Sezonun son günü hesaba dahildir. Yıl boyu işletme kapalıysa sezon dışındaki günlerin tüketimi sıfırdır.
 
 ## Yerleşim, ışık ve uygunluk
+
+Ayar uyumu, girilen hedef ve ölçümleri seçili ürünün başvuru koşullarıyla karşılaştırır. Model 8 yıllık uyumu, yalnızca işletmenin açık olduğu günlerin yuvarlanmamış günlük simülasyon puanlarının aritmetik ortalamasını en yakın tam sayıya yuvarlayarak gösterir. Aylık tabloda her takvim ayı kendi açık günleriyle değerlendirilir. Kapalı aylar ortalamaya girmez. Mantarda seçili evrenin ayar puanına başlangıç substrat nemi de girebilir. Yıllık puan, simülasyonda o anda geçerli gelişim evresinin oda koşullarını kullanır. Bu yüzden iki puan farklı çıkabilir.
+
+Raf sayısı enine sıra ve boyuna modül sayısının çarpımıdır. Örneğin 6 raf × 2 kat, toplam 12 raf yüzeyi sağlar. Hesaplar ve maliyetler sığan yerleşimi kullanır. Sığan planı uygula seçeneği fazla girilen adetleri bu değerlere indirir.
 
 Sera tabanı, zarfı ve iç hacmi seçilen en, boy, saçak ve çatı yüksekliğinden hesaplanır. Kenar boşlukları, geçiş yolları, ürün yüksekliği ve lamba mesafesi sığan rafları, katları, su kanallarını ve bitki yerlerini sınırlar. Raf yüzeyi ekili zemin alanından farklıdır. NFT pompasında hidrolik güç hesabı seçilirse debi, basma yüksekliği ve toplam verim kullanılır.
 

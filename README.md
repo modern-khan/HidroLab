@@ -4,11 +4,18 @@ HidroLab, Windows masaüstünde bir sera yerleşimi kurup **ne kadar ürün alı
 
 ## Windows sürümünü indirme
 
-1. GitHub depo sayfasında **Releases** bölümünü ve **Latest** olarak işaretli sürümü açın.
-2. **Windows için HidroLab indir** bağlantısını kullanın veya **Assets** altında adı `-Windows.zip` ile biten paketi seçin. Örneğin 8.4.3.3 sürümünün dosyası `HidroLab-8.4.3.3-Windows.zip` adını taşır.
+1. Depoya erişimi olan GitHub hesabınızla [son Windows sürümünü](https://github.com/modern-khan/HidroLab/releases/latest) açın.
+2. **Windows için HidroLab indir** bağlantısını kullanın veya **Assets** altında adı `-Windows.zip` ile biten paketi seçin. 8.5.3.3 için dosya adı `HidroLab-8.5.3.3-Windows.zip` olur.
 3. ZIP dosyasına sağ tıklayıp **Tümünü Ayıkla** seçeneğini kullanın. Açılan klasörde **HidroLab.exe** dosyasını çalıştırın.
 
 Uygulama Windows Forms ve .NET Framework kullanır. Katalog, iklim arşivi ve çizimler uygulamanın içinde gelir. Sürümle birlikte gelen **Model-karti.txt**, indirilen programın test sonuçlarını ve saha doğrulamasının durumunu gösterir. İndirmenin bütünlüğünü kontrol etmek için ZIP'in SHA-256 değerini aynı sürümdeki `.sha256` dosyasıyla karşılaştırabilirsiniz.
+
+## 8.5 sürümünde neler değişti?
+
+- **Sera planı** sığan rafları ve raf başına kat sayısını gösterir. Örneğin 8 raf istediğinizde seraya 6 raf sığıyorsa **Sığan planı uygula** ile girişleri düzeltebilirsiniz.
+- Üstteki **verim kartları** aylık alt ve üst tahminleri, **Yıllık hasat** kartı planlanan tarihleri açar. **Yıllık uyum** kartında ayar puanını simülasyonla karşılaştırabilir, aylık sıcaklık, nem ve CO₂ değerlerini inceleyebilirsiniz.
+- **Ekonomi** ekranında başlangıç yatırımı, ilk yıl gideri, satış geliri ve finansman öncesi faaliyet nakdi yan yana gösterilir. Fiyatı eksik ürünlerde **Satış fiyatı gir** düğmesini kullanın.
+- Yeni senaryo için **Ctrl+N**, dosya açmak için **Ctrl+O**, kaydetmek için **Ctrl+S** kullanın. Kaydedilmemiş değişiklikler varsa senaryodan ayrılırken uyarı alırsınız.
 
 ## İlk karşılaştırma
 

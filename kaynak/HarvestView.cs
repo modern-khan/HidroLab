@@ -5,23 +5,32 @@ using System.Linq;
 using System.Windows.Forms;
 
 namespace HidroLab {
-    sealed class MetricCard : Control {
+    sealed class MetricCard : Button {
         public string Caption="",Value="";
         readonly Color accent,background;
         readonly ToolTip tip=new ToolTip();
-        public MetricCard(Color ink,Color paper){accent=ink;background=paper;DoubleBuffered=true;ResizeRedraw=true;Dock=DockStyle.Fill;Margin=new Padding(3,0,3,0);}
-        public void Set(string caption,string value){Caption=caption;Value=value;AccessibleName=caption;AccessibleDescription=value;tip.SetToolTip(this,caption+"  ·  "+value);Invalidate();}
+        public string ActionHint="";
+        public MetricCard(Color ink,Color paper){
+            accent=ink;background=paper;DoubleBuffered=true;ResizeRedraw=true;Dock=DockStyle.Fill;Margin=new Padding(3,0,3,0);
+            FlatStyle=FlatStyle.Flat;Cursor=Cursors.Hand;TabStop=true;
+        }
+        public void Set(string caption,string value){
+            Caption=caption;Value=value;AccessibleName=caption+"  ·  "+value;AccessibleDescription=ActionHint;
+            tip.SetToolTip(this,AccessibleName+"\n"+ActionHint);Invalidate();
+        }
         protected override void OnPaint(PaintEventArgs e){
             var g=e.Graphics;g.Clear(background);
             using(var p=new Pen(Color.FromArgb(210,222,216)))g.DrawRectangle(p,0,0,Math.Max(0,Width-1),Math.Max(0,Height-1));
             using(var b=new SolidBrush(accent))g.FillRectangle(b,0,0,4,Height);
-            var caps=new Rectangle(12,4,Math.Max(1,Width-20),Math.Max(17,Height/3-2));
+            var caps=new Rectangle(12,4,Math.Max(1,Width-38),Math.Max(17,Height/3-2));
             var val=new Rectangle(12,caps.Bottom,Math.Max(1,Width-20),Math.Max(19,Height-caps.Bottom-3));
             var flags=TextFormatFlags.Left|TextFormatFlags.VerticalCenter|TextFormatFlags.NoPadding|TextFormatFlags.SingleLine|TextFormatFlags.EndEllipsis;
             using(var f=Style.Font(13,true))TextRenderer.DrawText(g,Caption,f,caps,Style.Muted,flags);
             float sz=Math.Min(25,Math.Max(18,val.Height-4));
             while(sz>13){using(var f=Style.Font(sz,true)){if(TextRenderer.MeasureText(g,Value,f,Size.Empty,TextFormatFlags.NoPadding).Width<=val.Width)break;}sz--;}
             using(var f=Style.Font(sz,true))TextRenderer.DrawText(g,Value,f,val,accent,flags);
+            using(var f=Style.Font(20,true))TextRenderer.DrawText(g,"›",f,new Rectangle(Width-20,0,18,22),accent,flags);
+            if(Focused&&ShowFocusCues)ControlPaint.DrawFocusRectangle(g,Rectangle.Inflate(ClientRectangle,-5,-3),accent,background);
         }
         protected override void Dispose(bool disposing){if(disposing)tip.Dispose();base.Dispose(disposing);}
     }
@@ -42,7 +51,7 @@ namespace HidroLab {
             double power=Math.Pow(10,Math.Floor(Math.Log10(max)));double ceiling=Math.Ceiling(max/power*2)*power/2;
             using(var f=Style.Font(11))using(var b=new SolidBrush(Style.Muted))using(var line=new Pen(Style.Line)){
                 g.DrawString("kg",f,b,8,2);g.DrawString("■ Sezon içi",f,Brushes.DarkGreen,x0,2);g.DrawString("■ Sezon sonrası",f,Brushes.SlateGray,x0+88,2);
-                if(Width>410)g.DrawString("Sütunlar üst tahmini gösterir",f,b,x0+202,2);
+                if(Width>430)g.DrawString("Sütun üst tahmin, çizgi alt tahmin",f,b,x0+202,2);
                 for(int i=0;i<=2;i++){int y=y1-(y1-y0)*i/2;g.DrawLine(line,x0,y,x1,y);
                     string tick=(ceiling*i/2).ToString(ceiling<1?"0.##":"#,##0.#",Model.Culture);
                     TextRenderer.DrawText(g,tick,f,new Rectangle(0,y-9,x0-5,18),Style.Muted,TextFormatFlags.Right|TextFormatFlags.VerticalCenter|TextFormatFlags.NoPadding);}
@@ -51,6 +60,11 @@ namespace HidroLab {
                     float inH=(float)(m.Season.High/ceiling*(y1-y0)),outH=(float)(m.Year.High/ceiling*(y1-y0));
                     using(var a=new SolidBrush(off))if(outH>0)g.FillRectangle(a,x-bar/2,y1-outH,bar,outH);
                     using(var a=new SolidBrush(fg))if(inH>0)g.FillRectangle(a,x-bar/2,y1-inH,bar,inH);
+                    if(m.Year.Low<m.Year.High){
+                        float lower=y1-(float)(m.Year.Low/ceiling*(y1-y0));
+                        using(var halo=new Pen(Color.White,4))g.DrawLine(halo,x-bar/2-1,lower,x+bar/2+1,lower);
+                        using(var mark=new Pen(Style.Ink,2))g.DrawLine(mark,x-bar/2-1,lower,x+bar/2+1,lower);
+                    }
                     string label=m.Month.ToString(slot>=31?"MMM":"MM",Model.Culture);
                     TextRenderer.DrawText(g,label,f,new Rectangle((int)(x-slot/2),y1+2,(int)slot+1,20),Style.Muted,TextFormatFlags.HorizontalCenter|TextFormatFlags.NoPadding|TextFormatFlags.SingleLine);
                 }
@@ -67,7 +81,7 @@ namespace HidroLab {
         };
         readonly Panel harvestFields=new Panel();
         readonly YieldChart yieldChart=new YieldChart();
-        readonly DataGridView yieldGrid=Grid("Ay","Sezon turu","Sezon ürünü","Yılda tur","Yıllık planda ürün");
+        readonly DataGridView yieldGrid=Grid("Ay","Sezon içi tur","Sezon içi ürün","Aylık tur","Aylık toplam ürün");
         readonly Label harvestTitle=Title("Üretim takvimi"),harvestDates=Style.Label("",13),
             harvestSummary=Style.Label("",13,true);
         readonly TableLayoutPanel harvestSplit=GridTable(60,40);
@@ -75,7 +89,15 @@ namespace HidroLab {
         readonly Button compactSwitch=Style.Button("Plan ayarları"),eventButton=Style.Button("Hasat tarihleri"),referenceButton=Style.Button("Veri ve yöntem");
         readonly ToolTip harvestTips=new ToolTip();
         HarvestResult production;bool settingsOnSmall;
+        void OpenHarvest(){
+            if(production.SuitabilityMissing){tabs.SelectedTab=culturePage;return;}
+            settingsOnSmall=production.MissingFungusBE;tabs.SelectedTab=harvestPage;FitHarvest();
+            if(!settingsOnSmall)yieldGrid.Focus();
+        }
         void BuildHarvest(){
+            cards[0].Click+=(o,e)=>OpenHarvest();cards[2].Click+=(o,e)=>OpenHarvest();
+            cards[1].Click+=(o,e)=>{if(!production.YieldMissing&&production.Year.Events.Count>0)ShowHarvestEvents();else OpenHarvest();};
+            cards[3].Click+=(o,e)=>ShowFitBreakdown();
             var root=Style.Table(1,2);Style.Row(root,42);Style.Row(root,-1);harvestPage.Controls.Add(root);
             var toolbar=Style.Table(4,1);Style.Column(toolbar,100);
             toolbar.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));toolbar.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));toolbar.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
@@ -106,7 +128,7 @@ namespace HidroLab {
             var cols=harvestSplit.ColumnStyles;float left=compact?(singleEdit?0:100):60;
             if(cols[0].Width!=left){harvestSplit.SuspendLayout();cols[0].Width=left;cols[1].Width=100-left;harvestSplit.ResumeLayout(true);}
         }
-        void HarvestChanged(){if(s.ModelRevision==8||s.Mushroom)RefreshAll();else RefreshProduction();}
+        void HarvestChanged(){if(s.ModelRevision==8||s.Mushroom)RefreshAll();else{RefreshProduction();UpdateTitle();}}
         void BatchInputs(InputPane pane,string controlKey){
             pane.Choice("Parti kapasitesi",new[]{Pair("racks","Rafları doldur"),Pair("stock","Stokla sınırla")},s.Harvest.LimitSubstrate?"stock":"racks",value=>{
                 s.Harvest.LimitSubstrate=value=="stock";BindAll();
@@ -188,20 +210,23 @@ namespace HidroLab {
         void RefreshProduction(){
             if(binding||layout==null)return;production=energy!=null&&energy.BioYear!=null?energy.BioYear.Harvest:Harvest.Estimate(s,layout,fit);var p=s.Harvest;var r=production;
             string key=HarvestPlan.Key(s),name=s.Mushroom?Mycology.Profiles[key].Name:Model.Data.plants[key].name;
+            cards[0].ActionHint=cards[2].ActionHint=r.YieldMissing?r.MissingReason:"Hasat planındaki aylık dağılımı aç";
+            cards[1].ActionHint=!r.YieldMissing&&r.Year.Events.Count>0?"Hasat tarihlerini ve parti miktarlarını aç":cards[0].ActionHint;
+            cards[3].ActionHint=layout.Sites==0?"Sera planını kontrol et":fit==null?"Yetiştirme ayarlarını kontrol et":"Ayarlarla karşılaştır ve aylık uyumu incele";
             cards[0].Set("Sezonluk verim",r.YieldText(r.Season.Low,r.Season.High));
-            cards[1].Set("Yıllık hasat",r.MissingFungusBE?r.MissingLabel:r.Year.Events.Count+" tur · "+r.Year.Complete+" parti");
+            cards[1].Set("Yıllık hasat",r.YieldMissing?r.YieldText(0,0):r.Year.Events.Count+" tur · "+r.Year.Complete+" parti");
             cards[2].Set("Yıllık toplam verim",r.YieldText(r.Year.Low,r.Year.High));
-            cards[3].Set("Yıllık uyum puanı",layout.Sites==0?"Yer yok":fit==null?"Geçersiz":fit.AnnualMeanScore+" / 100");
+            cards[3].Set("Yıllık uyum · simülasyon",AnnualFitText(layout,fit));
             UpdateElectricity();
             harvestTitle.Text=name+" • Hasat planı";harvestDates.Text=r.Start.ToString("d MMM yyyy",Model.Culture)+" – "+r.SeasonEnd.ToString("d MMM yyyy",Model.Culture)+"   ·   "+p.SeasonDays+" gün   ·   "+(p.YearRound?"Yıl boyu işletme":"Yalnız seçili sezon");
             yieldChart.Set(r);yieldGrid.Rows.Clear();
-            foreach(var m in r.Months)yieldGrid.Rows.Add(m.Month.ToString("MMM yyyy",Model.Culture),r.MissingFungusBE?"—":m.Season.Events.Count.ToString(),r.YieldText(m.Season.Low,m.Season.High),r.MissingFungusBE?"—":m.Year.Events.Count.ToString(),r.YieldText(m.Year.Low,m.Year.High));
+            foreach(var m in r.Months)yieldGrid.Rows.Add(m.Month.ToString("MMM yyyy",Model.Culture),r.YieldMissing?"—":m.Season.Events.Count.ToString(),r.YieldText(m.Season.Low,m.Season.High),r.YieldMissing?"—":m.Year.Events.Count.ToString(),r.YieldText(m.Year.Low,m.Year.High));
             yieldGrid.ClearSelection();
             string cap=s.Mushroom?layout.Racks+" raf × "+layout.Tiers+" kat · "+MushroomBatchText(r):r.Planted.ToString("N0",Model.Culture)+" bitki/parti";
             harvestSummary.Text=cap+(s.Mushroom?"":"   •   Sezonda "+r.Season.Events.Count+" tur   •   Yılda "+r.Year.Complete+" tam parti")+"\n"+
                 (r.Year.Events.Count>0?"Planlanan ilk hasat "+r.Year.Events[0].Date.ToString("dd MMM yyyy",Model.Culture)+"   •   Yıllık taze ürün "+r.YieldText(r.Year.Low,r.Year.High):r.NoGrowth?"Deneyde bu reçetede misel ve hasat görülmedi.":r.Planted==0?"Üretime ayrılan yer veya substrat tam birime yetmiyor.":"Açık günlerde hasat edilebilir ürün oluşmadı.");
-            if(r.MissingFungusBE)harvestSummary.Text=cap+"\n"+r.MissingReason;
-            harvestTips.SetToolTip(harvestSummary,harvestSummary.Text);eventButton.Enabled=r.Year.Events.Count>0;
+            if(r.YieldMissing)harvestSummary.Text=cap+"\n"+r.MissingReason;
+            harvestTips.SetToolTip(harvestSummary,harvestSummary.Text);eventButton.Enabled=!r.YieldMissing&&r.Year.Events.Count>0;
         }
         void ShowHarvestEvents(){
             using(var d=HarvestDialog("Hasat tarihleri")){

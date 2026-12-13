@@ -21,14 +21,13 @@ Paketleyici `Windows/<sürüm>/` altındaki EXE sürümünü, test sonuçların�
 
 ## GitHub Releases
 
-İlk yayın için bu Git deposunu GitHub'daki hedef depoya bağlayın. GitHub Desktop'ta **File → Add local repository** ile HidroLab proje klasörünü seçip **Publish repository** adımında hesabı, depo adını ve görünürlüğü belirleyebilirsiniz. [GitHub Desktop ile yerel depoyu yayımlama](https://docs.github.com/en/desktop/adding-and-cloning-repositories/adding-an-existing-project-to-github-using-github-desktop?platform=windows)
+HidroLab'ın [özel GitHub deposu](https://github.com/modern-khan/HidroLab) ile çalışmak için GitHub Desktop'ta **File → Clone repository** seçeneğini kullanın. Mevcut bir kopyayı **File → Add local repository** ile açabilirsiniz. Aktarım öncesinde `git remote -v` ile hedefi kontrol edin.
 
-Sürüm etiketinin biçimi `v<modelVersion>.<dataVersion>` olur. Örneğin Model 8.4 ve veri 3.3 için etiket `v8.4.3.3` olur. Yeni sürümlerde doğrulanmış commit üzerinde açıklamalı etiket oluşturun. Aşağıdaki örnekte yerel etiket henüz yoksa ilk komutu çalıştırın.
+Sürüm etiketinin biçimi `v<modelVersion>.<dataVersion>` olur. Örneğin Model 8.5 ve veri 3.3 için etiket `v8.5.3.3` olur. Yeni sürümlerde doğrulanmış commit üzerinde açıklamalı etiket oluşturun. Yayımlanmış etiketleri değiştirmeyin.
 
 ```powershell
-git tag -a v8.4.3.3 -m "HidroLab 8.4.3.3 Windows sürümü"
-git push -u origin main
-git push origin v8.4.3.3
+git tag -a v8.5.3.3 -m "HidroLab 8.5.3.3 Windows sürümü"
+git push --atomic -u origin main refs/tags/v8.5.3.3
 ```
 
 Dal gönderimleri, çekme istekleri ve elle başlatılan iş akışları Windows üzerinde derleme, test ve paketleme yapar. Sürüm etiketi gönderildiğinde katalog ve etiket eşleşirse aynı iş akışının test ettiği ZIP ile SHA-256 dosyası **Releases** bölümüne yüklenir. Yarım kalmış bir taslak aynı etiketin iş akışını yeniden çalıştırarak tamamlanabilir. Yayımlanmış bir sürüm için iki dosyanın varlığı kontrol edilir. Paylaşım için depo adresinin sonuna `/releases/latest` ekleyebilirsiniz. [GitHub sürüm bağlantıları](https://docs.github.com/en/repositories/releasing-projects-on-github/linking-to-releases)

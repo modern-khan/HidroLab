@@ -8,6 +8,17 @@ namespace HidroLab {
         public long Sites;
         public double Area,Envelope,Volume,Surface,TotalLength,FirstX,FirstZ,Clearance;
         public List<string> Notes=new List<string>();
+        // Only offer a complete, usable fit. Never erase the user's plan to fit zero racks.
+        public Dictionary<string,int> FittedCounts(StudioCase s){
+            var changes=new Dictionary<string,int>();
+            if(Sites==0)return changes;
+            var counts=new Dictionary<string,int>{{"rows",Rows},{"bays",Bays},{"tiers",Tiers},{"lanes",Lanes}};
+            foreach(var pair in counts){
+                if(!Catalog.Allows("geometry."+pair.Key,pair.Value))return new Dictionary<string,int>();
+                if(s.House[pair.Key]>pair.Value)changes.Add(pair.Key,pair.Value);
+            }
+            return changes;
+        }
         public static LayoutResult Solve(StudioCase s){
             var h=s.House;var a=new LayoutResult();double w=h["width"],l=h["length"],e=h["eave"],r=h["rise"],pass=h["aisle"],edge=h["margin"];
             a.Area=w*l;a.Envelope=2*e*(w+l)+w*r+2*l*Math.Sqrt(w*w/4+r*r);a.Volume=w*l*(e+r/2);

@@ -15,33 +15,61 @@ namespace HidroLab {
         readonly DataGridView cashGrid=Grid("Dönem","Satılan kg","Gelir TL","İşletme TL","Borç TL","Yenileme TL","Net nakit TL");
         FinanceRisk latestFinanceRisk;int financeSeed;
         readonly Label financeInfo=Style.Label("",13);
+        readonly Button prices=Style.Button("Fiyat ve giderler"),checkOutput=Style.Button("Verimi tamamla");
+        readonly Label[] financeValues={Style.Label("",17,true),Style.Label("",17,true),Style.Label("",17,true),Style.Label("",17,true)};
         static string Amt(double value){return double.IsNaN(value)||double.IsInfinity(value)?"—":value.ToString("N2",Model.Culture);}
         static TabPage Page(TabControl tabs,string title,Control content){
             var p=new TabPage(title){Padding=new Padding(5),BackColor=Color.White};tabs.TabPages.Add(p);content.Dock=DockStyle.Fill;p.Controls.Add(content);return p;
         }
         void BuildFinance(){
-            var t=Style.Table(1,3);Style.Row(t,45);Style.Row(t,52);Style.Row(t,-1);financePage.Controls.Add(t);
-            var bar=Bar();bar.Controls.Add(Small("Fiyat ve giderler",137,EditFinance));bar.Controls.Add(Small("Kârlılık riski",117,()=>DecisionRuns(false)));
+            var t=Style.Table(1,4);Style.Row(t,43);Style.Row(t,56);Style.Row(t,46);Style.Row(t,-1);financePage.Controls.Add(t);
+            var bar=Bar();prices.Width=142;prices.Click+=(o,e)=>EditFinance();bar.Controls.Add(prices);
+            checkOutput.Width=145;checkOutput.Click+=(o,e)=>OpenHarvest();bar.Controls.Add(checkOutput);
+            bar.Controls.Add(Small("Kârlılık riski",117,()=>DecisionRuns(false)));
             bar.Controls.Add(Small("Tasarım araması",138,()=>DecisionRuns(true)));bar.Controls.Add(Small("Senaryo kıyası",126,CompareScenariosDialog));t.Controls.Add(bar,0,0);
-            t.Controls.Add(financeInfo,0,1);Page(financePages,"Yatırım ve sonuçlar",financeTotals);Page(financePages,"Aylık nakit akışı",cashGrid);t.Controls.Add(financePages,0,2);
+            var summary=GridTable(25,25,25,25);
+            var titles=new[]{"Başlangıç yatırımı","İlk yıl işletme gideri","İlk yıl satış geliri","İlk yıl faaliyet nakdi"};
+            for(int i=0;i<titles.Length;i++){
+                var tile=Style.Table(1,2);Style.Row(tile,22);Style.Row(tile,-1);tile.Margin=new Padding(3,0,3,0);
+                tile.BackColor=i==3?Color.FromArgb(225,240,229):Color.FromArgb(241,246,241);tile.Padding=new Padding(7,0,4,0);
+                tile.Controls.Add(Style.Label(titles[i],13,true),0,0);tile.Controls.Add(financeValues[i],0,1);
+                financeValues[i].AccessibleName=titles[i];summary.Controls.Add(tile,i,0);
+            }
+            t.Controls.Add(summary,0,1);t.Controls.Add(financeInfo,0,2);
+            Page(financePages,"Yatırım ve sonuçlar",financeTotals);Page(financePages,"Aylık nakit akışı",cashGrid);t.Controls.Add(financePages,0,3);
+            financeTotals.Columns[1].DefaultCellStyle.Alignment=DataGridViewContentAlignment.MiddleRight;
+            financeTotals.Columns[1].HeaderCell.Style.Alignment=DataGridViewContentAlignment.MiddleRight;
+            for(int i=1;i<cashGrid.Columns.Count;i++)cashGrid.Columns[i].DefaultCellStyle.Alignment=DataGridViewContentAlignment.MiddleRight;
+        }
+        void ShowAmount(int i,double amount){
+            var value=financeValues[i];var formatted=Amt(amount);
+            value.Text=formatted=="—"?formatted:formatted+" TL";
+            value.ForeColor=amount<0?Color.FromArgb(150,57,35):Style.Ink;
+            harvestTips.SetToolTip(value,value.AccessibleName+"   ·   "+value.Text+(i==3?"   ·   Gelir eksi işletme gideri, finansman öncesi":""));
         }
         static string CostBasis(InvestmentLine line){return line.Quantity.ToString("#,##0.##",Model.Culture)+" "+line.Unit+" × "+line.UnitPrice.ToString("#,##0.####",Model.Culture)+" TL/"+line.Unit;}
         void RefreshFinance(){
             latestFinanceRisk=null;financeTotals.Rows.Clear();cashGrid.Rows.Clear();
             var f=energy.BioYear==null?null:FinanceResult.Calculate(s,energy.BioYear);
             var inv=f==null?Investment.For(s,layout):f.Investment;
+            var q=s.Finance.Quote(s);bool priceNeeded=f!=null&&q==null;
+            prices.Text=priceNeeded?"Satış fiyatı gir":"Fiyat ve giderler";
+            prices.BackColor=priceNeeded?Style.Green:Color.White;prices.ForeColor=priceNeeded?Color.White:Style.Green;
+            checkOutput.Visible=f!=null&&energy.BioYear.Harvest.YieldMissing;
+            financeInfo.ForeColor=f!=null&&!f.HasPrice?Color.FromArgb(134,68,20):Style.Muted;
+            ShowAmount(0,inv.Total);ShowAmount(1,f==null?double.NaN:f.Months.Sum(m=>m.Operating));
+            ShowAmount(2,f==null||!f.HasPrice?double.NaN:f.Months.Sum(m=>m.Revenue));ShowAmount(3,f==null?double.NaN:f.OperatingProfit);
             planCapital.Text="Başlangıç yatırımı  "+Amt(inv.Total)+" TL   ·   Maliyet dökümü ›";
             financeTotals.Rows.Add("Başlangıç yatırımı",Amt(inv.Total)+" TL");
             foreach(var line in inv.Lines)financeTotals.Rows.Add(line.Name,Amt(line.Amount)+" TL",CostBasis(line));
             if(f==null){financeInfo.Text="Sera ve ekipman metrajına göre yatırım. İşletme giderleri ve nakit akışı için Model 8 seçin.";return;}
-            var q=s.Finance.Quote(s);
-            financeInfo.Text=energy.BioYear.Harvest.YieldMissing?energy.BioYear.Harvest.MissingReason+(q==null?" Satış fiyatı da gerekli.":""):q==null?"Bu ürün için satış fiyatı girin. Yatırım ve giderler aşağıda.":(q.Source=="c.hal"?"12 Kasım 2026 Ankara hal bülteni":"Kullanıcı satış fiyatı")+" · "+Amt(q.Low)+"–"+Amt(q.High)+" TL/"+q.Unit+" · "+s.Finance.Rates["horizon"]+" yıllık sabit satın alma gücüyle hesap";
+            financeInfo.Text=energy.BioYear.Harvest.YieldMissing?energy.BioYear.Harvest.MissingReason+(q==null?" Satış fiyatı da gerekli.":""):q==null?"Gelir ve faaliyet nakdini hesaplamak için bu ürünün satış fiyatını girin.":(q.Source=="c.hal"?"12 Kasım 2026 Ankara hal bülteni":"Kullanıcı satış fiyatı")+" · "+Amt(q.Low)+"–"+Amt(q.High)+" TL/"+q.Unit+" · "+s.Finance.Rates["horizon"]+" yıllık sabit satın alma gücüyle hesap";
             Action<string,double> money=(label,n)=>financeTotals.Rows.Add(label,Amt(n)+" TL");
             money("Başlangıç kredisi",f.Loan);money("Başlangıç özkaynağı",inv.Total-f.Loan);
             var ms=f.Months;money("Yıl · elektrik",ms.Sum(m=>m.Power));money("Yıl · su",ms.Sum(m=>m.Water));money("Yıl · gübre",ms.Sum(m=>m.Fertilizer));
             money("Yıl · tohum veya fide",ms.Sum(m=>m.Seed));money("Yıl · substrat",ms.Sum(m=>m.Substrate));money("Yıl · işçilik",ms.Sum(m=>m.Labour));
             money("Yıl · bakım ve diğer gider",ms.Sum(m=>m.Maintenance+m.Other));money("Yıllık doğrusal amortisman",ms.Sum(m=>m.Depreciation));
-            money("Yıllık satış geliri",ms.Sum(m=>m.Revenue));money("Faaliyet nakdi (finansman öncesi)",f.OperatingProfit);money("Vergi öncesi muhasebe sonucu",f.AccountingProfit);money("Özkaynak net bugünkü değeri (NPV)",f.Npv);
+            money("Yıllık işletme gideri",ms.Sum(m=>m.Operating));money("Yıllık satış geliri",ms.Sum(m=>m.Revenue));money("Faaliyet nakdi (finansman öncesi)",f.OperatingProfit);money("Vergi öncesi muhasebe sonucu",f.AccountingProfit);money("Özkaynak net bugünkü değeri (NPV)",f.Npv);
             financeTotals.Rows.Add("Özkaynak iç verim oranı (IRR)",double.IsNaN(f.Irr)?"Tek bir oran hesaplanamadı":Amt(f.Irr)+" %");
             financeTotals.Rows.Add("Basit geri ödeme",double.IsNaN(f.Payback)?"Dönem içinde karşılanmadı / veri yok":Amt(f.Payback)+" yıl");
             financeTotals.Rows.Add("İşletme başa baş fiyatı",Amt(f.BreakEven)+" TL / birinci kalite eşdeğer kg");
@@ -56,7 +84,8 @@ namespace HidroLab {
         void AppendFinanceReport(System.Text.StringBuilder report){
             var f=FinanceResult.Calculate(s,energy.BioYear);
             report.Append("<h2>Ekonomi</h2><p>Sabit satın alma gücüyle ").Append(s.Finance.Rates["horizon"]).Append(" yıl · başlangıç yatırımı ").Append(Amt(f.Investment.Total)).Append(" TL.");
-            if(f.HasPrice)report.Append(" İlk yıl satış geliri ").Append(Amt(f.Months.Sum(x=>x.Revenue))).Append(" TL · özkaynak NPV ").Append(Amt(f.Npv)).Append(" TL.");
+            report.Append(" İlk yıl işletme gideri ").Append(Amt(f.Months.Sum(x=>x.Operating))).Append(" TL.");
+            if(f.HasPrice)report.Append(" İlk yıl satış geliri ").Append(Amt(f.Months.Sum(x=>x.Revenue))).Append(" TL · finansman öncesi faaliyet nakdi ").Append(Amt(f.OperatingProfit)).Append(" TL · özkaynak NPV ").Append(Amt(f.Npv)).Append(" TL.");
             else report.Append(" Gelir hesabı için geçerli ürün miktarı ve satış fiyatı gerekir.");
             report.Append("</p>");
             if(latestFinanceRisk!=null)report.Append("<p>").Append(latestFinanceRisk.Years).Append(" sentetik yılda, tohum ").Append(financeSeed)
