@@ -66,7 +66,7 @@ namespace HidroLab {
             financeInfo.Text=energy.BioYear.Harvest.YieldMissing?energy.BioYear.Harvest.MissingReason+(q==null?" Satış fiyatı da gerekli.":""):q==null?"Gelir ve faaliyet nakdini hesaplamak için bu ürünün satış fiyatını girin.":(q.Source=="c.hal"?"12 Kasım 2026 Ankara hal bülteni":"Kullanıcı satış fiyatı")+" · "+Amt(q.Low)+"–"+Amt(q.High)+" TL/"+q.Unit+" · "+s.Finance.Rates["horizon"]+" yıllık nakit akışı · fiyat artışları ve iskonto aynı nominal/ reel temelde olmalı";
             Action<string,double> money=(label,n)=>financeTotals.Rows.Add(label,Amt(n)+" TL");
             money("Başlangıç kredisi",f.Loan);money("Başlangıç özkaynağı",inv.Total-f.Loan);
-            var ms=f.Months;money("Yıl · elektrik",ms.Sum(m=>m.Power));money("Yıl · su",ms.Sum(m=>m.Water));money("Yıl · gübre",ms.Sum(m=>m.Fertilizer));
+            var ms=f.Months;money("Yıl · elektrik",ms.Sum(m=>m.Power));money("Yıl · su",ms.Sum(m=>m.Water));money("Yıl · gübre",ms.Sum(m=>m.Fertilizer));money("Yıl · CO₂ dozlama",ms.Sum(m=>m.Carbon));
             money("Yıl · tohum veya fide",ms.Sum(m=>m.Seed));money("Yıl · substrat",ms.Sum(m=>m.Substrate));money("Yıl · işçilik",ms.Sum(m=>m.Labour));
             money("Yıl · bakım ve diğer gider",ms.Sum(m=>m.Maintenance+m.Other));money("Yıllık doğrusal amortisman",ms.Sum(m=>m.Depreciation));
             money("Yıllık işletme gideri",ms.Sum(m=>m.Operating));money("Yıllık satış geliri",ms.Sum(m=>m.Revenue));money("Faaliyet nakdi (finansman öncesi)",f.OperatingProfit);money("Vergi öncesi muhasebe sonucu",f.AccountingProfit);money("Özkaynak net bugünkü değeri (NPV)",f.Npv);

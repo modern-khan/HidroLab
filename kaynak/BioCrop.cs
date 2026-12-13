@@ -9,8 +9,8 @@ namespace HidroLab {
         public bool Operating;
         public double MeanT,Rh,Co2,Vpd,Gdd,Progress,Lai,LeafResistance,DryKg,WaterKg,Moisture,Response,Fit,AirHours,
             Transpired,Evaporated,Misted,Drained,Condensed,DehumKwh,SubRespired,SubEvaporated,Harvested,Rewatered,AbsorbedMol,LightDryKg,ThermalUnits,FungusDays;public bool NewBatch;
-        public double[] ZoneTemperature,ZoneHumidity,ZoneCo2,NutrientMgL;
-        public double Co2InjectedG,NetCarbonMol,ReservoirWaterL,NutrientAddedG,NutrientUptakeG,NutrientDischargedG,NutrientMassG;
+        public double[] ZoneTemperature,ZoneHumidity,ZoneCo2,NutrientMgL,NutrientAddedByElementG,NutrientUptakeByElementG,NutrientDischargedByElementG,NutrientMassByElementG;
+        public double Co2InjectedG,NetCarbonMol,ReservoirWaterL,ReservoirPurgeL,ReservoirVolumeL,NutrientAddedG,NutrientUptakeG,NutrientDischargedG,NutrientMassG;
         public ElectricityUse Use;
         public EnergyResult Trace;
     }

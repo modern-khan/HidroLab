@@ -186,7 +186,7 @@ namespace HidroLab {
             }else if(keys.ContainsKey("PlantVals"))s=ImportAttached(keys,js);
             else {s=new StudioCase();s.Plant=Model.Load(path);}
             // Older scenarios predate annual price-growth assumptions. Preserve their zero-growth behavior.
-            if(s.Finance!=null&&s.Finance.Rates!=null)foreach(var key in new[]{"inflation","energyGrowth","productGrowth"})
+            if(s.Finance!=null&&s.Finance.Rates!=null)foreach(var key in new[]{"inflation","energyGrowth","productGrowth","co2Price"})
                 if(!s.Finance.Rates.ContainsKey(key))s.Finance.Rates.Add(key,Catalog.Number("finance."+key));
             if(s.Bio!=null)foreach(var input in Catalog.Inputs("bioInput"))if(!s.Bio.ContainsKey(input.Key))s.Bio.Add(input.Key,input.Default);
             s.Check();return s;

@@ -60,7 +60,7 @@ namespace HidroLab {
             row("VPD ve CO₂",Model.F(d.Vpd)+" kPa   ·   "+Model.F(d.Co2)+" ppm");
             if(d.ZoneTemperature!=null&&d.ZoneTemperature.Length>1)for(int z=0;z<d.ZoneTemperature.Length;z++)row("Raf bölgesi "+(z+1),Model.F(d.ZoneTemperature[z])+" °C · %"+Model.F(d.ZoneHumidity[z])+" BN · "+Model.F(d.ZoneCo2[z])+" ppm");
             if(!s.Mushroom&&s.Bio["dynamicCarbon"]==1)row("Net karbon / verilen CO₂",Model.F(d.NetCarbonMol)+" mol / "+Model.F(d.Co2InjectedG)+" g");
-            if(d.NutrientMgL!=null){row("Tank suyu / element dozu",Model.F(d.ReservoirWaterL)+" L / "+Model.F(d.NutrientAddedG)+" g");for(int j=0;j<Model.Minerals.Length;j++)row(Model.Minerals[j]+" · tank",Model.F(d.NutrientMgL[j])+" mg/L");}
+            if(d.NutrientMgL!=null){row("Tank hacmi / su girdisi",Model.F(d.ReservoirVolumeL)+" / "+Model.F(d.ReservoirWaterL)+" L");row("Tank tahliyesi / element dozu",Model.F(d.ReservoirPurgeL)+" L / "+Model.F(d.NutrientAddedG)+" g");for(int j=0;j<Model.Minerals.Length;j++)row(Model.Minerals[j]+" · tank / alınan / doz",Model.F(d.NutrientMgL[j])+" mg/L · "+Model.F(d.NutrientUptakeByElementG[j])+" / "+Model.F(d.NutrientAddedByElementG[j])+" g");}
             row("Sisleme / nem alma",Model.F(d.Misted)+" / "+Model.F(d.Drained)+" L");
             row("Yüzey buharlaşması / yoğuşma",Model.F(d.Evaporated)+" / "+Model.F(d.Condensed)+" L");
             if(!s.Mushroom){row("Terleme",Model.F(d.Transpired)+" L");row("Yaprak alanı / yaprak direnci",Model.F(d.Lai)+" m²/m²   ·   "+Model.F(d.LeafResistance)+" s/m");

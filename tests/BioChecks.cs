@@ -20,6 +20,9 @@ static class BioChecks {
         var extended=Case();extended.House["tiers"]=2;extended.Bio["zones"]=2;extended.Bio["dynamicCarbon"]=1;extended.Bio["reservoirEnabled"]=1;
         var recordExtended=new BioClimate(extended,LayoutResult.Solve(extended)).Advance(Start,null,true);
         ok("Çok bölgeli model ve tank bilançosu sonlu; element kütlesi kapanır",recordExtended.ZoneTemperature.Length==2&&recordExtended.ZoneTemperature.All(x=>!double.IsNaN(x))&&recordExtended.NutrientMgL.All(x=>x>=0)&&Close(recordExtended.NutrientAddedG,recordExtended.NutrientMassG+recordExtended.NutrientUptakeG+recordExtended.NutrientDischargedG,.001));
+        extended.Bio["nutrientPurge"]=.2;extended.Bio["nutrientDoseRate"]=0;
+        var tank=new NutrientLedger(extended);var tankFirst=new BioDay();tank.BeginDay(tankFirst);var fraction=tank.Advance(tankFirst,4,100,24);tank.EndDay(tankFirst);
+        ok("Tank altı elementte stok sınırı ve tahliye; su hacmi sabit",fraction<1&&tankFirst.ReservoirPurgeL>0&&Close(tankFirst.ReservoirWaterL,tankFirst.ReservoirVolumeL+4+tankFirst.ReservoirPurgeL)&&Enumerable.Range(0,6).All(j=>Close(tankFirst.NutrientAddedByElementG[j],tankFirst.NutrientMassByElementG[j]+tankFirst.NutrientUptakeByElementG[j]+tankFirst.NutrientDischargedByElementG[j],.001)));
         var s=Case();ok("B varsayılanı ve 25 türün katalog bağlantısı",s.ModelRevision==8&&BioCatalog.Data.Plants.Keys.OrderBy(k=>k).SequenceEqual(Model.Data.plants.Keys.OrderBy(k=>k))&&BioCatalog.Data.Plants.Values.All(p=>p.First>0&&p.Cap>p.Base&&p.Lai.Length==3&&p.Rs.Length==3&&p.Impact.ContainsKey("ec")));
         ok("B1 kapalı hacimde su/CO₂ ve saf hava değişiminin analitik çözümü",Close(BioPhysics.Mix(10,4,0,2,3),16)&&Close(BioPhysics.Mix(800,400,2,0,1),400+400*Math.Exp(-2)));
         ok("B1 doygunluk, bağıl nem ve VPD dönüşümleri",Close(BioPhysics.Rh(21,BioPhysics.Vapor(21,67)),67)&&Close(BioPhysics.Vpd(21,BioPhysics.Vapor(21,100)),0));

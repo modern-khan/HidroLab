@@ -31,30 +31,33 @@ namespace HidroLab {
     public sealed class NutrientLedger {
         readonly double volume,purge,dose;readonly double[] target,mass;
         // g element / kg dry biomass; generic planning coefficients, not species measurements.
-        static readonly double[] uptake={35,5,45,15,5,.1};
+        readonly double[] uptake;
         bool filled;
         public NutrientLedger(StudioCase s){
             volume=s.Bio["reservoirLitres"];purge=s.Bio["nutrientPurge"];dose=s.Bio["nutrientDoseRate"];
             target=Model.Minerals.Select(k=>Math.Max(0,Model.Nutrient(s.Plant,k))*volume/1000).ToArray();
-            mass=new double[target.Length];
+            mass=new double[target.Length];uptake=Model.Minerals.Select(k=>s.Bio["nutrientUptake"+k]).ToArray();
         }
         public double Stress {get{return target.Select((t,i)=>t<=0?0:BioPhysics.Clip(mass[i]/t,0,1)).Min();}}
         public void BeginDay(BioDay day){
+            day.NutrientAddedByElementG=new double[mass.Length];day.NutrientUptakeByElementG=new double[mass.Length];day.NutrientDischargedByElementG=new double[mass.Length];
             if(filled)return;filled=true;Array.Copy(target,mass,target.Length);
+            Array.Copy(mass,day.NutrientAddedByElementG,mass.Length);
             day.ReservoirWaterL+=volume;day.NutrientAddedG+=mass.Sum();
         }
-        public void Advance(BioDay day,double lostLitres,double dryKg,double hours){
+        public double Advance(BioDay day,double lostLitres,double dryKg,double hours){
             double fraction=1-Math.Exp(-purge*hours/24);
-            day.ReservoirWaterL+=Math.Max(0,lostLitres)+volume*fraction;
+            day.ReservoirPurgeL+=volume*fraction;day.ReservoirWaterL+=Math.Max(0,lostLitres)+volume*fraction;
             double attainable=Math.Max(0,dryKg);
             for(int i=0;i<mass.Length;i++)attainable=Math.Min(attainable,mass[i]/uptake[i]);
             double refill=1-Math.Exp(-dose*hours/24);
             for(int i=0;i<mass.Length;i++){
-                double used=attainable*uptake[i];mass[i]-=used;day.NutrientUptakeG+=used;
-                double removed=mass[i]*fraction;mass[i]-=removed;day.NutrientDischargedG+=removed;
-                double added=Math.Max(0,target[i]-mass[i])*refill;mass[i]+=added;day.NutrientAddedG+=added;
+                double used=attainable*uptake[i];mass[i]-=used;day.NutrientUptakeG+=used;day.NutrientUptakeByElementG[i]+=used;
+                double removed=mass[i]*fraction;mass[i]-=removed;day.NutrientDischargedG+=removed;day.NutrientDischargedByElementG[i]+=removed;
+                double added=Math.Max(0,target[i]-mass[i])*refill;mass[i]+=added;day.NutrientAddedG+=added;day.NutrientAddedByElementG[i]+=added;
             }
+            return dryKg<=0?1:BioPhysics.Clip(attainable/dryKg,0,1);
         }
-        public void EndDay(BioDay day){day.NutrientMgL=mass.Select(m=>m*1000/volume).ToArray();day.NutrientMassG=mass.Sum();}
+        public void EndDay(BioDay day){day.NutrientMgL=mass.Select(m=>m*1000/volume).ToArray();day.NutrientMassG=mass.Sum();day.NutrientMassByElementG=(double[])mass.Clone();day.ReservoirVolumeL=volume;}
     }
 }

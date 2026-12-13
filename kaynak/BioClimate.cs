@@ -77,9 +77,10 @@ namespace HidroLab {
             solarDli*=ratio;
             double efficiency=light["early"]+(light["late"]-light["early"])*(crop.Stage=="Yerleşme"?0:crop.Stage=="Vejetatif gelişim"?.5:1);
             for(int i=0;i<Steps;i++){
-                var x=slots[i];double prior=temperature;double stepHeat=0,stepCool=0,stepPeakH=0,stepPeakC=0,stepRequired=0,stepTransp=0,stepEvap=0,stepDry=0,stepReach=-1,stepToReach=0;
+                var x=slots[i];double prior=temperature;double stepHeat=0,stepCool=0,stepPeakH=0,stepPeakC=0,stepRequiredH=0,stepRequiredC=0,stepTransp=0,stepEvap=0,stepDry=0,stepReach=-1,stepToReach=0;
                 if(zones>1){ZoneExchange.Relax(zoneT,exchange,Dt);ZoneExchange.Relax(zoneV,exchange,Dt);ZoneExchange.Relax(zoneC,exchange,Dt);}
                 double nutrientStress=nutrients==null?1:nutrients.Stress,initialDry=crop.Dry,initialWater=crop.Water;
+                double responseBefore=day.Response,dryBefore=day.LightDryKg;
                 for(int z=0;z<zones;z++){
                 double before=zoneT[z],vaporLocal=zoneV[z],co2Local=zoneC[z];
                 double vZone=volume/zones,cZone=capacity/zones,area=crop.Area/zones;
@@ -174,21 +175,25 @@ namespace HidroLab {
                 day.DehumKwh+=remove*dryKwh*Dt;
                 heatElectric+=thermal.Heat/copH;coolElectric+=thermal.Cool/copC;devices+=appliance*Dt;
                 stepTransp+=transp*Dt;stepEvap+=evap*Dt;
-                stepHeat+=thermal.Heat;stepCool+=thermal.Cool;stepPeakH+=thermal.PeakHeat;stepPeakC+=thermal.PeakCool;stepRequired+=h*target-gain;
+                stepHeat+=thermal.Heat;stepCool+=thermal.Cool;stepPeakH+=thermal.PeakHeat;stepPeakC+=thermal.PeakCool;double required=h*target-gain;stepRequiredH+=Math.Max(0,required);stepRequiredC+=Math.Max(0,-required);
                 stepToReach+=Math.Max(0,thermal.ToReach)/copH+Math.Max(0,-thermal.ToReach)/copC;
                 if(thermal.Reach>=0)stepReach=Math.Max(stepReach,thermal.Reach);
                 if(trace&&x.MistKw!=null)for(int n=0;n<loads.Count;n++)mistKwh[n]+=x.MistKw[n]*duty*Dt/zones;
                 }
                 temperature=zones==1?zoneT[0]:zoneT.Average();vapor=zones==1?zoneV[0]:zoneV.Average();co2=zones==1?zoneC[0]:zoneC.Average();
-                if(nutrients!=null)nutrients.Advance(day,stepTransp+stepEvap,stepDry,Dt);
+                if(nutrients!=null){
+                    double fraction=nutrients.Advance(day,stepTransp+stepEvap,stepDry,Dt);
+                    day.Response=responseBefore+(day.Response-responseBefore)*fraction;
+                    if(day.LightDryKg>dryBefore)day.LightDryKg=dryBefore+(day.LightDryKg-dryBefore)*fraction;
+                }
                 if(!trace)continue;
                 en.Indoor[i+1]=temperature;en.Outdoor[i+1]=(weather==null?city.Outside(date.Month-1,(i+1)*Dt):weather.Outside(Math.Cos(((i+1)*Dt-Ankara.OutdoorPeakHour)*Math.PI/12)))+shift;
                 en.Humidity[i+1]=BioPhysics.Rh(temperature,vapor);en.Carbon[i+1]=co2;
                 en.MinIndoor=Math.Min(en.MinIndoor,temperature);en.MaxIndoor=Math.Max(en.MaxIndoor,temperature);en.FullDaySolar+=x.Solar*ratio*Dt;en.Meter[i+1]=heatElectric+coolElectric+devices;
                 if(en.ReachHour<0){en.ToReach+=stepToReach;if(stepReach>=0&&(zones==1||Math.Abs(temperature-target)<.5))en.ReachHour=i*Dt+stepReach;}
                 en.Heat+=stepHeat;en.Cool+=stepCool;en.PeakHeat=Math.Max(en.PeakHeat,stepPeakH);en.PeakCool=Math.Max(en.PeakCool,stepPeakC);
-                en.HoldHeat+=Math.Max(0,stepRequired)*Dt;en.HoldCool+=Math.Max(0,-stepRequired)*Dt;
-                en.PeakRequiredHeat=Math.Max(en.PeakRequiredHeat,stepRequired);en.PeakRequiredCool=Math.Max(en.PeakRequiredCool,-stepRequired);
+                en.HoldHeat+=stepRequiredH*Dt;en.HoldCool+=stepRequiredC*Dt;
+                en.PeakRequiredHeat=Math.Max(en.PeakRequiredHeat,stepRequiredH);en.PeakRequiredCool=Math.Max(en.PeakRequiredCool,stepRequiredC);
                 if(Math.Abs((prior+temperature)/2-target)>.5)en.HoursOff+=Dt;
             }
             day.Use=new ElectricityUse(new KilowattHour(heatElectric),new KilowattHour(coolElectric),new KilowattHour(devices));

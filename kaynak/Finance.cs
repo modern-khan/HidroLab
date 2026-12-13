@@ -36,9 +36,9 @@ namespace HidroLab {
         }
     }
     public sealed class CashMonth {
-        public DateTime Start;public double Kg,Sold,QualityKg,Revenue,Power,Water,Fertilizer,Seed,Substrate,Labour,Maintenance,Other,Depreciation,Debt,Renewal;
+        public DateTime Start;public double Kg,Sold,QualityKg,Revenue,Power,Water,Fertilizer,Carbon,Seed,Substrate,Labour,Maintenance,Other,Depreciation,Debt,Renewal;
         internal CashMonth Repeat(DateTime start){var copy=(CashMonth)MemberwiseClone();copy.Start=start;copy.Debt=copy.Renewal=0;return copy;}
-        public double Operating{get{return Power+Water+Fertilizer+Seed+Substrate+Labour+Maintenance+Other;}}
+        public double Operating{get{return Power+Water+Fertilizer+Carbon+Seed+Substrate+Labour+Maintenance+Other;}}
         public double Net{get{return Revenue-Operating-Debt-Renewal;}}
     }
     public sealed class InvestmentLine {
@@ -99,7 +99,7 @@ namespace HidroLab {
             return roots.Count==1?100*(Math.Exp(roots[0])-1):double.NaN;
         }
         static CashMonth[] OperatingMonths(StudioCase s,BioYear year,Random marketRandom){
-            var p=s.Finance.Rates;var quote=s.Finance.Quote(s);
+            var p=s.Finance.Rates;var quote=s.Finance.Quote(s);var inv=Investment.For(s,LayoutResult.Solve(s));
             var start=year.Harvest.Start;var months=Enumerable.Range(0,12).Select(m=>new CashMonth{Start=start.AddMonths(m)}).ToArray();
             Func<DateTime,int> period=date=>{int m=(date.Year-start.Year)*12+date.Month-start.Month;if(date<start.AddMonths(m))m--;return Math.Min(11,Math.Max(0,m));};
             foreach(var e in year.Harvest.Year.Events)months[period(e.Date)].Kg+=(e.Low+e.High)/2;
@@ -110,6 +110,7 @@ namespace HidroLab {
                 double makeup=solution+d.Misted+d.Rewatered;
                 if(!s.Mushroom&&d.NutrientMgL!=null){m.Water+=(d.ReservoirWaterL+d.Misted)/1000*p["water"];m.Fertilizer+=d.NutrientAddedG*s.Bio["nutrientProductFactor"]/1000*p["fert"];}
                 else {m.Water+=makeup/1000*p["water"];if(!s.Mushroom)m.Fertilizer+=solution*p["dose"]/1000*p["fert"];}
+                m.Carbon+=d.Co2InjectedG/1000*p["co2Price"];
                 if(d.NewBatch){
                     if(!s.Mushroom)m.Seed+=year.Harvest.Planted*p["seed"];
                     else if(s.Fungus.Values["subMoisture"]<100)m.Substrate+=year.Harvest.DryKg/(1-s.Fungus.Values["subMoisture"]/100)*p["substrate"];
@@ -131,7 +132,7 @@ namespace HidroLab {
             double general=Math.Pow(1+p["inflation"]/100,year);
             m.Revenue*=Math.Pow(1+p["productGrowth"]/100,year);
             m.Power*=Math.Pow(1+p["energyGrowth"]/100,year);
-            m.Water*=general;m.Fertilizer*=general;m.Seed*=general;m.Substrate*=general;
+            m.Water*=general;m.Fertilizer*=general;m.Carbon*=general;m.Seed*=general;m.Substrate*=general;
             m.Labour*=general;m.Maintenance*=general;m.Other*=general;
         }
         // futureYear supplies a distinct operating year per projection year; baseline is a repeated normal year.

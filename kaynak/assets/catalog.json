@@ -11980,6 +11980,66 @@
       "name": "Gübre ürünü / element kütle oranı",
       "step": 0.1
     },
+    "bioInput.nutrientUptakeN": {
+      "value": 35,
+      "unit": "g/kg kuru madde",
+      "range": [0.001, 250],
+      "source": "b.plan",
+      "year": 2026,
+      "uncertainty": null,
+      "name": "N doku alım katsayısı",
+      "step": 0.001
+    },
+    "bioInput.nutrientUptakeP": {
+      "value": 5,
+      "unit": "g/kg kuru madde",
+      "range": [0.001, 250],
+      "source": "b.plan",
+      "year": 2026,
+      "uncertainty": null,
+      "name": "P doku alım katsayısı",
+      "step": 0.001
+    },
+    "bioInput.nutrientUptakeK": {
+      "value": 45,
+      "unit": "g/kg kuru madde",
+      "range": [0.001, 250],
+      "source": "b.plan",
+      "year": 2026,
+      "uncertainty": null,
+      "name": "K doku alım katsayısı",
+      "step": 0.001
+    },
+    "bioInput.nutrientUptakeCa": {
+      "value": 15,
+      "unit": "g/kg kuru madde",
+      "range": [0.001, 250],
+      "source": "b.plan",
+      "year": 2026,
+      "uncertainty": null,
+      "name": "Ca doku alım katsayısı",
+      "step": 0.001
+    },
+    "bioInput.nutrientUptakeMg": {
+      "value": 5,
+      "unit": "g/kg kuru madde",
+      "range": [0.001, 250],
+      "source": "b.plan",
+      "year": 2026,
+      "uncertainty": null,
+      "name": "Mg doku alım katsayısı",
+      "step": 0.001
+    },
+    "bioInput.nutrientUptakeFe": {
+      "value": 0.1,
+      "unit": "g/kg kuru madde",
+      "range": [0.001, 250],
+      "source": "b.plan",
+      "year": 2026,
+      "uncertainty": null,
+      "name": "Fe doku alım katsayısı",
+      "step": 0.001
+    },
     "bioInput.openWater": {
       "value": 0,
       "unit": "m²",
@@ -17319,6 +17379,16 @@
       "name": "Satış fiyatının yıllık artışı",
       "step": 0.1
     },
+    "finance.co2Price": {
+      "value": 0,
+      "unit": "TL/kg",
+      "range": [0, 100000],
+      "source": "c.plan",
+      "year": 2026,
+      "uncertainty": null,
+      "name": "CO₂ tedarik fiyatı (0 ise fiyatlandırılmamış)",
+      "step": 0.01
+    },
     "finance.nftChannel": {
       "value": 315,
       "unit": "TL/m",
@@ -17756,7 +17826,13 @@
       "reservoirLitres",
       "nutrientPurge",
       "nutrientDoseRate",
-      "nutrientProductFactor"
+      "nutrientProductFactor",
+      "nutrientUptakeN",
+      "nutrientUptakeP",
+      "nutrientUptakeK",
+      "nutrientUptakeCa",
+      "nutrientUptakeMg",
+      "nutrientUptakeFe"
     ],
     "bioTune": [
       "base",
@@ -17782,6 +17858,7 @@
       "electric",
       "water",
       "fert",
+      "co2Price",
       "dose",
       "seed",
       "substrate",
