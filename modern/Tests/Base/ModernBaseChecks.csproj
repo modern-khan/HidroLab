@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>HidroLab.ModernBaseChecks</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../Core/HidroLab.Core.csproj" />
+    <Compile Include="../../../kaynak/HidroLabTests.cs" Link="HidroLabTests.cs" />
+  </ItemGroup>
+</Project>

@@ -11,7 +11,7 @@ namespace HidroLab {
         void MarkSaved(){savedScenario=ScenarioText();UpdateTitle();}
         void UpdateTitle(){
             string name=pathName==null?"Yeni senaryo":Path.GetFileName(pathName);
-            Text="HidroLab "+Catalog.Data.modelVersion+" • "+ClimateCatalog.For(s.City).Name+" Sera Stüdyosu  |  "+name+(HasChanges()?"  •  Kaydedilmedi":"");
+            Text="HidroLab "+Catalog.Version+" RC1 • Ön sürüm • "+ClimateCatalog.For(s.City).Name+" Sera Stüdyosu  |  "+name+(HasChanges()?"  •  Kaydedilmedi":"");
         }
         protected override bool ProcessCmdKey(ref Message msg,Keys key){
             if(key==(Keys.Control|Keys.N)){NewScenario();return true;}

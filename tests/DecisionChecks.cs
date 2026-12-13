@@ -39,7 +39,30 @@ static class DecisionChecks {
         var file=Path.Combine(Path.GetTempPath(),Guid.NewGuid().ToString("N")+".sera");
         try{s.Finance.Rates["loan"]=37;s.Finance.Quotes["lettuce"]=new MarketQuote{Unit="adet",UnitKg=.19,Low=9,High=11,Source="user"};s.ThermalOverrides["lettuce"]=local;
             StudioCase.Save(file,s);var got=StudioCase.Load(file);ok("Güncel biçim yerel GDD, LUE ve finansmanı geri yükler",got.Format==StudioCase.CurrentFormat&&got.LightYield&&got.LightByPlant["lettuce"]["late"]==1.6&&got.ThermalOverrides["lettuce"].Samples.Length==2&&got.Finance.Rates["loan"]==37&&got.Finance.Quote(got).UnitKg==.19);
-            var js=new System.Web.Script.Serialization.JavaScriptSerializer();var old=js.Deserialize<Dictionary<string,object>>(File.ReadAllText(file));old["Format"]=5;old.Remove("Finance");old.Remove("LightByPlant");old.Remove("LightYield");File.WriteAllText(file,js.Serialize(old));
+            var js=new System.Web.Script.Serialization.JavaScriptSerializer();
+            foreach(int version in new[]{9,10}){
+                var saved=Case();saved.Format=version;saved.Bio["outRh"]=48;saved.Finance.Rates["electric"]=8;
+                var raw=js.Deserialize<Dictionary<string,object>>(js.Serialize(saved));
+                ((IDictionary<string,object>)raw["Finance"]).Remove("Rates");
+                File.WriteAllText(file,js.Serialize(raw));
+                ok("Biçim "+version+" eksik fiyat tablosunu reddeder",Fails(()=>StudioCase.Load(file)));
+                saved.Bio.Remove("outRh");File.WriteAllText(file,js.Serialize(saved));
+                ok("Biçim "+version+" eksik dış nemi varsayılanla doldurmaz",Fails(()=>StudioCase.Load(file)));
+                saved.Bio["outRh"]=48;saved.Finance.Rates.Remove("electric");File.WriteAllText(file,js.Serialize(saved));
+                ok("Biçim "+version+" eksik elektrik fiyatını reddeder",Fails(()=>StudioCase.Load(file)));
+            }
+            var v9=Case();v9.Format=9;v9.Bio.Remove("zones");v9.Bio.Remove("dynamicCarbon");v9.Bio.Remove("reservoirEnabled");v9.Finance.Rates.Remove("inflation");
+            v9.Bio["outRh"]=48;v9.Finance.Rates["electric"]=8;
+            File.WriteAllText(file,js.Serialize(v9));var migrated=StudioCase.Load(file);
+            StudioCase.Save(file,migrated);var reread=StudioCase.Load(file);
+            ok("Biçim 9 yükseltilip tekrar açıldığında kullanıcı fiyatı ve nemi korunur",reread.Format==10&&reread.Finance.Rates["electric"]==8&&reread.Bio["outRh"]==48);
+            ok("Biçim 9 yükseltilir; deneysel seçenekler kapalı, fiyat artışı sıfır",migrated.Format==10&&migrated.Bio["zones"]==1&&migrated.Bio["dynamicCarbon"]==0&&migrated.Bio["reservoirEnabled"]==0&&migrated.Finance.Rates["inflation"]==0);
+            migrated.Bio.Remove("zones");File.WriteAllText(file,js.Serialize(migrated));
+            ok("Eksik yeni biçim varsayılanla sessizce onarılmaz",Fails(()=>StudioCase.Load(file)));
+            migrated.Format=11;File.WriteAllText(file,js.Serialize(migrated));
+            ok("Gelecekteki senaryo biçimi reddedilir",Fails(()=>StudioCase.Load(file)));
+            StudioCase.Save(file,s);
+            var old=js.Deserialize<Dictionary<string,object>>(File.ReadAllText(file));old["Format"]=5;old.Remove("Finance");old.Remove("LightByPlant");old.Remove("LightYield");File.WriteAllText(file,js.Serialize(old));
             var previous=StudioCase.Load(file);ok("Sürüm 5'e mali varsayılanlar eklenir",previous.Format==StudioCase.CurrentFormat&&previous.ModelRevision==8&&!previous.LightYield&&previous.Finance.Rates.Count>20);
         }finally{if(File.Exists(file))File.Delete(file);}
     }
@@ -121,10 +144,26 @@ static class DecisionChecks {
         var credit=FinanceResult.Calculate(s,y);ok("Sıfır faiz ve kısa ufukta borcun kapanışı, özkaynak NPV",Close(credit.Months.Sum(m=>m.Debt),credit.Loan,.001)&&Close(credit.Npv,credit.OperatingProfit-credit.Investment.Total,.001));
         p["horizon"]=2;p["life"]=1;var renewal=FinanceResult.Calculate(s,y);
         ok("İki yıllık aylık defter, yenileme ve NPV uzlaşır",renewal.Projection.Length==24&&renewal.Months[11].Renewal==renewal.Investment.Total&&renewal.Projection[23].Renewal==0&&Close(renewal.Npv,renewal.Projection.Sum(m=>m.Net)-(renewal.Investment.Total-renewal.Loan),.001));
+        p["inflation"]=10;p["energyGrowth"]=20;p["productGrowth"]=30;
+        var growing=FinanceResult.Calculate(s,y);
+        ok("Yıllık fiyat artışları ikinci yıl gider ve gelirine ayrı uygulanır",
+            Close(growing.Projection[12].Power,1.2*growing.Months[0].Power)&&Close(growing.Projection[12].Revenue,1.3*growing.Months[0].Revenue)&&Close(growing.Projection[12].Labour,1.1*growing.Months[0].Labour));
+        int calls=0;var second=FinanceResult.Calculate(s,y,null,i=>{calls++;return y;});
+        ok("Projeksiyon sonraki yıllar için ayrı işletme yılı ister",calls==1&&Close(second.Npv,growing.Npv));
+        double expectedDose=y.Days.Where(d=>d.Operating).Sum(d=>d.Transpired+Math.Max(0,d.Evaporated-d.SubEvaporated))*p["dose"]/1000*p["fert"];
+        ok("Sisleme suyuna gübre yazılmaz",Close(f.Months.Sum(m=>m.Fertilizer),expectedDose,.001));
+        p["inflation"]=p["energyGrowth"]=p["productGrowth"]=0;
         p["demand"]=0;var empty=FinanceResult.Calculate(s,y);ok("Sıfır talepte satış sıfır, geri ödeme ve başa baş tanımsız",empty.Months.Sum(m=>m.Revenue)==0&&double.IsNaN(empty.Payback)&&double.IsNaN(empty.BreakEven));
         var fungus=Case();fungus.Mushroom=true;var fy=Year(fungus);var fm=FinanceResult.Calculate(fungus,fy);ok("Fiyatı bulunmayan türde kâr bastırılır, blok gideri hesaplanır",!fm.HasPrice&&double.IsNaN(fm.Npv)&&fm.Months.Sum(m=>m.Substrate)>0&&fm.Months.Sum(m=>m.Seed)==0);
         var baseCase=Case();var risk=FinanceRisk.Calculate(baseCase,5,14,Token);var repeat=FinanceRisk.Calculate(baseCase,5,14,Token);
         ok("Pazar ve hava birlikte örneklenir; aylık ve finansal yüzdelikler tekrar üretilebilir",risk.Npv.SequenceEqual(repeat.Npv)&&risk.Npv[0]<risk.Npv[2]&&risk.Monthly.Length==12*baseCase.Finance.Rates["horizon"]&&risk.Probability>=0&&risk.Probability<=100);
+        var horizon=Case();horizon.Finance.Rates["horizon"]=1;horizon.Finance.Rates["loan"]=0;
+        var oneYear=FinanceRisk.Calculate(horizon,8,42,Token);horizon.Finance.Rates["horizon"]=3;
+        var threeYears=FinanceRisk.Calculate(horizon,8,42,Token);
+        ok("Analiz süresi değişse de ilk yıl hava ve pazar örnekleri aynı kalır",
+            oneYear.YearKg.SequenceEqual(threeYears.YearKg)&&oneYear.AnnualElectric.SequenceEqual(threeYears.AnnualElectric)&&
+            oneYear.AnnualWater.SequenceEqual(threeYears.AnnualWater)&&Enumerable.Range(0,12).All(i=>oneYear.Monthly[i].SequenceEqual(threeYears.Monthly[i]))&&
+            !threeYears.Monthly[0].SequenceEqual(threeYears.Monthly[12]));
         var profitable=Case();profitable.Finance.Quotes["lettuce"]=new MarketQuote{Low=5000,High=5000,Unit="kg",UnitKg=1};var positive=FinanceResult.Calculate(profitable,Year(profitable));
         ok("Pozitif projede sonlu yıllık IRR ve geri ödeme",positive.Npv>0&&positive.Irr>0&&positive.Payback>0);
     }
@@ -137,7 +176,19 @@ static class DecisionChecks {
         ok("Tornadoda değişen lamba gücü ve satış aralığı ayrı görünür",details.Changes.Count==2&&details.Changes.Any(x=>x.Title.EndsWith("W"))&&details.Changes.Any(x=>x.Title.Contains("fiyat aralığı")&&x.After.Contains("50")));
         var opt=DesignSearch.Run(a,new DesignBounds{WidthFactor=1,LengthFactor=1,LampFactor=1,HvacFactor=1,ExtraRows=0,ExtraTiers=0},2,42,Token);
         ok("Arama yinelenen fiziki tasarımı eler",opt.Count==1&&opt[0].Pareto&&opt[0].Racks==LayoutResult.Solve(a).Racks);
-        var known=new List<DesignOption>{new DesignOption{Capital=10,Npv10=1,Npv50=8},new DesignOption{Capital=9,Npv10=3,Npv50=10},new DesignOption{Capital=7,Npv10=0,Npv50=6}};DesignSearch.MarkPareto(known);
+        var lhs=DesignSearch.LatinHypercube(8,6,42);
+        ok("Latin hiperküp her değişkende sekiz ayrı tabakayı kapsar",Enumerable.Range(0,6).All(j=>lhs.Select(x=>(int)(x[j]*8)).Distinct().Count()==8));
+        var energyTrade=new List<DesignOption>{new DesignOption{AnnualKg=50,Capital=10,Npv10=5,Npv50=6,AnnualElectric=20},new DesignOption{AnnualKg=50,Capital=10,Npv10=5,Npv50=6,AnnualElectric=10}};
+        DesignSearch.MarkPareto(energyTrade);ok("Enerji hedefi Pareto baskınlığını etkiler",!energyTrade[0].Pareto&&energyTrade[1].Pareto);
+        var known=new List<DesignOption>{new DesignOption{AnnualKg=1,Capital=10,Npv10=1,Npv50=8},new DesignOption{AnnualKg=1,Capital=9,Npv10=3,Npv50=10},new DesignOption{AnnualKg=1,Capital=7,Npv10=0,Npv50=6}};DesignSearch.MarkPareto(known);
         ok("Pareto baskınlığı üç hedefte matematiksel olarak doğru",!known[0].Pareto&&known[1].Pareto&&known[2].Pareto);
+        var invalid=new DesignOption{AnnualKg=0,Capital=0,Npv10=100,Npv50=100};
+        var below=new DesignOption{AnnualKg=49.99,MinAnnualKg=50,Capital=1,Npv10=100,Npv50=100};
+        var exact=new DesignOption{AnnualKg=50,MinAnnualKg=50,Capital=5,Npv10=1,Npv50=2};
+        DesignSearch.MarkPareto(new List<DesignOption>{invalid,below,exact});
+        ok("Ürünsüz veya hedefin altındaki seçenek, uygun tasarımı bastıramaz",!invalid.Feasible&&!invalid.Pareto&&!below.Feasible&&!below.Pareto&&exact.Feasible&&exact.Pareto);
+        var shortPlan=Case();shortPlan.Harvest.YearRound=false;shortPlan.Harvest.SeasonDays=14;shortPlan.Finance.Rates["horizon"]=1;
+        var none=DesignSearch.Run(shortPlan,new DesignBounds{Population=4,Generations=1},5,42,Token);
+        ok("14 günlük marul senaryosunda hiçbir tasarım uygulamaya önerilmez",none.Count>0&&none.All(x=>!x.Pareto&&!x.Feasible&&x.AnnualKg==0));
     }
 }

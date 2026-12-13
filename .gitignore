@@ -6,3 +6,6 @@ pilot/
 *.hidro
 Hasat-plani.png
 Inceleme.txt
+
+**/bin/
+**/obj/

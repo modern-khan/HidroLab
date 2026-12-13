@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "modelVersion": "8.5",
-  "dataVersion": "3.3",
+  "modelVersion": "8.6",
+  "dataVersion": "3.4",
   "sources": {
     "osuph": {
       "title": "Oklahoma State · HLA-6722, Tablo 2",
@@ -11850,6 +11850,196 @@
       "step": 0.05,
       "name": "Nem alıcı özgül elektriği"
     },
+    "bioInput.zones": {
+      "value": 1,
+      "unit": "adet",
+      "range": [1, 8],
+      "source": "b.plan",
+      "year": 2026,
+      "uncertainty": null,
+      "name": "Raf hava bölgesi sayısı",
+      "step": 1
+    },
+    "bioInput.zoneExchange": {
+      "value": 2,
+      "unit": "1/sa",
+      "range": [0, 100],
+      "source": "b.plan",
+      "year": 2026,
+      "uncertainty": null,
+      "name": "Bölgeler arası karışım",
+      "step": 0.1
+    },
+    "bioInput.zoneSolarBias": {
+      "value": 0.3,
+      "unit": "oran",
+      "range": [0, 0.95],
+      "source": "b.plan",
+      "year": 2026,
+      "uncertainty": null,
+      "name": "Üst-alt günışığı farkı",
+      "step": 0.05
+    },
+    "bioInput.dynamicCarbon": {
+      "value": 0,
+      "unit": "adet",
+      "range": [0, 1],
+      "source": "b.plan",
+      "year": 2026,
+      "uncertainty": null,
+      "name": "Dinamik karbon modeli (0/1)",
+      "step": 1
+    },
+    "bioInput.photoAmax": {
+      "value": 12,
+      "unit": "µmol/m²/s",
+      "range": [0, 60],
+      "source": "b.plan",
+      "year": 2026,
+      "uncertainty": null,
+      "name": "Fotosentez üst hızı",
+      "step": 0.1
+    },
+    "bioInput.photoVpdHalf": {
+      "value": 1.5,
+      "unit": "kPa",
+      "range": [0.1, 10],
+      "source": "b.plan",
+      "year": 2026,
+      "uncertainty": null,
+      "name": "Stoma VPD yarı tepki",
+      "step": 0.1
+    },
+    "bioInput.co2Target": {
+      "value": 800,
+      "unit": "ppm",
+      "range": [400, 2000],
+      "source": "b.plan",
+      "year": 2026,
+      "uncertainty": null,
+      "name": "CO₂ doz hedefi",
+      "step": 10
+    },
+    "bioInput.co2Injection": {
+      "value": 0,
+      "unit": "g/sa",
+      "range": [0, 10000],
+      "source": "b.plan",
+      "year": 2026,
+      "uncertainty": null,
+      "name": "CO₂ doz kapasitesi",
+      "step": 1
+    },
+    "bioInput.reservoirEnabled": {
+      "value": 0,
+      "unit": "adet",
+      "range": [0, 1],
+      "source": "b.plan",
+      "year": 2026,
+      "uncertainty": null,
+      "name": "Besin tankı modeli (0/1)",
+      "step": 1
+    },
+    "bioInput.reservoirLitres": {
+      "value": 100,
+      "unit": "L",
+      "range": [1, 100000],
+      "source": "b.plan",
+      "year": 2026,
+      "uncertainty": null,
+      "name": "Besin tankı hacmi",
+      "step": 1
+    },
+    "bioInput.nutrientPurge": {
+      "value": 0,
+      "unit": "1/gün",
+      "range": [0, 1],
+      "source": "b.plan",
+      "year": 2026,
+      "uncertainty": null,
+      "name": "Günlük tank boşaltma oranı",
+      "step": 0.01
+    },
+    "bioInput.nutrientDoseRate": {
+      "value": 1,
+      "unit": "1/gün",
+      "range": [0, 24],
+      "source": "b.plan",
+      "year": 2026,
+      "uncertainty": null,
+      "name": "Element hedefe dönüş hızı",
+      "step": 0.1
+    },
+    "bioInput.nutrientProductFactor": {
+      "value": 3,
+      "unit": "g/g",
+      "range": [1, 50],
+      "source": "b.plan",
+      "year": 2026,
+      "uncertainty": null,
+      "name": "Gübre ürünü / element kütle oranı",
+      "step": 0.1
+    },
+    "bioInput.nutrientUptakeN": {
+      "value": 35,
+      "unit": "g/kg kuru madde",
+      "range": [0.001, 250],
+      "source": "b.plan",
+      "year": 2026,
+      "uncertainty": null,
+      "name": "N doku alım katsayısı",
+      "step": 0.001
+    },
+    "bioInput.nutrientUptakeP": {
+      "value": 5,
+      "unit": "g/kg kuru madde",
+      "range": [0.001, 250],
+      "source": "b.plan",
+      "year": 2026,
+      "uncertainty": null,
+      "name": "P doku alım katsayısı",
+      "step": 0.001
+    },
+    "bioInput.nutrientUptakeK": {
+      "value": 45,
+      "unit": "g/kg kuru madde",
+      "range": [0.001, 250],
+      "source": "b.plan",
+      "year": 2026,
+      "uncertainty": null,
+      "name": "K doku alım katsayısı",
+      "step": 0.001
+    },
+    "bioInput.nutrientUptakeCa": {
+      "value": 15,
+      "unit": "g/kg kuru madde",
+      "range": [0.001, 250],
+      "source": "b.plan",
+      "year": 2026,
+      "uncertainty": null,
+      "name": "Ca doku alım katsayısı",
+      "step": 0.001
+    },
+    "bioInput.nutrientUptakeMg": {
+      "value": 5,
+      "unit": "g/kg kuru madde",
+      "range": [0.001, 250],
+      "source": "b.plan",
+      "year": 2026,
+      "uncertainty": null,
+      "name": "Mg doku alım katsayısı",
+      "step": 0.001
+    },
+    "bioInput.nutrientUptakeFe": {
+      "value": 0.1,
+      "unit": "g/kg kuru madde",
+      "range": [0.001, 250],
+      "source": "b.plan",
+      "year": 2026,
+      "uncertainty": null,
+      "name": "Fe doku alım katsayısı",
+      "step": 0.001
+    },
     "bioInput.openWater": {
       "value": 0,
       "unit": "m²",
@@ -17159,6 +17349,46 @@
       "name": "Sera nakliyesi",
       "step": 0.01
     },
+    "finance.inflation": {
+      "value": 0,
+      "unit": "%/yıl",
+      "range": [-50, 200],
+      "source": "c.plan",
+      "year": 2026,
+      "uncertainty": null,
+      "name": "Diğer giderlerin yıllık artışı",
+      "step": 0.1
+    },
+    "finance.energyGrowth": {
+      "value": 0,
+      "unit": "%/yıl",
+      "range": [-50, 200],
+      "source": "c.plan",
+      "year": 2026,
+      "uncertainty": null,
+      "name": "Elektrik fiyatının yıllık artışı",
+      "step": 0.1
+    },
+    "finance.productGrowth": {
+      "value": 0,
+      "unit": "%/yıl",
+      "range": [-50, 200],
+      "source": "c.plan",
+      "year": 2026,
+      "uncertainty": null,
+      "name": "Satış fiyatının yıllık artışı",
+      "step": 0.1
+    },
+    "finance.co2Price": {
+      "value": 0,
+      "unit": "TL/kg",
+      "range": [0, 100000],
+      "source": "c.plan",
+      "year": 2026,
+      "uncertainty": null,
+      "name": "CO₂ tedarik fiyatı (0 ise fiyatlandırılmamış)",
+      "step": 0.01
+    },
     "finance.nftChannel": {
       "value": 315,
       "unit": "TL/m",
@@ -17583,7 +17813,26 @@
       "laiScale",
       "rsScale",
       "blockWater",
-      "measuredFae"
+      "measuredFae",
+      "zones",
+      "zoneExchange",
+      "zoneSolarBias",
+      "dynamicCarbon",
+      "photoAmax",
+      "photoVpdHalf",
+      "co2Target",
+      "co2Injection",
+      "reservoirEnabled",
+      "reservoirLitres",
+      "nutrientPurge",
+      "nutrientDoseRate",
+      "nutrientProductFactor",
+      "nutrientUptakeN",
+      "nutrientUptakeP",
+      "nutrientUptakeK",
+      "nutrientUptakeCa",
+      "nutrientUptakeMg",
+      "nutrientUptakeFe"
     ],
     "bioTune": [
       "base",
@@ -17609,6 +17858,7 @@
       "electric",
       "water",
       "fert",
+      "co2Price",
       "dose",
       "seed",
       "substrate",
@@ -17617,6 +17867,9 @@
       "maintenance",
       "other",
       "horizon",
+      "inflation",
+      "energyGrowth",
+      "productGrowth",
       "life",
       "discount",
       "loan",

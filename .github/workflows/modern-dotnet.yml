@@ -1,0 +1,45 @@
+name: HidroLab Modern .NET
+on:
+  push:
+    branches: ['**']
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: windows-2025
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: '10.0.x'
+      - name: Build independent core and desktop
+        run: dotnet build modern/Desktop/HidroLab.csproj -c Release
+      - name: Base and foundation regression tests
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $base = @(dotnet run --project modern/Tests/Base/ModernBaseChecks.csproj -c Release)
+          $code = $LASTEXITCODE
+          $base | Write-Output
+          if ($code -ne 0) { throw 'Modern temel kontroller başarısız.' }
+          $count = @($base | Where-Object { $_ -match '^OK' }).Count
+          New-Item -ItemType Directory -Force build/modern | Out-Null
+          $dll = 'modern/Desktop/bin/Release/net10.0-windows/HidroLab.dll'
+          $hash = (Get-FileHash -Algorithm SHA256 -LiteralPath $dll).Hash
+          dotnet run --project modern/Tests/Foundation/ModernFoundationChecks.csproj -c Release -- tests/regression-v6.json build/modern/Model-karti-dll.txt "$count geçti" '-' '-' '1.5' $hash Turkey 0 60
+          if ($LASTEXITCODE -ne 0) { throw 'Modern regresyon kontrolleri başarısız.' }
+      - name: Publish migration candidate (not a GitHub Release)
+        run: |
+          dotnet publish modern/Desktop/HidroLab.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o build/modern/windows
+          if ($LASTEXITCODE -ne 0) { throw 'Modern paket derlenemedi.' }
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: HidroLab-Modern-Windows-candidate
+          path: build/modern/
+          if-no-files-found: error

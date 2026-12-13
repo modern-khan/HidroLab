@@ -14,10 +14,26 @@ namespace HidroLab {
         readonly BioChart bioChart=new BioChart();
         readonly ComboBox bioSignal=new ComboBox{DropDownStyle=ComboBoxStyle.DropDownList,Width=172};
         ClimateRisk latestRisk;
+        bool ExperimentalModel(){
+            return s.ModelRevision==8&&(s.Bio["zones"]>1||!s.Mushroom&&(s.Bio["dynamicCarbon"]==1||s.Bio["reservoirEnabled"]==1));
+        }
+        string ExperimentalDetails(){
+            var parts=new System.Collections.Generic.List<string>();
+            if(s.Bio["zones"]>1)parts.Add("Raf bölgesi sayısı "+Math.Max(1,Math.Min((int)s.Bio["zones"],layout.Tiers)));
+            if(!s.Mushroom&&s.Bio["dynamicCarbon"]==1)parts.Add("Dinamik karbon açık");
+            if(!s.Mushroom&&s.Bio["reservoirEnabled"]==1)parts.Add("Tank "+Model.F(s.Bio["reservoirLitres"])+" L · en az bir elementin alt sınırın altına düştüğü gün sayısı "+energy.BioYear.Days.Count(x=>x.Operating&&x.NutrientShortfall));
+            return string.Join(" · ",parts)+". Bağımsız saha doğrulaması yok.";
+        }
         void AppendBioReport(StringBuilder report){
             report.Append("<h2>Hesap modeli ").Append(s.ModelRevision).Append("</h2>");
             if(s.ModelRevision!=8)return;
-            report.Append("<p>").Append(s.Mushroom?"Mantar biyolojik etkinlik modeli":s.LightYield?"Verim yöntemi · ışık yakalama ve LUE":"Verim yöntemi · sade çevresel tepki").Append("</p>");
+            report.Append("<p>Verim yöntemi · ").Append(s.YieldMethodName(s.LightYield)).Append("</p>");
+            if(ExperimentalModel())report.Append("<p class='note'><strong>Deneysel model</strong> · ").Append(ExperimentalDetails()).Append("</p>");
+            if(!production.YieldMissing){
+                var period=production.Year;
+                report.Append("<p>Yıllık tur sayısı · ").Append(period.ScheduledTours).Append(" planlı, ").Append(period.BiologicalTours)
+                    .Append(" biyolojik, ").Append(period.Events.Count).Append(" satılabilir. Hasat kayıplarından sonra gram hassasiyetinde sıfır görünen turlar satış hesabına girmez.</p>");
+            }
             AppendFinanceReport(report);
             report.Append("<p>").Append(System.Net.WebUtility.HtmlEncode(BioNotes()).Replace("\n","<br>")).Append("</p>");
             if(latestRisk==null){report.Append("<p>Bu senaryo için gözleme dayalı iklim dağılımı henüz hesaplanmadı.</p>");return;}
@@ -55,9 +71,15 @@ namespace HidroLab {
             var d=energy.BioYear.Selected;bioDate.Text=d.Date.ToString("d MMMM yyyy",Model.Culture)+"   ·   "+d.Stage;
             if(!d.Operating){bioGrid.Rows.Add("İşletme takvimi","Seçilen ayda kapalı");return;}
             Action<string,string> row=(k,v)=>bioGrid.Rows.Add(k,v);
-            row("Kanıt düzeyi",EvidenceLabel(s));if(!s.Mushroom)row("Verim yöntemi",s.LightYield?"Yakalanan ışık × ışık kullanım verimi":"Sade çevresel tepki");
+            row("Kanıt düzeyi",EvidenceLabel(s));
+            row("Verim yöntemi",s.YieldMethodName(s.LightYield));
+            if(ExperimentalModel())row("Deneysel model",ExperimentalDetails());
+            if(d.NutrientShortfall)row("Tank uyarısı","Bugün en az bir element türün alt sınırının altında kaldı. Dozlama hızını ve tank derişimlerini inceleyin.");
             row("Ortalama iç hava",Model.F(d.MeanT)+" °C   ·   %"+Model.F(d.Rh)+" BN");
             row("VPD ve CO₂",Model.F(d.Vpd)+" kPa   ·   "+Model.F(d.Co2)+" ppm");
+            if(d.ZoneTemperature!=null&&d.ZoneTemperature.Length>1)for(int z=0;z<d.ZoneTemperature.Length;z++)row("Raf bölgesi "+(z+1),Model.F(d.ZoneTemperature[z])+" °C · %"+Model.F(d.ZoneHumidity[z])+" BN · "+Model.F(d.ZoneCo2[z])+" ppm");
+            if(!s.Mushroom&&s.Bio["dynamicCarbon"]==1)row("Net karbon / verilen CO₂",Model.F(d.NetCarbonMol)+" mol / "+Model.F(d.Co2InjectedG)+" g");
+            if(d.NutrientMgL!=null){row("Tank hacmi / su girdisi",Model.F(d.ReservoirVolumeL)+" / "+Model.F(d.ReservoirWaterL)+" L");row("Tank tahliyesi / element dozu",Model.F(d.ReservoirPurgeL)+" L / "+Model.F(d.NutrientAddedG)+" g");for(int j=0;j<Model.Minerals.Length;j++)row(Model.Minerals[j]+" · tank / alınan / doz",Model.F(d.NutrientMgL[j])+" mg/L · "+Model.F(d.NutrientUptakeByElementG[j])+" / "+Model.F(d.NutrientAddedByElementG[j])+" g");}
             row("Sisleme / nem alma",Model.F(d.Misted)+" / "+Model.F(d.Drained)+" L");
             row("Yüzey buharlaşması / yoğuşma",Model.F(d.Evaporated)+" / "+Model.F(d.Condensed)+" L");
             if(!s.Mushroom){row("Terleme",Model.F(d.Transpired)+" L");row("Yaprak alanı / yaprak direnci",Model.F(d.Lai)+" m²/m²   ·   "+Model.F(d.LeafResistance)+" s/m");
@@ -73,10 +95,18 @@ namespace HidroLab {
                 int revision=s.ModelRevision;var settings=new System.Collections.Generic.Dictionary<string,double>(s.Bio);
                 pane.Choice("Hesap modeli",new[]{Pair("8","8 · Birleşik sera modeli"),Pair("7","7 · Önceki model")},revision.ToString(),x=>revision=int.Parse(x));
                 pane.Group("Hava ve su");foreach(var i in Catalog.Inputs("bioInput")){
+                    if(i.Key=="zones")pane.Group("Deneysel raf bölgeleri · saha doğrulaması yok");
+                    if(i.Key=="dynamicCarbon"&&!s.Mushroom)pane.Group("Deneysel karbon ve fotosentez");
+                    if(i.Key=="reservoirEnabled"&&!s.Mushroom)pane.Group("Deneysel element bilançosu");
+                    if(i.Key=="dynamicCarbon"||i.Key=="reservoirEnabled"){
+                        if(!s.Mushroom)pane.Choice(i.Name,new[]{Pair("0","Kapalı · önceki yöntem"),Pair("1","Açık · deneysel")},settings[i.Key]==1?"1":"0",x=>settings[i.Key]=x=="1"?1:0);
+                        continue;
+                    }
                     if(i.Key=="measuredFae"){
                         if(s.Mushroom)pane.Choice("Taze hava hesabı",new[]{Pair("0","Fan programı ve sızıntı"),Pair("1","Ölçülen toplam hava değişimi")},settings[i.Key]==1?"1":"0",x=>settings[i.Key]=x=="1"?1:0);
                         continue;
                     }
+                    if(s.Mushroom&&(i.Key.StartsWith("photo")||i.Key.StartsWith("co2")||i.Key.StartsWith("reservoir")||i.Key.StartsWith("nutrient")||i.Key=="dynamicCarbon"))continue;
                     if(s.Mushroom&&(i.Key=="laiScale"||i.Key=="rsScale")||!s.Mushroom&&(i.Key=="rewater"||i.Key=="blockWater"))continue;
                     pane.Number(i,settings[i.Key],x=>settings[i.Key]=x);
                 }
@@ -133,7 +163,12 @@ namespace HidroLab {
                 b.AppendLine(pair!=null&&pair.IncCO2Wet.HasValue?"Misel evresinde CO₂ ve ısı katsayıları yaş talaş kütlesine göre deneyden gelir. Diğer evrelerde türün planlama katsayıları kullanılır.":"Bu eşleşmede solunum ve ısı için türün planlama katsayıları kullanılır.");
                 foreach(string id in new[]{room.Source,pair==null?null:pair.Source,pair==null?null:pair.DrySource,pair!=null&&pair.IncCO2Wet.HasValue?"b.resp":null}.Where(id=>id!=null).Distinct())AppendSource(b,id);
             }
-            if(!s.Mushroom){b.AppendLine(s.Plant.Plant=="lettuce"?"LUE · ölçülmüş (marul, erken/geç), yenilebilir pay ve kuru madde planlama varsayımı.":"LUE · grup profili (marul deneyinden aktarım), yenilebilir pay ve kuru madde planlama varsayımı.");AppendSource(b,"c.lue");}
+            if(!s.Mushroom&&s.Bio["dynamicCarbon"]==1)
+                b.AppendLine("Net karbon, gece solunumu dahil hasat dönemi boyunca birikir. Mol başına 30 g karbonhidrat eşdeğeri, yenilebilir pay ve kuru madde oranı taze ürün sınırını belirler.");
+            else if(!s.Mushroom&&(s.LightYield||s.Bio["reservoirEnabled"]==1)){
+                if(!s.LightYield)b.AppendLine("Işık kullanım katsayıları tankın element alımı tahmininde kullanılır.");
+                b.AppendLine(s.Plant.Plant=="lettuce"?"LUE · ölçülmüş (marul, erken/geç), yenilebilir pay ve kuru madde planlama varsayımı.":"LUE · grup profili (marul deneyinden aktarım), yenilebilir pay ve kuru madde planlama varsayımı.");AppendSource(b,"c.lue");
+            }
             return b.ToString();
         }
         static void AppendSource(StringBuilder b,string id){var z=Catalog.Data.sources[id];b.AppendLine().AppendLine(z.title);if(!string.IsNullOrEmpty(z.url))b.AppendLine(z.url);}

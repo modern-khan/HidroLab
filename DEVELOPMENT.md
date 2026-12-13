@@ -55,3 +55,29 @@ Sıcaklık, bağıl nem veya elektrik sayacının tarihli ölçümlerini ve öl�
 ```
 
 pilot/olcum.csv ile pilot/tesis.sera birlikte mevcutsa test bunları kendiliğinden kullanır. Dosyalar sürüm kontrolü dışında kalır. Sentetik test verisi bağımsız saha ölçümü olarak kaydedilmez.
+
+
+## Modern .NET geçişi (8.6.3.4)
+
+`modern/Core/HidroLab.Core.csproj` platformdan bağımsız .NET 10 simülasyon kütüphanesidir. `modern/Desktop/HidroLab.csproj` Windows Forms istemcisidir. Bilimsel katalog ve diğer gömülü kaynaklar çekirdek kütüphaneye aittir. Eski kaynak dosyaları iki derleme hattında da kullanılır; iki ayrı model kopyası tutulmaz. Modern derlemede eski JSON çağrılarının veri biçimini korumak için `System.Text.Json` tabanlı sınırlı uyumluluk katmanı vardır. Sürüm değişiminde katalogla `modern/Directory.Build.props` içindeki AssemblyVersion değerini birlikte güncelleyin.
+
+```powershell
+dotnet build modern/Core/HidroLab.Core.csproj -c Release
+dotnet build modern/Desktop/HidroLab.csproj -c Release
+dotnet run --project modern/Tests/Base/ModernBaseChecks.csproj -c Release
+dotnet publish modern/Desktop/HidroLab.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o build/modern-windows
+```
+
+Modern CI ayrı olarak çekirdek, masaüstü ve mevcut regresyon/arayüz testlerini derleyip çalıştırır. Modern tek dosyalı paket bir geçiş çıktısıdır; mevcut .NET Framework dağıtım doğrulamasının yerine geçmez ve otomatik Release oluşturmaz. Test ve saha kartı doğrulaması ile Windows kullanıcı denemesi tamamlanmadan yayımlanmış sürümün dağıtım hattı değiştirilmez.
+
+
+## Ön sürüm adayı (RC1)
+
+`ci/prerelease.json` bu kaynak ağacını `v8.6.3.4-rc.1` kanalına kilitler. Düz `v8.6.3.4` etiketi bu ağaçta kabul edilmez. Normal CI, aday adıyla ZIP ve SHA-256 üretir; paket `PRE-RELEASE.md` içerir. GitHub Releases yayını yalnız açıkça gönderilen etiketle başlar ve `--prerelease --latest=false` kullanılır. Ana kararlı sürüm bağlantısı korunur. Etiketi göndermeden önce hem Windows hem Modern .NET CI aynı commit üzerinde yeşil olmalıdır. Aşağıdaki komut **yayını başlatır**, hazırlık aşamasında çalıştırılmaz:
+
+```powershell
+git tag -a v8.6.3.4-rc.1 -m 'HidroLab 8.6.3.4 RC1' <doğrulanmış-commit>
+git push origin refs/tags/v8.6.3.4-rc.1
+```
+
+Senaryo biçimi 10 yeni biyofizik ve fiyat alanları taşır. Biçim 3–9 okunup yükseltilir; 10 ve sonrası eski uygulamalarda açılamaz. Yeni biçimde gerekli alanlar eksikse yükleme reddedilir. Temiz Windows masaüstü başlangıcı, dosya açma/kaydetme, sıralı Pareto tablosundan seçim, iptal ve rapor kontrolleri için [ön sürüm notları](PRE-RELEASE.md) kullanılır. Modern self-contained paket ayrı CI çıktısıdır; bu adayda doğrulanmış klasik EXE esas dağıtım dosyasıdır.

@@ -6,9 +6,11 @@ namespace HidroLab {
     public sealed class BioDay {
         public DateTime Date;
         public string Stage;
-        public bool Operating;
+        public bool Operating,NutrientShortfall;
         public double MeanT,Rh,Co2,Vpd,Gdd,Progress,Lai,LeafResistance,DryKg,WaterKg,Moisture,Response,Fit,AirHours,
             Transpired,Evaporated,Misted,Drained,Condensed,DehumKwh,SubRespired,SubEvaporated,Harvested,Rewatered,AbsorbedMol,LightDryKg,ThermalUnits,FungusDays;public bool NewBatch;
+        public double[] ZoneTemperature,ZoneHumidity,ZoneCo2,NutrientMgL,NutrientAddedByElementG,NutrientUptakeByElementG,NutrientDischargedByElementG,NutrientMassByElementG;
+        public double Co2InjectedG,NetCarbonMol,ReservoirWaterL,ReservoirPurgeL,ReservoirVolumeL,NutrientAddedG,NutrientUptakeG,NutrientDischargedG,NutrientMassG;
         public ElectricityUse Use;
         public EnergyResult Trace;
     }
@@ -35,7 +37,7 @@ namespace HidroLab {
         public bool Active,Incubating,NewBatch;
         int pick,batch,restDays,batchAge,holdingDays;
         bool completed,perennialEnded,holding;
-        double responseSum,photonDry;
+        double responseSum,photonDry,netCarbonMol;
         int exposureDays;
         public double Moisture {get{return Water+Dry>0?Water/(Water+Dry):0;}}
         public BioCrop(StudioCase scenario,LayoutResult layout){
@@ -118,11 +120,17 @@ namespace HidroLab {
             if(!Active)day.Response=0;
             if(Active&&!holding){
                 double development=s.Mushroom?day.FungusDays:day.Gdd;
-                Progress+=development;responseSum+=day.Response;photonDry+=day.LightDryKg;exposureDays++;
+                Progress+=development;responseSum+=day.Response;photonDry+=day.LightDryKg;netCarbonMol+=day.NetCarbonMol;exposureDays++;
                 if(Progress+1e-8>=Threshold||(!s.Mushroom&&baseline.Perennial&&values.Established&&pick==0)){
                     double response=responseSum/exposureDays,share=shares[pick],low=Harvest.GrossBatchLow*share*response,high=Harvest.GrossBatchHigh*share*response;
-                    if(!s.Mushroom&&s.LightYield){
-                        low=high=photonDry*s.LightParameters()["edible"]/s.LightParameters()["dryFraction"];
+                    bool carbon=!s.Mushroom&&s.Bio["dynamicCarbon"]==1;
+                    if(!s.Mushroom&&(s.LightYield||carbon)){
+                        // Integrate signed net fixation over the entire pick, including dark intervals.
+                        var conversion=s.LightParameters();
+                        double dry=carbon?Math.Min(photonDry,netCarbonMol*CarbonKinetics.KgPerMol):photonDry;
+                        double fresh=Math.Max(0,dry)*conversion["edible"]/conversion["dryFraction"];
+                        if(s.LightYield)low=high=fresh;
+                        else {low=Math.Min(low,fresh);high=Math.Min(high,fresh);}
                     }
                     if(s.Mushroom){
                         double available=Math.Min(Dry/fruitDry,Water/(1-fruitDry));
@@ -131,18 +139,16 @@ namespace HidroLab {
                         day.Harvested=(low+high)/2;Dry-=day.Harvested*fruitDry;Water-=day.Harvested*(1-fruitDry);
                     }
                     pick++;bool last=pick==values.Picks;
-                    if(high>0||Harvest.SuitabilityMissing){
-                        double market=1-s.Harvest.Loss/100;low*=market;high*=market;
-                        var ev=new HarvestEvent{Date=day.Date,Batch=batch,Pick=pick,Low=Harvest.SuitabilityMissing?double.NaN:low,High=Harvest.SuitabilityMissing?double.NaN:high};
-                        int mi=(day.Date.Year-Harvest.Start.Year)*12+day.Date.Month-Harvest.Start.Month;
-                        if(mi>=0&&mi<Harvest.Months.Count){
-                            Harvest.Year.Add(ev,last);Harvest.Months[mi].Year.Add(ev,last);
-                            if(day.Date<=Harvest.SeasonEnd){Harvest.Season.Add(ev,last);Harvest.Months[mi].Season.Add(ev,last);}
-                        }
+                    double market=1-s.Harvest.Loss/100;
+                    var ev=new HarvestEvent{Date=day.Date,Batch=batch,Pick=pick,Low=Harvest.SuitabilityMissing?double.NaN:low*market,High=Harvest.SuitabilityMissing?double.NaN:high*market};
+                    int mi=(day.Date.Year-Harvest.Start.Year)*12+day.Date.Month-Harvest.Start.Month;
+                    if(mi>=0&&mi<Harvest.Months.Count){
+                        Harvest.Year.Add(ev,last,high);Harvest.Months[mi].Year.Add(ev,last,high);
+                        if(day.Date<=Harvest.SeasonEnd){Harvest.Season.Add(ev,last,high);Harvest.Months[mi].Season.Add(ev,last,high);}
                     }
                     if(s.Mushroom&&!last){double refill=Dry*s.Bio["rewater"];day.Rewatered+=refill;Water+=refill;}
                     completed=last;if(last)holdingDays=Math.Max(0,minimumCycle-batchAge);
-                    photonDry=0;responseSum=0;exposureDays=0;day.Progress=Progress;Progress=0;
+                    photonDry=0;netCarbonMol=0;responseSum=0;exposureDays=0;day.Progress=Progress;Progress=0;
                 }else day.Progress=Progress;
             }
             day.DryKg=Active?Math.Max(0,Dry):0;day.WaterKg=Active?Math.Max(0,Water):0;day.Moisture=Active?Moisture*100:0;

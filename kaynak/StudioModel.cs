@@ -74,9 +74,15 @@ namespace HidroLab {
         public static List<Device> Defaults(){return Catalog.View<List<Device>>("devices");}
     }
     public sealed class StudioCase {
-        public const int CurrentFormat=9;
+        public const int CurrentFormat=10;
         public int Format=CurrentFormat,Month=1,ModelRevision=8;
         public bool LightYield=false,SampleThreshold=true;
+        internal string YieldMethodName(bool useLight){
+            if(Mushroom)return "Mantar biyolojik etkinlik modeli";
+            if(ModelRevision==8&&Bio["dynamicCarbon"]==1)
+                return useLight?"Net karbon eşdeğeri":"Sade tepki · net karbon sınırı";
+            return useLight?"Işık yakalama ve LUE":"Sade çevresel tepki";
+        }
         public Dictionary<string,Dictionary<string,double>> LightByPlant=new Dictionary<string,Dictionary<string,double>>();
         public Dictionary<string,double> LightParameters(){
             Dictionary<string,double> values;if(LightByPlant.TryGetValue(Plant.Plant,out values))return values;
@@ -122,6 +128,7 @@ namespace HidroLab {
                 !Mycology.Systems.ContainsKey(Fungus.System)||!Mycology.Lamps.ContainsKey(Fungus.Lamp)||!Mycology.Substrates.ContainsKey(Fungus.Substrate))
                 throw new InvalidDataException("Sera senaryosunun türü, evresi veya sürümü geçersiz.");
             Harvest.Check();Input.Check(House,Settings.Geometry.Concat(Settings.Climate));Input.Check(Fungus.Values,Settings.Fungi);Input.Check(Bio,Catalog.Inputs("bioInput"));
+            if(Bio["zones"]%1!=0||Bio["dynamicCarbon"]%1!=0||Bio["reservoirEnabled"]%1!=0)throw new InvalidDataException("Bölge sayısı veya model seçimi geçersiz.");
             if(Bio["measuredFae"]!=0&&Bio["measuredFae"]!=1)throw new InvalidDataException("Havalandırma yöntemi geçersiz.");
             if(ThermalOverrides==null||ThermalOverrides.Any(x=>!BioCatalog.Data.Plants.ContainsKey(x.Key)||x.Value==null||
                 !Catalog.Allows("bioTune.base",x.Value.Base)||x.Value.Base>=BioCatalog.Data.Plants[x.Key].Cap||!Catalog.Allows("bioTune.first",x.Value.First)))
@@ -142,6 +149,25 @@ namespace HidroLab {
             try{File.WriteAllText(tmp,new JavaScriptSerializer().Serialize(s),Encoding.UTF8);if(File.Exists(path))File.Replace(tmp,path,null);else File.Move(tmp,path);}
             finally{if(File.Exists(tmp))File.Delete(tmp);}
         }
+        // A migration can only introduce fields that did not exist in the saved version.
+        static readonly string[] BioAddedIn10={
+            "zones","zoneExchange","zoneSolarBias","dynamicCarbon","photoAmax","photoVpdHalf","co2Target","co2Injection",
+            "reservoirEnabled","reservoirLitres","nutrientPurge","nutrientDoseRate","nutrientProductFactor",
+            "nutrientUptakeN","nutrientUptakeP","nutrientUptakeK","nutrientUptakeCa","nutrientUptakeMg","nutrientUptakeFe"
+        };
+        static void CheckSavedSections(Dictionary<string,object> raw){
+            object format=raw["Format"];
+            if(!(format is int)||(int)format<3||(int)format>CurrentFormat)
+                throw new InvalidDataException("Senaryo biçimi bu sürüm tarafından desteklenmiyor.");
+            int version=(int)format;
+            if(version>=5&&(!raw.ContainsKey("Bio")||!(raw["Bio"] is IDictionary<string,object>)))
+                throw new InvalidDataException("Biyofizik ayarları eksik veya geçersiz (Bio).");
+            if(version<6)return;
+            object value;
+            var finance=raw.TryGetValue("Finance",out value)?value as IDictionary<string,object>:null;
+            if(finance==null||!finance.TryGetValue("Rates",out value)||!(value is IDictionary<string,object>))
+                throw new InvalidDataException("Senaryo fiyat tablosu eksik veya geçersiz (Finance.Rates). Sağlam bir dosya kopyası açın.");
+        }
         public static StudioCase Load(string path){
             if(new FileInfo(path).Length>500000)throw new InvalidDataException("Dosya boyutu senaryo sınırını aşıyor.");
             var json=File.ReadAllText(path,Encoding.UTF8);var js=new JavaScriptSerializer();
@@ -150,6 +176,7 @@ namespace HidroLab {
             StudioCase s;
             if(keys.ContainsKey("Format")){
                 foreach(var k in new[]{"Month","Mushroom","Plant","Fungus","House","Devices"})if(!keys.ContainsKey(k))throw new InvalidDataException("Eksik sera bölümü: "+k);
+                CheckSavedSections(keys);
                 s=js.Deserialize<StudioCase>(json);
                 if(s.Format==3){s.Format=4;s.Harvest=new HarvestPlan();}
                 else if(!keys.ContainsKey("Harvest"))throw new InvalidDataException("Hasat planı eksik.");
@@ -180,6 +207,13 @@ namespace HidroLab {
                         foreach(var key in new[]{"structure","cover","delivery","nftChannel"})
                             if(!s.Finance.Rates.ContainsKey(key))s.Finance.Rates.Add(key,Catalog.Number("finance."+key));
                     }
+                    s.Format=9;
+                }
+                if(s.Format==9){
+                    // Only migration adds the new fields. A damaged v10 scenario must fail validation.
+                    if(s.Finance!=null&&s.Finance.Rates!=null)foreach(var key in new[]{"inflation","energyGrowth","productGrowth","co2Price"})
+                        if(!s.Finance.Rates.ContainsKey(key))s.Finance.Rates.Add(key,Catalog.Number("finance."+key));
+                    if(s.Bio!=null)foreach(var key in BioAddedIn10)if(!s.Bio.ContainsKey(key))s.Bio.Add(key,Catalog.Number("bioInput."+key));
                     s.Format=CurrentFormat;
                 }
             }else if(keys.ContainsKey("PlantVals"))s=ImportAttached(keys,js);

@@ -206,10 +206,14 @@ namespace HidroLab {
         }
     }
 
-    // Fixed chemistry and optical measurements are evaluated once per scenario. Air and humidity are evaluated every interval.
+    // Chemistry outside the tank stays fixed. The tank is shared by all air zones.
     internal sealed class PlantResponse {
         readonly Plant profile;readonly ThermalProfile traits;readonly string species;
-        readonly double solution,waterScore,waterMin,airWidth,rhWidth;
+        readonly double solution,airWidth,rhWidth;
+        readonly Variable[] mineralBands=new Variable[Model.Minerals.Length];
+        readonly int waterCount;
+        readonly double fixedSum,fixedMin=1;
+        double waterScore,waterMin;
         double dailyDli,fixedLight,lightScore;
         readonly double[] weights={Catalog.Number("constant.weightWater"),Catalog.Number("constant.weightClimate"),Catalog.Number("constant.weightLight")};
         static readonly double[] BasilT=Catalog.Band("bio.basil.tempNodes"),BasilD=Catalog.Band("bio.basil.lightNodes"),BasilMass=Catalog.Band("bio.basil.massResponse"),SageD=Catalog.Band("bio.sage.lightNodes");
@@ -225,6 +229,12 @@ namespace HidroLab {
             if(Optics.Error!=null)return;
             var water=Optics.Items.Where(x=>x.Group==Model.Groups[0]).ToList();
             waterScore=Optics.Groups[0];waterMin=water.Min(x=>x.Score);
+            waterCount=water.Count;
+            foreach(var x in water){
+                int index=Array.IndexOf(Model.Minerals,x.Key);
+                if(index>=0)mineralBands[index]=x;
+                else {fixedSum+=x.Score;fixedMin=Math.Min(fixedMin,x.Score);}
+            }
             // The limiting chemical response prevents simultaneous salinity and nutrient evidence being counted twice.
             solution=water.Min(x=>{double width=Model.Minerals.Contains(x.Key)?Math.Max(.01,x.Low):
                 x.Key=="alk"?Catalog.Number("constant.alkTol"):x.Key=="flow"?Catalog.Number("constant.nftFlowTol"):x.Key=="drain"?Catalog.Number("constant.drainTol"):Model.Number(Model.Field(x.Key)[5]);
@@ -237,6 +247,18 @@ namespace HidroLab {
             airWidth=Model.Number(Model.Field("air")[5]);rhWidth=Model.Number(Model.Field("humidity")[5]);
             SetDli(Optics.DLI);
         }
+        public void UpdateTankFit(NutrientLedger tank,BioDay day){
+            if(Optics.Error!=null)return;
+            double sum=fixedSum,minimum=fixedMin;
+            for(int j=0;j<mineralBands.Length;j++){
+                var band=mineralBands[j];if(band==null)continue;
+                double value=tank.Concentration(j);
+                if(value<band.Low-1e-9)day.NutrientShortfall=true;
+                double score=Model.RangeScore(value,band.Low,band.High,band.Low);
+                sum+=score;minimum=Math.Min(minimum,score);
+            }
+            waterMin=minimum;waterScore=(sum/waterCount+minimum)/2;
+        }
         public void SetDli(double value){
             double gap=Math.Max(0,profile.dli[0]-value);
             if(!profile.dliMinimum)gap=Math.Max(gap,value-profile.dli[1]);
@@ -248,7 +270,7 @@ namespace HidroLab {
             }
         }
         static double Blend(double value,double[] nodes){return BioPhysics.Clip((value-nodes[0])/(nodes[1]-nodes[0]),0,1);}
-        public double Growth(double t,double rh,double co2,bool includeLight=true){
+        public double Growth(double t,double rh,double co2,bool includeLight=true,bool includeCarbon=true){
             if(Optics.Error!=null)return 0;
             double thermal=BioPhysics.BandResponse(t,profile.air[0],profile.air[1],airWidth),light=fixedLight;
             if(species=="basil"){
@@ -258,7 +280,7 @@ namespace HidroLab {
                 thermal=BioPhysics.BandResponse(t,BasilT[0],BasilT[1],airWidth);
             }
             double humidity=BioPhysics.BandResponse(rh,profile.humidity[0],profile.humidity[1],rhWidth);
-            double carbon=BioPhysics.Clip((co2-50)/(co2+BioPhysics.CO2Half)*675/375,0,1);
+            double carbon=!includeCarbon?1:BioPhysics.Clip((co2-50)/(co2+BioPhysics.CO2Half)*675/375,0,1);
             return Math.Min(solution,Math.Min(Math.Pow(humidity,traits.Impact["humidity"]),Math.Pow(carbon,traits.Impact["co2"])))*(includeLight?light:1)*Math.Pow(thermal,traits.Impact["air"]);
         }
         public double Fit(double t,double rh){

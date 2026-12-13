@@ -34,3 +34,11 @@ Mantar modunda tür ve substrat seçilir. Biyolojik etkinlik (BE), aynı partide
 Hasat ve yatırım tutarları senaryo tahminleridir. Model kartında matematiksel kontroller ve bağımsız saha doğrulaması ayrı gösterilir. Bir türün deney koşulları, başka bir substrata aktarılan değerler ve planlama varsayımları uygulamada belirtilir. [Hesap yöntemleri ve bilimsel kaynaklar](METHODS.md)
 
 Kaynaktan derleme, Windows testleri, yerel paketleme ve yeni sürüm yayımlama adımları geliştirici belgesindedir. [Geliştirici notları](DEVELOPMENT.md)
+
+## 8.6.3.4 RC1 · ön sürüm adayı
+
+Deneysel raf bölgeleri, dinamik karbon, element bazlı besin tankı, çok yıllı finansal risk ve NSGA-II tipi tasarım araması eklenmiştir. Bunlar saha doğrulaması yapılmış ticari verim garantileri değildir. Yeni bölge/karbon/tank seçenekleri Biyofizik → Model ayarları ekranında etkinleştirilir. Modern .NET 10 SDK tabanlı çekirdek ve Windows masaüstü projeleri `modern/` altında bulunur; geçiş derlemesi mevcut yayımlanmış .NET Framework paketinden ayrıdır.
+
+RC1, satılabilir hasadı boş turlardan ayırır. Tankta kalan mineraller uyum puanını etkiler. Dinamik karbon açıkken her iki verim yöntemi de gece solunumunu hesaba katar. Tasarım aramasında yıllık asgari ürün sınırı belirleyebilirsiniz.
+
+Kontrollü test için [RC1 Windows paketini](https://github.com/modern-khan/HidroLab/releases/tag/v8.6.3.4-rc.1) ayrı bir klasöre çıkarın. [Ön sürüm notlarını ve bilinen sınırlamaları](PRE-RELEASE.md) okuyun. **Eski senaryonuzun bir kopyasıyla çalışın.** RC1 dosyaları biçim 10 olarak kaydeder. 8.5.3.3 bu biçimi açamaz.

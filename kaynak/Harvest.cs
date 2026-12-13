@@ -92,8 +92,15 @@ namespace HidroLab {
     }
     public sealed class HarvestPeriod {
         public readonly List<HarvestEvent> Events=new List<HarvestEvent>();public int Complete;
+        public int ScheduledTours,BiologicalTours;
         public double Low,High;
-        public void Add(HarvestEvent h,bool last){Events.Add(h);if(last)Complete++;Low+=h.Low;High+=h.High;}
+        public void Add(HarvestEvent h,bool last,double grossHigh){
+            ScheduledTours++;
+            if(Harvest.Reportable(grossHigh))BiologicalTours++;
+            // Keep unknown measurements on the reference calendar, never turn them into zero yields.
+            if(!double.IsNaN(h.High)&&!Harvest.Reportable(h.High))return;
+            Events.Add(h);if(last)Complete++;Low+=h.Low;High+=h.High;
+        }
     }
     public sealed class HarvestMonth {
         public DateTime Month;public HarvestPeriod Season=new HarvestPeriod(),Year=new HarvestPeriod();
@@ -134,6 +141,8 @@ namespace HidroLab {
         }
     }
     public static class Harvest {
+        // The smallest displayed unit is one gram. Retain unrounded masses for totals.
+        public static bool Reportable(double kg){return Math.Round(kg,3,MidpointRounding.AwayFromZero)>0;}
         // Sowing/stocking is day one. A harvest on the last operating day belongs to that period.
         internal static HarvestResult Capacity(StudioCase s,LayoutResult layout,bool missing){
             var p=s.Harvest;string key=HarvestPlan.Key(s);var v=s.ModelRevision==8?BioCatalog.Values(s):p.For(key);
@@ -181,8 +190,9 @@ namespace HidroLab {
                     var e=new HarvestEvent{Date=date,Batch=batch,Pick=pick+1,Low=r.BatchLow*share*suit,High=r.BatchHigh*share*suit};
                     bool last=pick+1==v.Picks;
                     int index=(date.Year-firstMonth.Year)*12+date.Month-firstMonth.Month;
-                    r.Year.Add(e,last);r.Months[index].Year.Add(e,last);
-                    if(date<=r.SeasonEnd){r.Season.Add(e,last);r.Months[index].Season.Add(e,last);}
+                    double grossHigh=r.GrossBatchHigh*share*suit;
+                    r.Year.Add(e,last,grossHigh);r.Months[index].Year.Add(e,last,grossHigh);
+                    if(date<=r.SeasonEnd){r.Season.Add(e,last,grossHigh);r.Months[index].Season.Add(e,last,grossHigh);}
                 }
                 // Established asparagus crowns persist; a second establishment period would double count.
                 if(refData.Perennial)break;

@@ -1,6 +1,6 @@
 # HidroLab Sera Stüdyosu · Yöntem ve kanıt
 
-Bu belge Model 8.5 ve veri 3.3 ile üretilen sonuçları açıklar. Bir senaryo tek bir serayı, seçilen ürünün partilerini ve sezon başlangıcından sonraki bir yılı kapsar. Üst şeritte açık gün başına ortalama, sezon toplamı ve yıl toplamı elektrik gösterilir. Sezonun son günü hesaba dahildir. Yıl boyu işletme kapalıysa sezon dışındaki günlerin tüketimi sıfırdır.
+Bu belge Model 8.6 ve veri 3.4 geliştirme revizyonunun hesap yöntemlerini açıklar. Bir senaryo tek bir serayı, seçilen ürünün partilerini ve sezon başlangıcından sonraki bir yılı kapsar. Üst şeritte açık gün başına ortalama, sezon toplamı ve yıl toplamı elektrik gösterilir. Sezonun son günü hesaba dahildir. Yıl boyu işletme kapalıysa sezon dışındaki günlerin tüketimi sıfırdır.
 
 ## Yerleşim, ışık ve uygunluk
 
@@ -26,6 +26,8 @@ Bitkilerde her adımın iç sıcaklığı üst eşikte kesilir ve taban sıcakl�
 
 - **Sade verim modeli** referans ürün kütlesine günlük çevre tepkilerini uygular. Kök bölgesi ve minerallerde en sınırlayıcı tepki dikkate alınır. Işık ve sıcaklık eğrileri bazı ürünlerde deneylerden gelir. [Fesleğen ve adaçayı deneyi](https://doi.org/10.1371/journal.pone.0294905), [domates EC deneyi](https://www.mdpi.com/2673-7655/2/3/23).
 - **Işık yakalama modeli** her adımda yaprak düzeyine gelen fotonları ekili raf alanı ve Beer–Lambert yakalama oranı `1 − exp(−k × LAI)` ile çarpar. Yakalanan mol × LUE (g kuru madde/mol) × çevresel stres, kuru madde artışını verir. Yenilebilir kuru madde payı ve ürünün kuru madde oranı ile taze ürüne çevrilir. Foton miktarı bu dalda bir kez sayılır. Marulun erken ve geç evrelerinde 0,4 ve 0,8 g/mol kullanılır. Bunlar düşük ışıkta NFT marul deneyine dayanır. Diğer türlere aktarım ve taze ağırlığa dönüşüm yerel ölçüm gerektirir. İki yöntem aynı serada yan yana çalıştırılabilir. [Becker, NFT marul deneyi, §4.3.2](https://api-depositonce.tu-berlin.de/server/api/core/bitstreams/6ce9685c-a520-48f3-a735-9adfd158346b/content).
+
+**Satılabilir hasat sayısı.** Takvimdeki tur, kayıptan önce ürün veren tur ve kayıptan sonra satılabilir ürün veren tur ayrı sayılır. Satılabilir miktarın üst tahmini kilogram cinsinden üç ondalığa yuvarlandığında pozitifse tur sayılır. Yarım gram bir grama yuvarlanır. Bu sınır, ekranda sıfır görünen sayısal kalıntıların hasada ve gelire eklenmesini önler. Geçerli turların miktarları yuvarlanmadan toplanır. Kayıp %100 olduğunda biyolojik üretim kaydı korunur. Verim verisi eksikse takvim yalnız planlama içindir.
 
 ## Mantar odası ve deney verileri
 
@@ -95,3 +97,26 @@ Tasarım araması en/boy, raf sırası/katı, lamba gücü ve ısıtma/soğutma 
 ## Model 7 uyumluluğu
 
 Eski senaryolar kayıtlı hesap yöntemiyle açılır. Model 7 temsilî hava, basitleştirilmiş terleme, takvim gününe dayanan hasat ve uygunlukla ölçeklenen verim kullanır. **Biyofizik → Sürüm kıyası** iki motoru aynı girdilerle çalıştırır. Elektrik, ürün ve hasat farkları gerekçeleriyle listelenir. Güncel matematiksel tutarlılık kontrolleri ve bağımsız pilotun durumu çalıştırılan sürümün **İnceleme → Model kartı** ekranındadır.
+
+
+## Çok yıllı finansal risk
+
+Ana senaryo normal işletme yılını tekrarlar. Monte Carlo hesabı her işletme yılı için ayrı yedi günlük hava blokları ve aylık fiyat ve talep değerleri çeker. Rastgele sayı dizilerini tohum, örnek sırası, işletme yılı ve süreç belirler. Aynı tohum ve örnek sayısıyla proje uzatılırsa ilk yılın iklim ve pazar örnekleri korunur. Hasat eşiği her koşuda bir kez örneklenir. Parti ve iç iklim her işletme yılı başında yeniden başlatılır.
+
+Satış fiyatı, elektrik fiyatı ve diğer işletme giderleri için yıllık artışlar bağımsızdır. Varsayılan artış sıfırdır. İskonto ve kredi oranlarını fiyat artışlarıyla tutarlı bir temelde seçin. Yenileme yatırımı genel fiyat artışıyla ölçeklenir.
+
+## Deneysel biyofizik seçenekleri
+
+**Raf bölgeleri.** Fiziksel kat sayısını aşmadan 1–8 eşit hacimli hava bölgesi seçilebilir. Bölgeler arası ısı, su buharı ve CO₂ alışverişi üstel gevşemeyle hesaplanır. Güneş kazancı üst ve alt bölgelere dağıtılır. Zemin iletimi alt bölgeye aittir. Hava değişimi ve iklimlendirme kapasitesi eşit paylaşılır. Raflar ortak gelişim takvimi kullanır. Bu yaklaşım raf içindeki hava akımlarını çözmez.
+
+**Dinamik karbon.** Bu seçenek bitkiler için ışık tepkisini, CO₂ doygunluğunu, sıcaklığı, buhar basıncı açığını ve karanlık solunumunu kullanır. Her kesimde gündüz ve gece boyunca biriken net karbon miktarı 30 g/mol CH₂O eşdeğeriyle kütleye çevrilir. Büyüme adımlarında biriken ve besin stokunun sınırladığı kuru madde ile bu net kütlenin küçüğü alınır. Negatif sonuç sıfırlanır. Yenilebilir pay ve kuru madde oranı taze ürüne dönüşümü belirler. Sade yöntemde bu miktar üst sınırdır. Işık yakalama yönteminde doğrudan kullanılır ve erken veya geç LUE katsayılarına gerek kalmaz. CH₂O eşdeğeri deneysel bir biyokütle tahminidir.
+
+**CO₂ ve gübre gideri.** CO₂ beslemesi ışık varken kapasiteyle sınırlıdır. İşletme gideri için satın alma fiyatını TL/kg olarak, kurulum bedelini diğer yatırımlara girin. Tank kapalıyken gübre miktarı terleme ve açık besin çözeltisi buharlaşmasını karşılayan su ile dozdan hesaplanır. Tank açıkken eklenen elementlerin kütlesi ürün dönüşüm katsayısıyla çarpılır. Sisleme ve mantar blok suyu ayrı tutulur.
+
+**Besin tankı.** Sabit hacimli model N, P, K, Ca, Mg ve Fe kütlelerini, temiz su telafisini, oransal boşaltmayı ve hedefe bağlı dozlamayı izler. Uyum hesabında bitki profilinde hedefi bulunan elementlerin güncel derişimleri her 15 dakikada bir değerlendirilir. Stok yetersizliği aynı adımın kuru madde artışını ve büyüme tepkisini sınırlar. Sırasıyla 35, 5, 45, 15, 5 ve 0,1 g/kg kuru madde olan doku gereksinimleri değiştirilebilir planlama varsayımlarıdır. Model pH, EC, kimyasal türleşme ve iyon antagonizmasını çözmez. Eski dosyalarda deneysel seçenekler kapalıdır ve tek hava bölgesi kullanılır. Bu yöntemlerin bağımsız saha doğrulaması henüz yapılmadı.
+
+## Çok amaçlı tasarım araması
+
+Latin hiperküp başlangıç örneklemesine mevcut tasarım eklenir. En, boy, sıra, kat, ışık ve iklimlendirme ayrı değişkenlerdir. Sıra ve kat tam sayıdır. Aralıklar mevcut tasarımdan girilen üst veya alt uca uzanır. NSGA-II tipi seçim baskınlık sırası ve kalabalık uzaklığı kullanır. Altı amaç yatırım maliyetini, net bugünkü değerin sıfır veya altında kaldığı koşuların oranını, ilk yılın medyan elektrik ve su tüketimini düşürmek ve net bugünkü değerin P10 ile P50 değerlerini yükseltmektir.
+
+İlk yıl medyan satılabilir ürünü gram hassasiyetinde pozitif olan ve kullanıcının seçtiği asgari kg sınırını karşılayan tasarımlar öneriye girebilir. Diğerleri karşılaştırma amacıyla tabloda kalır. Ortak rastgele tohum alternatifleri aynı koşullarda sınar. Pareto işareti yalnız denenmiş ve koşulu sağlayan tasarımlar arasındaki göreli konumu gösterir. Kârlılık veya küresel optimum garantisi vermez.
