@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <OutputType>WinExe</OutputType>
+    <UseWindowsForms>true</UseWindowsForms>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <AssemblyName>HidroLab</AssemblyName>
+    <RootNamespace>HidroLab</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Core/HidroLab.Core.csproj" />
+    <Compile Include="../../kaynak/BioView.cs" Link="BioView.cs" />
+    <Compile Include="../../kaynak/CalibrationView.cs" Link="CalibrationView.cs" />
+    <Compile Include="../../kaynak/DecisionView.cs" Link="DecisionView.cs" />
+    <Compile Include="../../kaynak/FitView.cs" Link="FitView.cs" />
+    <Compile Include="../../kaynak/HarvestView.cs" Link="HarvestView.cs" />
+    <Compile Include="../../kaynak/HouseView.cs" Link="HouseView.cs" />
+    <Compile Include="../../kaynak/MainForm.cs" Link="MainForm.cs" />
+    <Compile Include="../../kaynak/PlanningView.cs" Link="PlanningView.cs" />
+    <Compile Include="../../kaynak/Program.cs" Link="Program.cs" />
+    <Compile Include="../../kaynak/ScenarioFiles.cs" Link="ScenarioFiles.cs" />
+    <Compile Include="../../kaynak/StudioForm.cs" Link="StudioForm.cs" />
+    <Compile Include="../../kaynak/YieldView.cs" Link="YieldView.cs" />
+  </ItemGroup>
+</Project>

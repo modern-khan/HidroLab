@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <AssemblyName>HidroLab.Core</AssemblyName>
+    <RootNamespace>HidroLab</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../kaynak/AdvancedBiophysics.cs" Link="AdvancedBiophysics.cs" />
+    <Compile Include="../../kaynak/BioClimate.cs" Link="BioClimate.cs" />
+    <Compile Include="../../kaynak/BioCrop.cs" Link="BioCrop.cs" />
+    <Compile Include="../../kaynak/BioPhysics.cs" Link="BioPhysics.cs" />
+    <Compile Include="../../kaynak/BioYear.cs" Link="BioYear.cs" />
+    <Compile Include="../../kaynak/Calibration.cs" Link="Calibration.cs" />
+    <Compile Include="../../kaynak/Catalog.cs" Link="Catalog.cs" />
+    <Compile Include="../../kaynak/DesignSearch.cs" Link="DesignSearch.cs" />
+    <Compile Include="../../kaynak/Electricity.cs" Link="Electricity.cs" />
+    <Compile Include="../../kaynak/Finance.cs" Link="Finance.cs" />
+    <Compile Include="../../kaynak/Greenhouse.cs" Link="Greenhouse.cs" />
+    <Compile Include="../../kaynak/Harvest.cs" Link="Harvest.cs" />
+    <Compile Include="../../kaynak/HarvestCalibration.cs" Link="HarvestCalibration.cs" />
+    <Compile Include="../../kaynak/Model.cs" Link="Model.cs" />
+    <Compile Include="../../kaynak/ModelAudit.cs" Link="ModelAudit.cs" />
+    <Compile Include="../../kaynak/Observations.cs" Link="Observations.cs" />
+    <Compile Include="../../kaynak/StudioModel.cs" Link="StudioModel.cs" />
+    <Compile Include="../../kaynak/Units.cs" Link="Units.cs" />
+    <Compile Include="../../kaynak/WeatherHistory.cs" Link="WeatherHistory.cs" />
+    <Compile Include="JsonCompatibility.cs" />
+    <Compile Include="Friends.cs" />
+    <EmbeddedResource Include="../../kaynak/assets/*.png;../../kaynak/assets/*.json;../../kaynak/assets/*.gz" LogicalName="%(Filename)%(Extension)" />
+    <EmbeddedResource Include="../../METHODS.md;../../Karsilastirma.txt" LogicalName="%(Filename)%(Extension)" />
+  </ItemGroup>
+</Project>

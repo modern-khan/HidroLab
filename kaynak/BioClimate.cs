@@ -157,7 +157,7 @@ namespace HidroLab {
                 if(!s.Mushroom){double units=BioPhysics.DegreeDay(t,crop.BaseTemperature,crop.Plant.Cap)*scale;day.ThermalUnits+=units;if(crop.Active)day.Gdd+=units;
                     double factor=dynamicCarbon&&leafFlux>0?CarbonKinetics.Relative(leafFlux,co2Local,before,vpd,s.Bio["photoAmax"],s.Bio["photoVpdHalf"],crop.Plant.Reference):1;
                     day.Response+=crop.Response.Growth(t,rh,co2Local,true,!dynamicCarbon||leafFlux<=0)*factor*nutrientStress*scale;
-                    if(crop.Active){
+                    if(crop.Active&&(s.LightYield||nutrients!=null)){
                         double mol=leafFlux*interception*area*Dt*.0036;
                         double dry=dynamicCarbon?netAssim*.030*crop.Response.Growth(t,rh,co2Local,false,false):mol*efficiency*crop.Response.Growth(t,rh,co2Local,false)/1000;
                         dry*=nutrientStress;stepDry+=Math.Max(0,dry);
@@ -179,7 +179,7 @@ namespace HidroLab {
                 if(thermal.Reach>=0)stepReach=Math.Max(stepReach,thermal.Reach);
                 if(trace&&x.MistKw!=null)for(int n=0;n<loads.Count;n++)mistKwh[n]+=x.MistKw[n]*duty*Dt/zones;
                 }
-                temperature=zoneT.Average();vapor=zoneV.Average();co2=zoneC.Average();
+                temperature=zones==1?zoneT[0]:zoneT.Average();vapor=zones==1?zoneV[0]:zoneV.Average();co2=zones==1?zoneC[0]:zoneC.Average();
                 if(nutrients!=null)nutrients.Advance(day,stepTransp+stepEvap,stepDry,Dt);
                 if(!trace)continue;
                 en.Indoor[i+1]=temperature;en.Outdoor[i+1]=(weather==null?city.Outside(date.Month-1,(i+1)*Dt):weather.Outside(Math.Cos(((i+1)*Dt-Ankara.OutdoorPeakHour)*Math.PI/12)))+shift;

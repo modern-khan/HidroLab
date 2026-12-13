@@ -34,3 +34,7 @@ Mantar modunda tür ve substrat seçilir. Biyolojik etkinlik (BE), aynı partide
 Hasat ve yatırım tutarları senaryo tahminleridir. Model kartında matematiksel kontroller ve bağımsız saha doğrulaması ayrı gösterilir. Bir türün deney koşulları, başka bir substrata aktarılan değerler ve planlama varsayımları uygulamada belirtilir. [Hesap yöntemleri ve bilimsel kaynaklar](METHODS.md)
 
 Kaynaktan derleme, Windows testleri, yerel paketleme ve yeni sürüm yayımlama adımları geliştirici belgesindedir. [Geliştirici notları](DEVELOPMENT.md)
+
+## 8.6.3.4 geliştirme dalı
+
+Deneysel raf bölgeleri, dinamik karbon, element bazlı besin tankı, çok yıllı finansal risk ve NSGA-II tipi tasarım araması eklenmiştir. Bunlar saha doğrulaması yapılmış ticari verim garantileri değildir. Yeni bölge/karbon/tank seçenekleri Biyofizik → Model ayarları ekranında etkinleştirilir. Modern .NET 10 SDK tabanlı çekirdek ve Windows masaüstü projeleri `modern/` altında bulunur; geçiş derlemesi mevcut yayımlanmış .NET Framework paketinden ayrıdır.

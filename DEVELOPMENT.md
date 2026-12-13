@@ -55,3 +55,17 @@ Sıcaklık, bağıl nem veya elektrik sayacının tarihli ölçümlerini ve öl�
 ```
 
 pilot/olcum.csv ile pilot/tesis.sera birlikte mevcutsa test bunları kendiliğinden kullanır. Dosyalar sürüm kontrolü dışında kalır. Sentetik test verisi bağımsız saha ölçümü olarak kaydedilmez.
+
+
+## Modern .NET geçişi (8.6.3.4)
+
+`modern/Core/HidroLab.Core.csproj` platformdan bağımsız .NET 10 simülasyon kütüphanesidir. `modern/Desktop/HidroLab.csproj` Windows Forms istemcisidir. Bilimsel katalog ve diğer gömülü kaynaklar çekirdek kütüphaneye aittir. Eski kaynak dosyaları iki derleme hattında da kullanılır; iki ayrı model kopyası tutulmaz. Modern derlemede eski JSON çağrılarının veri biçimini korumak için `System.Text.Json` tabanlı sınırlı uyumluluk katmanı vardır. Sürüm değişiminde katalogla `modern/Directory.Build.props` içindeki AssemblyVersion değerini birlikte güncelleyin.
+
+```powershell
+dotnet build modern/Core/HidroLab.Core.csproj -c Release
+dotnet build modern/Desktop/HidroLab.csproj -c Release
+dotnet run --project modern/Tests/Base/ModernBaseChecks.csproj -c Release
+dotnet publish modern/Desktop/HidroLab.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o build/modern-windows
+```
+
+Modern CI ayrı olarak çekirdek, masaüstü ve mevcut regresyon/arayüz testlerini derleyip çalıştırır. Modern tek dosyalı paket bir geçiş çıktısıdır; mevcut .NET Framework dağıtım doğrulamasının yerine geçmez ve otomatik Release oluşturmaz. Test ve saha kartı doğrulaması ile Windows kullanıcı denemesi tamamlanmadan yayımlanmış sürümün dağıtım hattı değiştirilmez.

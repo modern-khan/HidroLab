@@ -1,6 +1,6 @@
 # HidroLab Sera Stüdyosu · Yöntem ve kanıt
 
-Bu belge Model 8.5 ve veri 3.3 ile üretilen sonuçları açıklar. Bir senaryo tek bir serayı, seçilen ürünün partilerini ve sezon başlangıcından sonraki bir yılı kapsar. Üst şeritte açık gün başına ortalama, sezon toplamı ve yıl toplamı elektrik gösterilir. Sezonun son günü hesaba dahildir. Yıl boyu işletme kapalıysa sezon dışındaki günlerin tüketimi sıfırdır.
+Bu belge Model 8.6 ve veri 3.4 geliştirme revizyonunun hesap yöntemlerini açıklar. Bir senaryo tek bir serayı, seçilen ürünün partilerini ve sezon başlangıcından sonraki bir yılı kapsar. Üst şeritte açık gün başına ortalama, sezon toplamı ve yıl toplamı elektrik gösterilir. Sezonun son günü hesaba dahildir. Yıl boyu işletme kapalıysa sezon dışındaki günlerin tüketimi sıfırdır.
 
 ## Yerleşim, ışık ve uygunluk
 

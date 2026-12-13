@@ -99,7 +99,7 @@ namespace HidroLab {
             return roots.Count==1?100*(Math.Exp(roots[0])-1):double.NaN;
         }
         static CashMonth[] OperatingMonths(StudioCase s,BioYear year,Random marketRandom){
-            var p=s.Finance.Rates;var quote=s.Finance.Quote(s);var layout=LayoutResult.Solve(s);var inv=Investment.For(s,layout);
+            var p=s.Finance.Rates;var quote=s.Finance.Quote(s);
             var start=year.Harvest.Start;var months=Enumerable.Range(0,12).Select(m=>new CashMonth{Start=start.AddMonths(m)}).ToArray();
             Func<DateTime,int> period=date=>{int m=(date.Year-start.Year)*12+date.Month-start.Month;if(date<start.AddMonths(m))m--;return Math.Min(11,Math.Max(0,m));};
             foreach(var e in year.Harvest.Year.Events)months[period(e.Date)].Kg+=(e.Low+e.High)/2;
