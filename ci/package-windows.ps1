@@ -15,6 +15,10 @@ $hashes = @{
     'HidroLab.exe' = (Get-FileHash -LiteralPath $app -Algorithm SHA256).Hash
     'Model-karti.txt' = (Get-FileHash -LiteralPath $card -Algorithm SHA256).Hash
 }
+$license = (Get-Item -LiteralPath (Join-Path $project 'LICENSE')).FullName
+$notice = (Get-Item -LiteralPath (Join-Path $project 'NOTICE.txt')).FullName
+$hashes['LICENSE'] = (Get-FileHash -LiteralPath $license -Algorithm SHA256).Hash
+$hashes['NOTICE.txt'] = (Get-FileHash -LiteralPath $notice -Algorithm SHA256).Hash
 $lines = Get-Content -Encoding utf8 -LiteralPath $card
 if ([Reflection.AssemblyName]::GetAssemblyName($app).Version -ne $version -or
     $lines -cnotcontains "Model $($catalog.modelVersion) · Veri $($catalog.dataVersion) · EXE $version" -or
@@ -28,7 +32,7 @@ $name = "HidroLab-$version-Windows.zip"
 $bundle = Join-Path $output $name
 $temp = Join-Path $output ([guid]::NewGuid().ToString('N') + '.zip')
 try {
-    Compress-Archive -LiteralPath $app,$card -DestinationPath $temp -CompressionLevel Optimal
+    Compress-Archive -LiteralPath $app,$card,$license,$notice -DestinationPath $temp -CompressionLevel Optimal
     $zip = [IO.Compression.ZipFile]::OpenRead($temp)
     try {
         if ($zip.Entries.Count -ne $hashes.Count) { throw 'ZIP beklenmeyen dosyalar içeriyor.' }

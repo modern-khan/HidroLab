@@ -17,11 +17,11 @@ Derlemeyi ve testleri çalıştırdıktan sonra proje kökünde PowerShell 7 ile
 ./ci/package-windows.ps1
 ```
 
-Paketleyici `Windows/<sürüm>/` altındaki EXE sürümünü, test sonuçlarını ve model kartındaki EXE özetini doğrular. `Windows/` dizinine `HidroLab-<sürüm>-Windows.zip` ile ZIP'in özetini içeren `.zip.sha256` dosyasını yazar. ZIP'in kökünde `HidroLab.exe` ve `Model-karti.txt` bulunur. Mevcut ZIP'in özeti yeni arşivle eşleşirse aynı dosya kullanılır. Yerel senaryo ve pilot dosyaları paket kapsamı dışındadır.
+Paketleyici `Windows/<sürüm>/` altındaki EXE sürümünü, test sonuçlarını ve model kartındaki EXE özetini doğrular. `Windows/` dizinine `HidroLab-<sürüm>-Windows.zip` ile ZIP'in özetini içeren `.zip.sha256` dosyasını yazar. ZIP'in kökünde `HidroLab.exe`, `Model-karti.txt`, `LICENSE` ve `NOTICE.txt` bulunur. Ön sürümde ayrıca `PRE-RELEASE.md` yer alır. Mevcut ZIP'in özeti yeni arşivle eşleşirse aynı dosya kullanılır. Yerel senaryo ve pilot dosyaları paket kapsamı dışındadır.
 
 ## GitHub Releases
 
-HidroLab'ın [özel GitHub deposu](https://github.com/modern-khan/HidroLab) ile çalışmak için GitHub Desktop'ta **File → Clone repository** seçeneğini kullanın. Mevcut bir kopyayı **File → Add local repository** ile açabilirsiniz. Aktarım öncesinde `git remote -v` ile hedefi kontrol edin.
+HidroLab'ın [herkese açık GitHub deposu](https://github.com/modern-khan/HidroLab) ile çalışmak için GitHub Desktop'ta **File → Clone repository** seçeneğini kullanın. Mevcut bir kopyayı **File → Add local repository** ile açabilirsiniz. Aktarım öncesinde `git remote -v` ile hedefi kontrol edin.
 
 Sürüm etiketinin biçimi `v<modelVersion>.<dataVersion>` olur. Örneğin Model 8.5 ve veri 3.3 için etiket `v8.5.3.3` olur. Yeni sürümlerde doğrulanmış commit üzerinde açıklamalı etiket oluşturun. Yayımlanmış etiketleri değiştirmeyin.
 
@@ -55,3 +55,7 @@ Sıcaklık, bağıl nem veya elektrik sayacının tarihli ölçümlerini ve öl�
 ```
 
 pilot/olcum.csv ile pilot/tesis.sera birlikte mevcutsa test bunları kendiliğinden kullanır. Dosyalar sürüm kontrolü dışında kalır. Sentetik test verisi bağımsız saha ölçümü olarak kaydedilmez.
+
+## Lisans ve dağıtım
+
+HidroLab özgün yazılımı AGPL-3.0-only lisanslıdır. `LICENSE` ve `NOTICE.txt` dağıtımlarda korunur. Yayımlanmış eski ZIP dosyaları değiştirilmez; eski sürümlerin özgün yazılımına uygulanan lisans için güncel kök `NOTICE.txt` belgesine bakın. Dağıtımdan önce üçüncü taraf materyallerin kullanım koşullarını kontrol edin. Yerel değiştirilmiş derlemeler dağıtılırsa karşılık gelen değiştirilmiş kaynak ayrıca sunulmalıdır.

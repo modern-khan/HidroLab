@@ -150,7 +150,7 @@ namespace HidroLab {
         }
         void BuildAudit(){
             var text=new RichTextBox{Dock=DockStyle.Fill,BackColor=Color.White,BorderStyle=BorderStyle.None,ReadOnly=true,Font=Style.Font(15),DetectUrls=true,ScrollBars=RichTextBoxScrollBars.Vertical};
-            string mTxt="",kTxt="";using(var ms=Model.Resource("METHODS.md"))if(ms!=null)using(var mr=new StreamReader(ms))mTxt=mr.ReadToEnd();using(var ks=Model.Resource("Karsilastirma.txt"))if(ks!=null)using(var kr=new StreamReader(ks))kTxt=kr.ReadToEnd();text.Text=mTxt+"\n\n========================================\nSÜRÜM KARŞILAŞTIRMA RAPORU\n========================================\n\n"+kTxt;
+            string mTxt="",kTxt="";using(var ms=Model.Resource("METHODS.md"))if(ms!=null)using(var mr=new StreamReader(ms))mTxt=mr.ReadToEnd();using(var ks=Model.Resource("Karsilastirma.txt"))if(ks!=null)using(var kr=new StreamReader(ks))kTxt=kr.ReadToEnd();text.Text="HidroLab · AGPL-3.0-only\nKaynak: https://github.com/modern-khan/HidroLab\nLisans: https://www.gnu.org/licenses/agpl-3.0.html\n\n"+mTxt+"\n\n========================================\nSÜRÜM KARŞILAŞTIRMA RAPORU\n========================================\n\n"+kTxt;
             using(var head=Style.Font(16,true)){
                 int pos=0;foreach(string line in text.Lines){if((line.Length>1&&char.IsDigit(line[0])&&line.Take(3).Contains('.'))||pos==0||line=="Modelin dayanakları ve sınırları"){
                     text.Select(pos,line.Length);text.SelectionColor=forest;text.SelectionFont=head;}pos+=line.Length+1;}

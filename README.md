@@ -2,9 +2,17 @@
 
 HidroLab, Windows masaüstünde bir sera yerleşimi kurup **ne kadar ürün alınabileceğini, ne kadar elektrik gerekeceğini ve tesisin başlangıç maliyetini** karşılaştırmak için geliştirilmiş bir simülasyondur. Katalogda 25 bitki ve 8 mantar türü bulunur. Ankara için hazır gelen senaryoda sera ölçülerini, yetiştirme sistemini ve cihazları değiştirebilirsiniz.
 
+## Lisans / License
+
+HidroLab özgün yazılımı **GNU Affero General Public License v3.0 only (AGPL-3.0-only)** kapsamında sunulur. [Tam lisans metni](LICENSE) · [Telif ve kaynak bildirimi](NOTICE.txt).
+
+Bu lisans, daha önce yayımlanmış 8.5.3.3 ve 8.6.3.4 RC1 sürümlerindeki özgün yazılımı da kapsar. Üçüncü taraf veri ve materyallerinin kendi hakları ve kullanım koşulları saklıdır. Yazılım garanti olmaksızın sunulur; bağımsız saha doğrulaması tamamlanmamıştır.
+
 ## Windows sürümünü indirme
 
-1. Depoya erişimi olan GitHub hesabınızla [son Windows sürümünü](https://github.com/modern-khan/HidroLab/releases/latest) açın.
+**Herkese açık beta:** [8.6.3.4 RC1 — Windows ZIP ve sürüm notları](https://github.com/modern-khan/HidroLab/releases/tag/v8.6.3.4-rc.1). Kararlı sürüm aşağıdaki bağlantıdan edinilebilir.
+
+1. [Son kararlı Windows sürümünü](https://github.com/modern-khan/HidroLab/releases/latest) açın.
 2. **Windows için HidroLab indir** bağlantısını kullanın veya **Assets** altında adı `-Windows.zip` ile biten paketi seçin. 8.5.3.3 için dosya adı `HidroLab-8.5.3.3-Windows.zip` olur.
 3. ZIP dosyasına sağ tıklayıp **Tümünü Ayıkla** seçeneğini kullanın. Açılan klasörde **HidroLab.exe** dosyasını çalıştırın.
 
