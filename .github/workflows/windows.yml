@@ -38,6 +38,7 @@ jobs:
     runs-on: ubuntu-24.04
     permissions:
       contents: write
+      actions: read
     concurrency:
       group: hidrolab-release-${{ github.ref }}
       cancel-in-progress: false
@@ -62,7 +63,17 @@ jobs:
           $isCandidate = Test-Path -LiteralPath $channelPath
           if ($isCandidate) {
             $channel = Get-Content -Raw -Encoding utf8 -LiteralPath $channelPath | ConvertFrom-Json
-            if ($tag -cne $channel.tag -or $tag -cnotmatch '^v[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+-rc\.[1-9][0-9]*
+            if ($tag -cne $channel.tag -or $tag -cnotmatch '^v[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+-rc\.[1-9][0-9]*$') { throw 'Ön sürüm kanalı/etiketi uyuşmuyor.' }
+            $commit = (git rev-parse HEAD).Trim()
+            if ($LASTEXITCODE -ne 0) { throw 'Etiket commit kimliği okunamadı.' }
+            $modern = gh api "repos/$env:GITHUB_REPOSITORY/actions/workflows/modern-dotnet.yml/runs?head_sha=$commit&status=success&per_page=100"
+            if ($LASTEXITCODE -ne 0) { throw 'Modern CI durumu okunamadı.' }
+            $runs = ($modern | ConvertFrom-Json).workflow_runs
+            if (!($runs | Where-Object { $_.head_sha -ceq $commit -and $_.conclusion -ceq 'success' -and $_.event -eq 'push' })) { throw 'Aynı commit üzerinde başarılı Modern .NET push CI zorunludur.' }
+          } elseif ($tag -cnotmatch '^v[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+$') { throw 'Kararlı sürüm etiketi geçersiz.' }
+          $releaseFlags = @()
+          if ($isCandidate) { $releaseFlags = @('--prerelease', '--latest=false') }
+          $zip = "HidroLab-$version-Windows.zip"
           $hash = (Get-FileHash -LiteralPath $zip -Algorithm SHA256).Hash.ToLowerInvariant()
           if ((Get-Content -Raw -LiteralPath "$zip.sha256").TrimEnd() -cne "$hash  $zip") { throw 'İndirilen ZIP ve SHA-256 eşleşmiyor.' }
           $state = gh release view $tag --repo $env:GITHUB_REPOSITORY --json isDraft,isPrerelease,assets 2>$null
@@ -90,65 +101,5 @@ jobs:
             $file = Join-Path $env:RUNNER_TEMP 'hidrolab-release.md'
             Set-Content -LiteralPath $file -Value $notes -Encoding utf8NoBOM
             gh release create $tag $zip "$zip.sha256" --repo $env:GITHUB_REPOSITORY --verify-tag --title "HidroLab $version · Windows" --notes-file $file --generate-notes @releaseFlags
-          }
-          if ($LASTEXITCODE -ne 0) { throw 'GitHub sürümü yayımlanamadı.' }
-) { throw 'Ön sürüm kanalı/etiketi uyuşmuyor.' }
-          } elseif ($tag -cnotmatch '^v[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+
-          $hash = (Get-FileHash -LiteralPath $zip -Algorithm SHA256).Hash.ToLowerInvariant()
-          if ((Get-Content -Raw -LiteralPath "$zip.sha256").TrimEnd() -cne "$hash  $zip") { throw 'İndirilen ZIP ve SHA-256 eşleşmiyor.' }
-          $state = gh release view $tag --repo $env:GITHUB_REPOSITORY --json isDraft,assets 2>$null
-          if ($LASTEXITCODE -eq 0) {
-            $release = $state | ConvertFrom-Json
-            if (!$release.isDraft) {
-              if ($release.assets.name -cnotcontains $zip -or $release.assets.name -cnotcontains "$zip.sha256") {
-                throw 'Yayımlanmış sürümün ZIP veya SHA-256 dosyası eksik.'
-              }
-              Write-Output "$tag sürümü zaten yayımlanmış."
-              return
-            }
-            gh release upload $tag $zip "$zip.sha256" --repo $env:GITHUB_REPOSITORY --clobber
-            if ($LASTEXITCODE -ne 0) { throw 'Taslağın dosyaları yüklenemedi.' }
-            gh release edit $tag --repo $env:GITHUB_REPOSITORY --draft=false
-          } else {
-            $downloads = "$env:GITHUB_SERVER_URL/$env:GITHUB_REPOSITORY/releases/download/$tag"
-            $notes = @(
-              "[**Windows için HidroLab $version indir (ZIP)**]($downloads/$zip) · [SHA-256]($downloads/$zip.sha256)"
-              'ZIP dosyasını bir klasöre çıkarın ve **HidroLab.exe** dosyasını açın. Paketteki **Model-karti.txt** bu derlemenin test sonuçlarını ve saha doğrulamasının durumunu gösterir.'
-              "[Bu sürümün hesap yöntemleri]($env:GITHUB_SERVER_URL/$env:GITHUB_REPOSITORY/blob/$tag/METHODS.md)"
-            ) -join "`n`n"
-            $file = Join-Path $env:RUNNER_TEMP 'hidrolab-release.md'
-            Set-Content -LiteralPath $file -Value $notes -Encoding utf8NoBOM
-            gh release create $tag $zip "$zip.sha256" --repo $env:GITHUB_REPOSITORY --verify-tag --title "HidroLab $version · Windows" --notes-file $file --generate-notes
-          }
-          if ($LASTEXITCODE -ne 0) { throw 'GitHub sürümü yayımlanamadı.' }
-) { throw 'Kararlı sürüm etiketi geçersiz.' }
-          $releaseFlags = @()
-          if ($isCandidate) { $releaseFlags = @('--prerelease', '--latest=false') }
-          $zip = "HidroLab-$version-Windows.zip"
-          $hash = (Get-FileHash -LiteralPath $zip -Algorithm SHA256).Hash.ToLowerInvariant()
-          if ((Get-Content -Raw -LiteralPath "$zip.sha256").TrimEnd() -cne "$hash  $zip") { throw 'İndirilen ZIP ve SHA-256 eşleşmiyor.' }
-          $state = gh release view $tag --repo $env:GITHUB_REPOSITORY --json isDraft,assets 2>$null
-          if ($LASTEXITCODE -eq 0) {
-            $release = $state | ConvertFrom-Json
-            if (!$release.isDraft) {
-              if ($release.assets.name -cnotcontains $zip -or $release.assets.name -cnotcontains "$zip.sha256") {
-                throw 'Yayımlanmış sürümün ZIP veya SHA-256 dosyası eksik.'
-              }
-              Write-Output "$tag sürümü zaten yayımlanmış."
-              return
-            }
-            gh release upload $tag $zip "$zip.sha256" --repo $env:GITHUB_REPOSITORY --clobber
-            if ($LASTEXITCODE -ne 0) { throw 'Taslağın dosyaları yüklenemedi.' }
-            gh release edit $tag --repo $env:GITHUB_REPOSITORY --draft=false
-          } else {
-            $downloads = "$env:GITHUB_SERVER_URL/$env:GITHUB_REPOSITORY/releases/download/$tag"
-            $notes = @(
-              "[**Windows için HidroLab $version indir (ZIP)**]($downloads/$zip) · [SHA-256]($downloads/$zip.sha256)"
-              'ZIP dosyasını bir klasöre çıkarın ve **HidroLab.exe** dosyasını açın. Paketteki **Model-karti.txt** bu derlemenin test sonuçlarını ve saha doğrulamasının durumunu gösterir.'
-              "[Bu sürümün hesap yöntemleri]($env:GITHUB_SERVER_URL/$env:GITHUB_REPOSITORY/blob/$tag/METHODS.md)"
-            ) -join "`n`n"
-            $file = Join-Path $env:RUNNER_TEMP 'hidrolab-release.md'
-            Set-Content -LiteralPath $file -Value $notes -Encoding utf8NoBOM
-            gh release create $tag $zip "$zip.sha256" --repo $env:GITHUB_REPOSITORY --verify-tag --title "HidroLab $version · Windows" --notes-file $file --generate-notes
           }
           if ($LASTEXITCODE -ne 0) { throw 'GitHub sürümü yayımlanamadı.' }
