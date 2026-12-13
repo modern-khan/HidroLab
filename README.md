@@ -38,7 +38,17 @@ Uygulama Windows Forms ve .NET Framework kullanır. Katalog, iklim arşivi ve ç
 
 ## İlk karşılaştırma
 
-![HidroLab 8.4'te Ankara için üç boyutlu sera planı, raf ölçüleri, hasat tahminleri ve elektrik tüketimi](docs/sera-plani.png)
+### Güncel beta ekranları
+
+Görseller, 8.6.3.4 RC1 sonrası lisans ve dokümantasyon güncellemelerini içeren derlenmiş uygulamadan alınmıştır. Bunlar saha ölçümü değil, örnek senaryo çıktılarıdır. [Üretim bilgileri ve kaynak commit](docs/screenshots/README.txt).
+
+![HidroLab 8.6.3.4 beta — Ankara için üç boyutlu sera planı](docs/screenshots/sera-plani.png)
+
+| İklim ve enerji | Hasat planı |
+| --- | --- |
+| ![İklim ve enerji](docs/screenshots/iklim-enerji.png) | ![Hasat planı](docs/screenshots/hasat-plani.png) |
+| **Ekonomi** | **Deneysel biyofizik** |
+| ![Ekonomi](docs/screenshots/ekonomi.png) | ![Deneysel biyofizik](docs/screenshots/biyofizik.png) |
 
 Marul ve NFT su kanalı sistemiyle başlayın. **Sera planı** ekranında serayı 8 × 16 m, boyuna raf modülünü 1 ve raf başına katı 2 seçin. Enine raf sırasını 1'den 3'e çıkarın.
 
