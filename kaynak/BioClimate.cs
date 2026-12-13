@@ -80,7 +80,8 @@ namespace HidroLab {
                 var x=slots[i];double prior=temperature;double stepHeat=0,stepCool=0,stepPeakH=0,stepPeakC=0,stepRequiredH=0,stepRequiredC=0,stepTransp=0,stepEvap=0,stepDry=0,stepReach=-1,stepToReach=0;
                 if(zones>1){ZoneExchange.Relax(zoneT,exchange,Dt);ZoneExchange.Relax(zoneV,exchange,Dt);ZoneExchange.Relax(zoneC,exchange,Dt);}
                 double nutrientStress=nutrients==null?1:nutrients.Stress,initialDry=crop.Dry,initialWater=crop.Water;
-                double responseBefore=day.Response,dryBefore=day.LightDryKg;
+                if(nutrients!=null)crop.Response.UpdateTankFit(nutrients,day);
+                double responseBefore=day.Response;
                 for(int z=0;z<zones;z++){
                 double before=zoneT[z],vaporLocal=zoneV[z],co2Local=zoneC[z];
                 double vZone=volume/zones,cZone=capacity/zones,area=crop.Area/zones;
@@ -156,13 +157,15 @@ namespace HidroLab {
                 day.ZoneTemperature[z]+=t/Steps;day.ZoneHumidity[z]+=rh/Steps;day.ZoneCo2[z]+=co2Local/Steps;
                 day.MeanT+=t*scale;day.Rh+=rh*scale;day.Co2+=co2Local*scale;day.Vpd+=BioPhysics.Vpd(thermal.End,nextV)*scale;
                 if(!s.Mushroom){double units=BioPhysics.DegreeDay(t,crop.BaseTemperature,crop.Plant.Cap)*scale;day.ThermalUnits+=units;if(crop.Active)day.Gdd+=units;
-                    double factor=dynamicCarbon&&leafFlux>0?CarbonKinetics.Relative(leafFlux,co2Local,before,vpd,s.Bio["photoAmax"],s.Bio["photoVpdHalf"],crop.Plant.Reference):1;
-                    day.Response+=crop.Response.Growth(t,rh,co2Local,true,!dynamicCarbon||leafFlux<=0)*factor*nutrientStress*scale;
-                    if(crop.Active&&(s.LightYield||nutrients!=null)){
+                    double factor=!dynamicCarbon?1:netAssim<=0?0:CarbonKinetics.Relative(leafFlux,co2Local,before,vpd,s.Bio["photoAmax"],s.Bio["photoVpdHalf"],crop.Plant.Reference);
+                    day.Response+=crop.Response.Growth(t,rh,co2Local,true,!dynamicCarbon)*factor*nutrientStress*scale;
+                    if(crop.Active&&(s.LightYield||dynamicCarbon||nutrients!=null)){
                         double mol=leafFlux*interception*area*Dt*.0036;
-                        double dry=dynamicCarbon?netAssim*.030*crop.Response.Growth(t,rh,co2Local,false,false):mol*efficiency*crop.Response.Growth(t,rh,co2Local,false)/1000;
-                        dry*=nutrientStress;stepDry+=Math.Max(0,dry);
-                        if(s.LightYield){day.AbsorbedMol+=mol;day.LightDryKg+=dry;}
+                        double dry=dynamicCarbon?netAssim*CarbonKinetics.KgPerMol:mol*efficiency/1000;
+                        // Limit new biomass, never discount night respiration or return it to the tank.
+                        if(dry>0)dry*=nutrientStress*crop.Response.Growth(t,rh,co2Local,false,!dynamicCarbon);
+                        stepDry+=Math.Max(0,dry);
+                        if(s.LightYield||dynamicCarbon){day.AbsorbedMol+=mol;day.LightDryKg+=dry;}
                     }
                     day.Fit+=crop.Response.Fit(t,rh)*scale;}
                 else{
@@ -184,7 +187,7 @@ namespace HidroLab {
                 if(nutrients!=null){
                     double fraction=nutrients.Advance(day,stepTransp+stepEvap,stepDry,Dt);
                     day.Response=responseBefore+(day.Response-responseBefore)*fraction;
-                    if(day.LightDryKg>dryBefore)day.LightDryKg=dryBefore+(day.LightDryKg-dryBefore)*fraction;
+                    if(s.LightYield||dynamicCarbon)day.LightDryKg-=stepDry*(1-fraction);
                 }
                 if(!trace)continue;
                 en.Indoor[i+1]=temperature;en.Outdoor[i+1]=(weather==null?city.Outside(date.Month-1,(i+1)*Dt):weather.Outside(Math.Cos(((i+1)*Dt-Ankara.OutdoorPeakHour)*Math.PI/12)))+shift;

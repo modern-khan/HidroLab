@@ -141,6 +141,10 @@ namespace HidroLab {
             }
             return total;
         }
+        internal static double RangeScore(double value,double low,double high,double tolerance){
+            double distance=Math.Max(0,Math.Max(low-value,value-high));
+            return distance<=0?1:tolerance<=0?0:Math.Max(0,1-distance/tolerance);
+        }
         public static Result Evaluate(Scenario s,string plantId=null) {
             var p=Data.plants[plantId??s.Plant]; var v=s.Values;
             var r=new Result();CalculateLight(s,r);
@@ -149,12 +153,11 @@ namespace HidroLab {
                 if(range==null)return;
                 var name=key=="dli"?"Günlük ışık integrali":(string)Field(key)[0];
                 var unit=key=="dli"?"mol/m²/gün":(string)Field(key)[1];
-                double distance=Math.Max(0,Math.Max(range[0]-value,value-range[1]));
                 string source;
                 if(!p.refs.TryGetValue(key,out source))source=key=="flow"?"nft":key=="drain"?"tomato":"muwater";
                 if(key=="oxygen" && s.System!="nft")source="muwater";
                 r.Items.Add(new Variable {Key=key,Name=name,Unit=unit,Group=Groups[group],Value=value,Source=source,
-                    Low=range[0],High=range[1],Score=Math.Max(0,1-distance/tolerance)});
+                    Low=range[0],High=range[1],Score=RangeScore(value,range[0],range[1],tolerance)});
             };
             foreach(var k in new[]{"ph","ec","water"}) add(0,k,v[k],p.Range(k),Number(Field(k)[5]));
             add(0,"oxygen",v["oxygen"],s.System=="nft"&&p.oxygen!=null?p.oxygen:new[]{Catalog.Number("constant.oxygenFloor"),double.PositiveInfinity},Number(Field("oxygen")[5]));

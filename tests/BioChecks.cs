@@ -39,7 +39,29 @@ static class BioChecks {
         var warm=Case();warm.Plant.Values["air"]=22;warm.House["cool"]=warm.House["heat"]=100;
         ok("B3 aynı türde sıcaklık hasat tarihini değiştirir",Year(cold).Harvest.Year.Events.First().Date>Year(warm).Harvest.Year.Events.First().Date);
         var countOnly=Case();countOnly.Harvest.Loss=100;var countYear=Year(countOnly);
-        ok("B4 pazarlanabilir kayıp ile biyolojik hasat turunun ayrımı",countYear.Harvest.Year.Low==0&&countYear.Harvest.Year.Events.Count==y.Harvest.Year.Events.Count);
+        ok("B4 tam kayıpta biyolojik tur korunur, satılabilir tur ve gelir sıfırdır",countYear.Harvest.Year.Low==0&&countYear.Harvest.Year.BiologicalTours==y.Harvest.Year.Events.Count&&countYear.Harvest.Year.Events.Count==0&&FinanceResult.Calculate(countOnly,countYear).Months.All(m=>m.Revenue==0));
+        ok("Gram hassasiyeti yuvarlama sınırında tutarlıdır",!Harvest.Reportable(.0004999)&&Harvest.Reportable(.0005)&&Harvest.Reportable(.001));
+        var depleted=Case();depleted.Bio["reservoirEnabled"]=1;depleted.Bio["nutrientDoseRate"]=0;
+        var emptyYear=Year(depleted);var sold=emptyYear.Harvest.Year;
+        ok("100 L tankta doz yoksa sayısal kalıntılar ek hasat oluşturmaz",sold.ScheduledTours==9&&sold.Events.Count==1&&sold.Complete==1&&emptyYear.Harvest.Season.Events.Count==1&&
+            emptyYear.Harvest.Months.Sum(m=>m.Year.Events.Count)==1&&Close(sold.High,sold.Events[0].High)&&sold.High>0);
+        var fed=Case();fed.Bio["reservoirEnabled"]=1;fed.Bio["nutrientDoseRate"]=24;
+        var fedYear=Year(fed);
+        ok("Tank azotu tükenince günlük ve yıllık uyum azalır, başlangıç ayarı sabit kalır",
+            emptyYear.Days.Last().NutrientMgL[0]<.001&&emptyYear.Days.Last().NutrientShortfall&&emptyYear.Days.Last().Fit<1&&
+            emptyYear.Fit.AnnualMeanScore<fedYear.Fit.AnnualMeanScore&&Model.Evaluate(depleted.Plant).Total==Model.Evaluate(fed.Plant).Total);
+        foreach(bool byLight in new[]{false,true}){
+            var carbon=Case();carbon.LightYield=byLight;carbon.Bio["dynamicCarbon"]=1;carbon.Bio["reservoirEnabled"]=1;
+            carbon.Bio["photoAmax"]=0;carbon.Check();
+            var zero=Year(carbon);
+            ok("Sıfır fotosentezde ürün, element alımı ve satış geliri yok · "+(byLight?"karbon":"sade"),
+                zero.Days.Sum(q=>q.NetCarbonMol)<0&&zero.Days.All(q=>q.NutrientUptakeG==0)&&zero.Harvest.Year.Events.Count==0&&
+                zero.Harvest.Year.High==0&&FinanceResult.Calculate(carbon,zero).Months.All(q=>q.Revenue==0));
+            carbon.Bio["photoAmax"]=12;var positive=Year(carbon);var lightPlan=carbon.LightParameters();
+            var first=positive.Harvest.Year.Events.First();
+            double potential=positive.Days.Where(q=>q.Date<=first.Date).Sum(q=>q.NetCarbonMol)*.030*lightPlan["edible"]/lightPlan["dryFraction"]*(1-carbon.Harvest.Loss/100);
+            ok("İlk hasat döneminin net karbon sınırı · "+(byLight?"karbon":"sade"),first.High>0&&first.High<=potential+1e-8);
+        }
         var dark=Case();dark.Plant.Values["solar"]=0;dark.Devices.RemoveAll(v=>v.Role=="lamp");
         ok("B4 kapalı armatür ve sıfır günışığında satılabilir hasat sıfır",Year(dark).Harvest.Year.High==0);
         var unknown=Case();unknown.Plant.Values["distance"]=unknown.Plant.Values["farDistance"]+1;var invalid=Year(unknown);

@@ -212,9 +212,10 @@ namespace HidroLab {
             string key=HarvestPlan.Key(s),name=s.Mushroom?Mycology.Profiles[key].Name:Model.Data.plants[key].name;
             cards[0].ActionHint=cards[2].ActionHint=r.YieldMissing?r.MissingReason:"Hasat planındaki aylık dağılımı aç";
             cards[1].ActionHint=!r.YieldMissing&&r.Year.Events.Count>0?"Hasat tarihlerini ve parti miktarlarını aç":cards[0].ActionHint;
+            if(!r.YieldMissing)cards[1].ActionHint+="\n"+r.Year.ScheduledTours+" planlı tur · "+r.Year.BiologicalTours+" biyolojik tur · "+r.Year.Events.Count+" pazarlanabilir tur";
             cards[3].ActionHint=layout.Sites==0?"Sera planını kontrol et":fit==null?"Yetiştirme ayarlarını kontrol et":"Ayarlarla karşılaştır ve aylık uyumu incele";
             cards[0].Set("Sezonluk verim",r.YieldText(r.Season.Low,r.Season.High));
-            cards[1].Set("Yıllık hasat",r.YieldMissing?r.YieldText(0,0):r.Year.Events.Count+" tur · "+r.Year.Complete+" parti");
+            cards[1].Set("Yıllık satılabilir hasat",r.YieldMissing?r.YieldText(0,0):r.Year.Events.Count+" tur · "+r.Year.Complete+" parti");
             cards[2].Set("Yıllık toplam verim",r.YieldText(r.Year.Low,r.Year.High));
             cards[3].Set("Yıllık uyum · simülasyon",AnnualFitText(layout,fit));
             UpdateElectricity();
@@ -226,6 +227,8 @@ namespace HidroLab {
             harvestSummary.Text=cap+(s.Mushroom?"":"   •   Sezonda "+r.Season.Events.Count+" tur   •   Yılda "+r.Year.Complete+" tam parti")+"\n"+
                 (r.Year.Events.Count>0?"Planlanan ilk hasat "+r.Year.Events[0].Date.ToString("dd MMM yyyy",Model.Culture)+"   •   Yıllık taze ürün "+r.YieldText(r.Year.Low,r.Year.High):r.NoGrowth?"Deneyde bu reçetede misel ve hasat görülmedi.":r.Planted==0?"Üretime ayrılan yer veya substrat tam birime yetmiyor.":"Açık günlerde hasat edilebilir ürün oluşmadı.");
             if(r.YieldMissing)harvestSummary.Text=cap+"\n"+r.MissingReason;
+            else if(r.Year.ScheduledTours>r.Year.Events.Count)
+                harvestSummary.Text=cap+"\nYılda "+r.Year.ScheduledTours+" planlı tur · "+r.Year.BiologicalTours+" biyolojik tur · "+r.Year.Events.Count+" satılabilir tur (gram hassasiyeti)";
             harvestTips.SetToolTip(harvestSummary,harvestSummary.Text);eventButton.Enabled=!r.YieldMissing&&r.Year.Events.Count>0;
         }
         void ShowHarvestEvents(){

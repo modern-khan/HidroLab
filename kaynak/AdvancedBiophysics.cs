@@ -12,6 +12,7 @@ namespace HidroLab {
     }
     // Reduced-order C3-like response, not a calibrated Farquhar parameterization.
     public static class CarbonKinetics {
+        public const double KgPerMol=.030; // CH2O equivalent, not fresh product
         static double Gross(double light,double co2,double temp,double vpd,double amax,double vpdHalf,double optimum){
             double alpha=.05,theta=.7,capacity=amax*Math.Exp(-Math.Pow((temp-optimum)/12,2));
             double incident=alpha*Math.Max(0,light),sum=incident+capacity;
@@ -38,7 +39,14 @@ namespace HidroLab {
             target=Model.Minerals.Select(k=>Math.Max(0,Model.Nutrient(s.Plant,k))*volume/1000).ToArray();
             mass=new double[target.Length];uptake=Model.Minerals.Select(k=>s.Bio["nutrientUptake"+k]).ToArray();
         }
-        public double Stress {get{return target.Select((t,i)=>t<=0?0:BioPhysics.Clip(mass[i]/t,0,1)).Min();}}
+        internal double Concentration(int index){return mass[index]*1000/volume;}
+        public double Stress {
+            get{
+                double limit=1;
+                for(int j=0;j<mass.Length;j++)limit=Math.Min(limit,target[j]<=0?0:BioPhysics.Clip(mass[j]/target[j],0,1));
+                return limit;
+            }
+        }
         public void BeginDay(BioDay day){
             day.NutrientAddedByElementG=new double[mass.Length];day.NutrientUptakeByElementG=new double[mass.Length];day.NutrientDischargedByElementG=new double[mass.Length];
             if(filled)return;filled=true;Array.Copy(target,mass,target.Length);
@@ -52,7 +60,7 @@ namespace HidroLab {
             for(int i=0;i<mass.Length;i++)attainable=Math.Min(attainable,mass[i]/uptake[i]);
             double refill=1-Math.Exp(-dose*hours/24);
             for(int i=0;i<mass.Length;i++){
-                double used=attainable*uptake[i];mass[i]-=used;day.NutrientUptakeG+=used;day.NutrientUptakeByElementG[i]+=used;
+                double used=Math.Min(mass[i],attainable*uptake[i]);mass[i]-=used;day.NutrientUptakeG+=used;day.NutrientUptakeByElementG[i]+=used;
                 double removed=mass[i]*fraction;mass[i]-=removed;day.NutrientDischargedG+=removed;day.NutrientDischargedByElementG[i]+=removed;
                 double added=Math.Max(0,target[i]-mass[i])*refill;mass[i]+=added;day.NutrientAddedG+=added;day.NutrientAddedByElementG[i]+=added;
             }

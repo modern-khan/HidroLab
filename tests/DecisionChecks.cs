@@ -40,8 +40,22 @@ static class DecisionChecks {
         try{s.Finance.Rates["loan"]=37;s.Finance.Quotes["lettuce"]=new MarketQuote{Unit="adet",UnitKg=.19,Low=9,High=11,Source="user"};s.ThermalOverrides["lettuce"]=local;
             StudioCase.Save(file,s);var got=StudioCase.Load(file);ok("Güncel biçim yerel GDD, LUE ve finansmanı geri yükler",got.Format==StudioCase.CurrentFormat&&got.LightYield&&got.LightByPlant["lettuce"]["late"]==1.6&&got.ThermalOverrides["lettuce"].Samples.Length==2&&got.Finance.Rates["loan"]==37&&got.Finance.Quote(got).UnitKg==.19);
             var js=new System.Web.Script.Serialization.JavaScriptSerializer();
+            foreach(int version in new[]{9,10}){
+                var saved=Case();saved.Format=version;saved.Bio["outRh"]=48;saved.Finance.Rates["electric"]=8;
+                var raw=js.Deserialize<Dictionary<string,object>>(js.Serialize(saved));
+                ((IDictionary<string,object>)raw["Finance"]).Remove("Rates");
+                File.WriteAllText(file,js.Serialize(raw));
+                ok("Biçim "+version+" eksik fiyat tablosunu reddeder",Fails(()=>StudioCase.Load(file)));
+                saved.Bio.Remove("outRh");File.WriteAllText(file,js.Serialize(saved));
+                ok("Biçim "+version+" eksik dış nemi varsayılanla doldurmaz",Fails(()=>StudioCase.Load(file)));
+                saved.Bio["outRh"]=48;saved.Finance.Rates.Remove("electric");File.WriteAllText(file,js.Serialize(saved));
+                ok("Biçim "+version+" eksik elektrik fiyatını reddeder",Fails(()=>StudioCase.Load(file)));
+            }
             var v9=Case();v9.Format=9;v9.Bio.Remove("zones");v9.Bio.Remove("dynamicCarbon");v9.Bio.Remove("reservoirEnabled");v9.Finance.Rates.Remove("inflation");
+            v9.Bio["outRh"]=48;v9.Finance.Rates["electric"]=8;
             File.WriteAllText(file,js.Serialize(v9));var migrated=StudioCase.Load(file);
+            StudioCase.Save(file,migrated);var reread=StudioCase.Load(file);
+            ok("Biçim 9 yükseltilip tekrar açıldığında kullanıcı fiyatı ve nemi korunur",reread.Format==10&&reread.Finance.Rates["electric"]==8&&reread.Bio["outRh"]==48);
             ok("Biçim 9 yükseltilir; deneysel seçenekler kapalı, fiyat artışı sıfır",migrated.Format==10&&migrated.Bio["zones"]==1&&migrated.Bio["dynamicCarbon"]==0&&migrated.Bio["reservoirEnabled"]==0&&migrated.Finance.Rates["inflation"]==0);
             migrated.Bio.Remove("zones");File.WriteAllText(file,js.Serialize(migrated));
             ok("Eksik yeni biçim varsayılanla sessizce onarılmaz",Fails(()=>StudioCase.Load(file)));
