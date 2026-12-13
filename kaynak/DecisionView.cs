@@ -64,6 +64,7 @@ namespace HidroLab {
             foreach(var line in inv.Lines)financeTotals.Rows.Add(line.Name,Amt(line.Amount)+" TL",CostBasis(line));
             if(f==null){financeInfo.Text="Sera ve ekipman metrajına göre yatırım. İşletme giderleri ve nakit akışı için Model 8 seçin.";return;}
             financeInfo.Text=energy.BioYear.Harvest.YieldMissing?energy.BioYear.Harvest.MissingReason+(q==null?" Satış fiyatı da gerekli.":""):q==null?"Gelir ve faaliyet nakdini hesaplamak için bu ürünün satış fiyatını girin.":(q.Source=="c.hal"?"12 Kasım 2026 Ankara hal bülteni":"Kullanıcı satış fiyatı")+" · "+Amt(q.Low)+"–"+Amt(q.High)+" TL/"+q.Unit+" · "+s.Finance.Rates["horizon"]+" yıllık nakit akışı · fiyat artışları ve iskonto aynı nominal/ reel temelde olmalı";
+            if(!s.Mushroom&&s.Bio["dynamicCarbon"]==1&&s.Bio["co2Injection"]>0&&s.Finance.Rates["co2Price"]==0)financeInfo.Text+=" · CO₂ fiyatı girilmedi; doz maliyeti eksik olabilir.";
             Action<string,double> money=(label,n)=>financeTotals.Rows.Add(label,Amt(n)+" TL");
             money("Başlangıç kredisi",f.Loan);money("Başlangıç özkaynağı",inv.Total-f.Loan);
             var ms=f.Months;money("Yıl · elektrik",ms.Sum(m=>m.Power));money("Yıl · su",ms.Sum(m=>m.Water));money("Yıl · gübre",ms.Sum(m=>m.Fertilizer));money("Yıl · CO₂ dozlama",ms.Sum(m=>m.Carbon));
@@ -144,13 +145,18 @@ namespace HidroLab {
                 t.Controls.Add(grid,0,2);var info=Style.Label(design?"Latin hiperküp + NSGA-II · altı hedef, ortak risk koşuları. Fiziksel simülasyon sayısı nüfus × (nesil+1) × risk koşusu × analiz yılına kadar çıkar.":"Her örnekte her işletme yılı için ayrı hava ve aylık fiyat/talep çekilir; hasat eşiği proje boyunca sabittir. Kârlılık ölçütü özkaynak NPV > 0’dır.",13);t.Controls.Add(info,0,3);
                 List<DesignOption> options=null;CancellationTokenSource active=null;
                 run.Click+=async(o,e)=>{
-                    if(active!=null)return;var cts=new CancellationTokenSource();active=cts;var token=cts.Token;var snapshot=s.Snapshot();int count=(int)n.Value,k=(int)seed.Value;
+                    if(active!=null)return;
+                    int count=(int)n.Value,k=(int)seed.Value;
+                    long years=(long)count*(int)s.Finance.Rates["horizon"]*(design?bounds.Population*(bounds.Generations+1):1);
+                    long zoneYears=years*(int)s.Bio["zones"];
+                    if(zoneYears>5000&&MessageBox.Show(this,"Üst sınır yaklaşık "+years.ToString("N0")+" işletme yılı ve "+zoneYears.ToString("N0")+" bölge-yılıdır. Hesaplama uzun sürebilir. Devam edilsin mi?","Hesaplama yükü",MessageBoxButtons.YesNo,MessageBoxIcon.Warning,MessageBoxDefaultButton.Button2)!=DialogResult.Yes)return;
+                    var cts=new CancellationTokenSource();active=cts;var token=cts.Token;var snapshot=s.Snapshot();
                     run.Enabled=sizes.Enabled=n.Enabled=seed.Enabled=apply.Enabled=false;stop.Enabled=true;grid.Rows.Clear();options=null;info.Text="Hesaplanıyor…";
                     var progress=new Progress<int>(v=>{if(!d.IsDisposed&&active==cts)info.Text=v+" / "+(design?bounds.Population*(bounds.Generations+1):count);});
                     try{if(design){
                         var rows=await Task.Run(()=>DesignSearch.Run(snapshot,bounds,count,k,token,((IProgress<int>)progress).Report),token);if(d.IsDisposed)return;
-                        options=rows;foreach(var x in rows)grid.Rows.Add(x.Pareto?"Pareto":"Baskılanan",Amt(x.Floor),x.Racks+" × "+x.Tiers,Amt(x.Lamp/1000),Amt(x.Scenario.House["heat"])+" / "+Amt(x.Scenario.House["cool"]),Amt(x.Capital),Amt(x.Npv10),Amt(x.Npv50),Amt(x.Loss),Amt(x.AnnualKg),Amt(x.AnnualElectric),Amt(x.AnnualWater));
-                        apply.Enabled=rows.Count>0;info.Text=rows.Count(x=>x.Pareto)+" Pareto seçeneği · yatırım, P10/medyan NPV, zarar, elektrik ve su · "+count+" ortak risk koşusu";
+                        options=rows;foreach(var x in rows){int rowIndex=grid.Rows.Add(x.Pareto?"Pareto":"Baskılanan",Amt(x.Floor),x.Racks+" × "+x.Tiers,Amt(x.Lamp/1000),Amt(x.Scenario.House["heat"])+" / "+Amt(x.Scenario.House["cool"]),Amt(x.Capital),Amt(x.Npv10),Amt(x.Npv50),Amt(x.Loss),Amt(x.AnnualKg),Amt(x.AnnualElectric),Amt(x.AnnualWater));grid.Rows[rowIndex].Tag=x;}
+                        apply.Enabled=rows.Count>0;info.Text=rows.Count(x=>x.Pareto)+" Pareto seçeneği · yatırım, P10/medyan NPV, zarar, elektrik ve su · "+count+" ortak risk koşusu"+(count<50?" · Az örnek: ön tarama":"");
                     }else{
                         var r=await Task.Run(()=>FinanceRisk.Calculate(snapshot,count,k,token,((IProgress<int>)progress).Report),token);if(d.IsDisposed)return;
                         Action<string,double[]> row=(label,v)=>{grid.Rows.Add(label,v==null?"—":Amt(v[0]),v==null?"—":Amt(v[1]),v==null?"—":Amt(v[2]));};
@@ -158,10 +164,11 @@ namespace HidroLab {
                         row("İşletme başa başı (TL/eşd. kg)",r.BreakEven);row("İlk yıl net nakit (TL)",r.AnnualCash);row("Yıllık ürün (kg)",r.YearKg);row("İlk yıl elektrik (kWh)",r.AnnualElectric);row("İlk yıl su (L)",r.AnnualWater);
                         latestFinanceRisk=r;financeSeed=k;for(int m=0;m<r.Monthly.Length;m++)row(snapshot.Harvest.Start().AddMonths(m).ToString("dd.MM.yyyy")+" · net TL",r.Monthly[m]);
                         info.Text="Pozitif NPV olasılığı %"+Amt(r.Probability)+" · dönem içinde geri ödeme %"+Amt(r.PaybackProbability)+" · "+count+" ortak iklim, hasat ve pazar örneği";
+                        if(count<50)info.Text+=" · Az örnek: risk yüzdelikleri yalnız ön taramadır.";
                     }}catch(OperationCanceledException){if(!d.IsDisposed)info.Text="Durduruldu.";}catch(Exception ex){if(!d.IsDisposed)info.Text=ex.GetBaseException().Message;}
                     finally{active=null;cts.Dispose();if(!d.IsDisposed){run.Enabled=sizes.Enabled=n.Enabled=seed.Enabled=true;stop.Enabled=false;}}
                 };
-                apply.Click+=(o,e)=>{if(options==null||grid.CurrentRow==null)return;s=options[grid.CurrentRow.Index].Scenario.Snapshot();d.DialogResult=DialogResult.OK;};
+                apply.Click+=(o,e)=>{if(options==null||grid.CurrentRow==null)return;var selected=grid.CurrentRow.Tag as DesignOption;if(selected==null)return;s=selected.Scenario.Snapshot();d.DialogResult=DialogResult.OK;};
                 stop.Click+=(o,e)=>{if(active!=null)active.Cancel();};d.FormClosing+=(o,e)=>{if(active!=null)active.Cancel();};if(d.ShowDialog(this)==DialogResult.OK)BindAll();
             }
         }

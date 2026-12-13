@@ -39,7 +39,16 @@ static class DecisionChecks {
         var file=Path.Combine(Path.GetTempPath(),Guid.NewGuid().ToString("N")+".sera");
         try{s.Finance.Rates["loan"]=37;s.Finance.Quotes["lettuce"]=new MarketQuote{Unit="adet",UnitKg=.19,Low=9,High=11,Source="user"};s.ThermalOverrides["lettuce"]=local;
             StudioCase.Save(file,s);var got=StudioCase.Load(file);ok("Güncel biçim yerel GDD, LUE ve finansmanı geri yükler",got.Format==StudioCase.CurrentFormat&&got.LightYield&&got.LightByPlant["lettuce"]["late"]==1.6&&got.ThermalOverrides["lettuce"].Samples.Length==2&&got.Finance.Rates["loan"]==37&&got.Finance.Quote(got).UnitKg==.19);
-            var js=new System.Web.Script.Serialization.JavaScriptSerializer();var old=js.Deserialize<Dictionary<string,object>>(File.ReadAllText(file));old["Format"]=5;old.Remove("Finance");old.Remove("LightByPlant");old.Remove("LightYield");File.WriteAllText(file,js.Serialize(old));
+            var js=new System.Web.Script.Serialization.JavaScriptSerializer();
+            var v9=Case();v9.Format=9;v9.Bio.Remove("zones");v9.Bio.Remove("dynamicCarbon");v9.Bio.Remove("reservoirEnabled");v9.Finance.Rates.Remove("inflation");
+            File.WriteAllText(file,js.Serialize(v9));var migrated=StudioCase.Load(file);
+            ok("Biçim 9 yükseltilir; deneysel seçenekler kapalı, fiyat artışı sıfır",migrated.Format==10&&migrated.Bio["zones"]==1&&migrated.Bio["dynamicCarbon"]==0&&migrated.Bio["reservoirEnabled"]==0&&migrated.Finance.Rates["inflation"]==0);
+            migrated.Bio.Remove("zones");File.WriteAllText(file,js.Serialize(migrated));
+            ok("Eksik yeni biçim varsayılanla sessizce onarılmaz",Fails(()=>StudioCase.Load(file)));
+            migrated.Format=11;File.WriteAllText(file,js.Serialize(migrated));
+            ok("Gelecekteki senaryo biçimi reddedilir",Fails(()=>StudioCase.Load(file)));
+            StudioCase.Save(file,s);
+            var old=js.Deserialize<Dictionary<string,object>>(File.ReadAllText(file));old["Format"]=5;old.Remove("Finance");old.Remove("LightByPlant");old.Remove("LightYield");File.WriteAllText(file,js.Serialize(old));
             var previous=StudioCase.Load(file);ok("Sürüm 5'e mali varsayılanlar eklenir",previous.Format==StudioCase.CurrentFormat&&previous.ModelRevision==8&&!previous.LightYield&&previous.Finance.Rates.Count>20);
         }finally{if(File.Exists(file))File.Delete(file);}
     }

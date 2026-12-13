@@ -35,6 +35,8 @@ Hasat ve yatırım tutarları senaryo tahminleridir. Model kartında matematikse
 
 Kaynaktan derleme, Windows testleri, yerel paketleme ve yeni sürüm yayımlama adımları geliştirici belgesindedir. [Geliştirici notları](DEVELOPMENT.md)
 
-## 8.6.3.4 geliştirme dalı
+## 8.6.3.4 RC1 · ön sürüm adayı
 
 Deneysel raf bölgeleri, dinamik karbon, element bazlı besin tankı, çok yıllı finansal risk ve NSGA-II tipi tasarım araması eklenmiştir. Bunlar saha doğrulaması yapılmış ticari verim garantileri değildir. Yeni bölge/karbon/tank seçenekleri Biyofizik → Model ayarları ekranında etkinleştirilir. Modern .NET 10 SDK tabanlı çekirdek ve Windows masaüstü projeleri `modern/` altında bulunur; geçiş derlemesi mevcut yayımlanmış .NET Framework paketinden ayrıdır.
+
+Ön sürüm henüz dağıtıma açılmadı. Kararlı sürüm bağlantısı değişmez. [Ön sürüm notları ve bilinen sınırlamalar](PRE-RELEASE.md). Yeni senaryo dosyaları biçim 10 olarak kaydedilir; 8.5.3.3 ile geri açılmaları desteklenmez. Eski dosyanın bir kopyasını saklayın.

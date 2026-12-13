@@ -69,3 +69,15 @@ dotnet publish modern/Desktop/HidroLab.csproj -c Release -r win-x64 --self-conta
 ```
 
 Modern CI ayrı olarak çekirdek, masaüstü ve mevcut regresyon/arayüz testlerini derleyip çalıştırır. Modern tek dosyalı paket bir geçiş çıktısıdır; mevcut .NET Framework dağıtım doğrulamasının yerine geçmez ve otomatik Release oluşturmaz. Test ve saha kartı doğrulaması ile Windows kullanıcı denemesi tamamlanmadan yayımlanmış sürümün dağıtım hattı değiştirilmez.
+
+
+## Ön sürüm adayı (RC1)
+
+`ci/prerelease.json` bu kaynak ağacını `v8.6.3.4-rc.1` kanalına kilitler. Düz `v8.6.3.4` etiketi bu ağaçta kabul edilmez. Normal CI, aday adıyla ZIP ve SHA-256 üretir; paket `PRE-RELEASE.md` içerir. GitHub Releases yayını yalnız açıkça gönderilen etiketle başlar ve `--prerelease --latest=false` kullanılır. Ana kararlı sürüm bağlantısı korunur. Etiketi göndermeden önce hem Windows hem Modern .NET CI aynı commit üzerinde yeşil olmalıdır. Aşağıdaki komut **yayını başlatır**, hazırlık aşamasında çalıştırılmaz:
+
+```powershell
+git tag -a v8.6.3.4-rc.1 -m 'HidroLab 8.6.3.4 RC1' <doğrulanmış-commit>
+git push origin refs/tags/v8.6.3.4-rc.1
+```
+
+Senaryo biçimi 10 yeni biyofizik ve fiyat alanları taşır. Biçim 3–9 okunup yükseltilir; 10 ve sonrası eski uygulamalarda açılamaz. Yeni biçimde gerekli alanlar eksikse yükleme reddedilir. Temiz Windows masaüstü başlangıcı, dosya açma/kaydetme, sıralı Pareto tablosundan seçim, iptal ve rapor kontrolleri için [ön sürüm notları](PRE-RELEASE.md) kullanılır. Modern self-contained paket ayrı CI çıktısıdır; bu adayda doğrulanmış klasik EXE esas dağıtım dosyasıdır.

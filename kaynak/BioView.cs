@@ -55,7 +55,8 @@ namespace HidroLab {
             var d=energy.BioYear.Selected;bioDate.Text=d.Date.ToString("d MMMM yyyy",Model.Culture)+"   ·   "+d.Stage;
             if(!d.Operating){bioGrid.Rows.Add("İşletme takvimi","Seçilen ayda kapalı");return;}
             Action<string,string> row=(k,v)=>bioGrid.Rows.Add(k,v);
-            row("Kanıt düzeyi",EvidenceLabel(s));if(!s.Mushroom)row("Verim yöntemi",s.LightYield?"Yakalanan ışık × ışık kullanım verimi":"Sade çevresel tepki");
+            row("Kanıt düzeyi",EvidenceLabel(s));
+            if(s.Bio["zones"]>1||!s.Mushroom&&(s.Bio["dynamicCarbon"]==1||s.Bio["reservoirEnabled"]==1))row("Deneysel model","Bağımsız saha doğrulaması yok; planlama amaçlı.");if(!s.Mushroom)row("Verim yöntemi",s.LightYield?(s.Bio["dynamicCarbon"]==1?"Net karbon eşdeğeri · deneysel":"Yakalanan ışık × ışık kullanım verimi"):"Sade çevresel tepki");
             row("Ortalama iç hava",Model.F(d.MeanT)+" °C   ·   %"+Model.F(d.Rh)+" BN");
             row("VPD ve CO₂",Model.F(d.Vpd)+" kPa   ·   "+Model.F(d.Co2)+" ppm");
             if(d.ZoneTemperature!=null&&d.ZoneTemperature.Length>1)for(int z=0;z<d.ZoneTemperature.Length;z++)row("Raf bölgesi "+(z+1),Model.F(d.ZoneTemperature[z])+" °C · %"+Model.F(d.ZoneHumidity[z])+" BN · "+Model.F(d.ZoneCo2[z])+" ppm");
@@ -76,6 +77,13 @@ namespace HidroLab {
                 int revision=s.ModelRevision;var settings=new System.Collections.Generic.Dictionary<string,double>(s.Bio);
                 pane.Choice("Hesap modeli",new[]{Pair("8","8 · Birleşik sera modeli"),Pair("7","7 · Önceki model")},revision.ToString(),x=>revision=int.Parse(x));
                 pane.Group("Hava ve su");foreach(var i in Catalog.Inputs("bioInput")){
+                    if(i.Key=="zones")pane.Group("Deneysel raf bölgeleri · saha doğrulaması yok");
+                    if(i.Key=="dynamicCarbon"&&!s.Mushroom)pane.Group("Deneysel karbon ve fotosentez");
+                    if(i.Key=="reservoirEnabled"&&!s.Mushroom)pane.Group("Deneysel element bilançosu");
+                    if(i.Key=="dynamicCarbon"||i.Key=="reservoirEnabled"){
+                        if(!s.Mushroom)pane.Choice(i.Name,new[]{Pair("0","Kapalı · önceki yöntem"),Pair("1","Açık · deneysel")},settings[i.Key]==1?"1":"0",x=>settings[i.Key]=x=="1"?1:0);
+                        continue;
+                    }
                     if(i.Key=="measuredFae"){
                         if(s.Mushroom)pane.Choice("Taze hava hesabı",new[]{Pair("0","Fan programı ve sızıntı"),Pair("1","Ölçülen toplam hava değişimi")},settings[i.Key]==1?"1":"0",x=>settings[i.Key]=x=="1"?1:0);
                         continue;

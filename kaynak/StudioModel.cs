@@ -74,7 +74,7 @@ namespace HidroLab {
         public static List<Device> Defaults(){return Catalog.View<List<Device>>("devices");}
     }
     public sealed class StudioCase {
-        public const int CurrentFormat=9;
+        public const int CurrentFormat=10;
         public int Format=CurrentFormat,Month=1,ModelRevision=8;
         public bool LightYield=false,SampleThreshold=true;
         public Dictionary<string,Dictionary<string,double>> LightByPlant=new Dictionary<string,Dictionary<string,double>>();
@@ -152,6 +152,7 @@ namespace HidroLab {
             if(keys.ContainsKey("Format")){
                 foreach(var k in new[]{"Month","Mushroom","Plant","Fungus","House","Devices"})if(!keys.ContainsKey(k))throw new InvalidDataException("Eksik sera bölümü: "+k);
                 s=js.Deserialize<StudioCase>(json);
+                if(s.Format>CurrentFormat||s.Format<3)throw new InvalidDataException("Senaryo biçimi bu sürüm tarafından desteklenmiyor.");
                 if(s.Format==3){s.Format=4;s.Harvest=new HarvestPlan();}
                 else if(!keys.ContainsKey("Harvest"))throw new InvalidDataException("Hasat planı eksik.");
                 if(s.Format>=5&&(!keys.ContainsKey("Bio")||!keys.ContainsKey("ModelRevision")))throw new InvalidDataException("Biyofizik model ayarları eksik.");
@@ -181,14 +182,17 @@ namespace HidroLab {
                         foreach(var key in new[]{"structure","cover","delivery","nftChannel"})
                             if(!s.Finance.Rates.ContainsKey(key))s.Finance.Rates.Add(key,Catalog.Number("finance."+key));
                     }
+                    s.Format=9;
+                }
+                if(s.Format==9){
+                    // Only migration adds the new fields. A damaged v10 scenario must fail validation.
+                    if(s.Finance!=null&&s.Finance.Rates!=null)foreach(var key in new[]{"inflation","energyGrowth","productGrowth","co2Price"})
+                        if(!s.Finance.Rates.ContainsKey(key))s.Finance.Rates.Add(key,Catalog.Number("finance."+key));
+                    if(s.Bio!=null)foreach(var input in Catalog.Inputs("bioInput"))if(!s.Bio.ContainsKey(input.Key))s.Bio.Add(input.Key,input.Default);
                     s.Format=CurrentFormat;
                 }
             }else if(keys.ContainsKey("PlantVals"))s=ImportAttached(keys,js);
             else {s=new StudioCase();s.Plant=Model.Load(path);}
-            // Older scenarios predate annual price-growth assumptions. Preserve their zero-growth behavior.
-            if(s.Finance!=null&&s.Finance.Rates!=null)foreach(var key in new[]{"inflation","energyGrowth","productGrowth","co2Price"})
-                if(!s.Finance.Rates.ContainsKey(key))s.Finance.Rates.Add(key,Catalog.Number("finance."+key));
-            if(s.Bio!=null)foreach(var input in Catalog.Inputs("bioInput"))if(!s.Bio.ContainsKey(input.Key))s.Bio.Add(input.Key,input.Default);
             s.Check();return s;
         }
         void UseLegacyStockSetting(){
