@@ -95,3 +95,8 @@ Tasarım araması en/boy, raf sırası/katı, lamba gücü ve ısıtma/soğutma 
 ## Model 7 uyumluluğu
 
 Eski senaryolar kayıtlı hesap yöntemiyle açılır. Model 7 temsilî hava, basitleştirilmiş terleme, takvim gününe dayanan hasat ve uygunlukla ölçeklenen verim kullanır. **Biyofizik → Sürüm kıyası** iki motoru aynı girdilerle çalıştırır. Elektrik, ürün ve hasat farkları gerekçeleriyle listelenir. Güncel matematiksel tutarlılık kontrolleri ve bağımsız pilotun durumu çalıştırılan sürümün **İnceleme → Model kartı** ekranındadır.
+
+
+### Çok yıllı finans risk revizyonu (geliştirme dalı)
+
+Deterministik ana senaryo normal işletme yılını tekrarlar. Monte Carlo riskinde her proje yılı ayrı 7 günlük hava blokları ve aylık fiyat/talep çekimleri kullanır. Hasat eşiği proje koşusu boyunca sabit tutulur; her işletme yılı başlangıcında parti ve iç iklim yeniden başlatılır (yıllar arası devreden parti modeli değildir). Yıllık satış fiyatı, elektrik fiyatı ve diğer işletme giderleri artışları bağımsız kullanıcı girdileridir; varsayılan sıfırdır. İskonto ve kredi oranlarını fiyat artışları ile tutarlı nominal/reel temelde seçin. Yenileme yatırımı genel fiyat artışı ile ölçeklenir. Gübre maliyeti yalnız terleme ve açık besin çözeltisi buharlaşmasından kaynaklanan telafi suyu üzerinden tahmin edilir; sisleme ve mantar blok suyu ayrı tutulur. İyon bazlı besin bilançosu değildir.

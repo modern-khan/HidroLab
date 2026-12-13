@@ -17159,6 +17159,36 @@
       "name": "Sera nakliyesi",
       "step": 0.01
     },
+    "finance.inflation": {
+      "value": 0,
+      "unit": "%/yıl",
+      "range": [-50, 200],
+      "source": "c.plan",
+      "year": 2026,
+      "uncertainty": null,
+      "name": "Diğer giderlerin yıllık artışı",
+      "step": 0.1
+    },
+    "finance.energyGrowth": {
+      "value": 0,
+      "unit": "%/yıl",
+      "range": [-50, 200],
+      "source": "c.plan",
+      "year": 2026,
+      "uncertainty": null,
+      "name": "Elektrik fiyatının yıllık artışı",
+      "step": 0.1
+    },
+    "finance.productGrowth": {
+      "value": 0,
+      "unit": "%/yıl",
+      "range": [-50, 200],
+      "source": "c.plan",
+      "year": 2026,
+      "uncertainty": null,
+      "name": "Satış fiyatının yıllık artışı",
+      "step": 0.1
+    },
     "finance.nftChannel": {
       "value": 315,
       "unit": "TL/m",
@@ -17617,6 +17647,9 @@
       "maintenance",
       "other",
       "horizon",
+      "inflation",
+      "energyGrowth",
+      "productGrowth",
       "life",
       "discount",
       "loan",

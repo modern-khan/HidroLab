@@ -63,7 +63,7 @@ namespace HidroLab {
             financeTotals.Rows.Add("Başlangıç yatırımı",Amt(inv.Total)+" TL");
             foreach(var line in inv.Lines)financeTotals.Rows.Add(line.Name,Amt(line.Amount)+" TL",CostBasis(line));
             if(f==null){financeInfo.Text="Sera ve ekipman metrajına göre yatırım. İşletme giderleri ve nakit akışı için Model 8 seçin.";return;}
-            financeInfo.Text=energy.BioYear.Harvest.YieldMissing?energy.BioYear.Harvest.MissingReason+(q==null?" Satış fiyatı da gerekli.":""):q==null?"Gelir ve faaliyet nakdini hesaplamak için bu ürünün satış fiyatını girin.":(q.Source=="c.hal"?"12 Kasım 2026 Ankara hal bülteni":"Kullanıcı satış fiyatı")+" · "+Amt(q.Low)+"–"+Amt(q.High)+" TL/"+q.Unit+" · "+s.Finance.Rates["horizon"]+" yıllık sabit satın alma gücüyle hesap";
+            financeInfo.Text=energy.BioYear.Harvest.YieldMissing?energy.BioYear.Harvest.MissingReason+(q==null?" Satış fiyatı da gerekli.":""):q==null?"Gelir ve faaliyet nakdini hesaplamak için bu ürünün satış fiyatını girin.":(q.Source=="c.hal"?"12 Kasım 2026 Ankara hal bülteni":"Kullanıcı satış fiyatı")+" · "+Amt(q.Low)+"–"+Amt(q.High)+" TL/"+q.Unit+" · "+s.Finance.Rates["horizon"]+" yıllık nakit akışı · fiyat artışları ve iskonto aynı nominal/ reel temelde olmalı";
             Action<string,double> money=(label,n)=>financeTotals.Rows.Add(label,Amt(n)+" TL");
             money("Başlangıç kredisi",f.Loan);money("Başlangıç özkaynağı",inv.Total-f.Loan);
             var ms=f.Months;money("Yıl · elektrik",ms.Sum(m=>m.Power));money("Yıl · su",ms.Sum(m=>m.Water));money("Yıl · gübre",ms.Sum(m=>m.Fertilizer));
@@ -83,12 +83,12 @@ namespace HidroLab {
         }
         void AppendFinanceReport(System.Text.StringBuilder report){
             var f=FinanceResult.Calculate(s,energy.BioYear);
-            report.Append("<h2>Ekonomi</h2><p>Sabit satın alma gücüyle ").Append(s.Finance.Rates["horizon"]).Append(" yıl · başlangıç yatırımı ").Append(Amt(f.Investment.Total)).Append(" TL.");
+            report.Append("<h2>Ekonomi</h2><p>Fiyat artışları ve iskonto varsayımlarıyla ").Append(s.Finance.Rates["horizon"]).Append(" yıl · başlangıç yatırımı ").Append(Amt(f.Investment.Total)).Append(" TL.");
             report.Append(" İlk yıl işletme gideri ").Append(Amt(f.Months.Sum(x=>x.Operating))).Append(" TL.");
             if(f.HasPrice)report.Append(" İlk yıl satış geliri ").Append(Amt(f.Months.Sum(x=>x.Revenue))).Append(" TL · finansman öncesi faaliyet nakdi ").Append(Amt(f.OperatingProfit)).Append(" TL · özkaynak NPV ").Append(Amt(f.Npv)).Append(" TL.");
             else report.Append(" Gelir hesabı için geçerli ürün miktarı ve satış fiyatı gerekir.");
             report.Append("</p>");
-            if(latestFinanceRisk!=null)report.Append("<p>").Append(latestFinanceRisk.Years).Append(" sentetik yılda, tohum ").Append(financeSeed)
+            if(latestFinanceRisk!=null)report.Append("<p>").Append(latestFinanceRisk.Years).Append(" risk koşusunda, tohum ").Append(financeSeed)
                 .Append(" · pozitif NPV olasılığı %").Append(Amt(latestFinanceRisk.Probability)).Append(" · NPV P10 / medyan / P90 (TL) ")
                 .Append(string.Join(" / ",latestFinanceRisk.Npv.Select(Amt))).Append("</p>");
         }
@@ -133,15 +133,15 @@ namespace HidroLab {
             if(s.ModelRevision!=8){ShowBioSettings();return;}
             using(var d=HarvestDialog(design?"Tasarım araması · Pareto cephesi":"Kârlılık ve nakit akışı riski")){
                 d.Size=new Size(980,615);var t=Style.Table(1,4);Style.Row(t,44);Style.Row(t,design?43:1);Style.Row(t,-1);Style.Row(t,54);d.Controls.Add(t);
-                var n=CountBox("Örnek yıl",5,design?100:500,design?10:50);var seed=CountBox("Tohum",0,999999,42);var run=Small("Hesapla",104);var stop=Small("Durdur",87);stop.Enabled=false;
-                var apply=Small("Seçili tasarımı uygula",176);apply.Enabled=false;var bar=Bar();bar.Controls.Add(InlineCaption("Örnek yıl"));bar.Controls.Add(n);bar.Controls.Add(InlineCaption("Tohum"));bar.Controls.Add(seed);bar.Controls.Add(run);bar.Controls.Add(stop);if(design)bar.Controls.Add(apply);t.Controls.Add(bar,0,0);
+                var n=CountBox("Risk koşusu",5,design?100:500,design?10:50);var seed=CountBox("Tohum",0,999999,42);var run=Small("Hesapla",104);var stop=Small("Durdur",87);stop.Enabled=false;
+                var apply=Small("Seçili tasarımı uygula",176);apply.Enabled=false;var bar=Bar();bar.Controls.Add(InlineCaption("Risk koşusu"));bar.Controls.Add(n);bar.Controls.Add(InlineCaption("Tohum"));bar.Controls.Add(seed);bar.Controls.Add(run);bar.Controls.Add(stop);if(design)bar.Controls.Add(apply);t.Controls.Add(bar,0,0);
                 var bounds=new DesignBounds();var sizes=Bar();sizes.AutoScroll=true;bar.AutoScroll=true;if(design){
                     Action<string,int,int,int,Action<int>> input=(label,min,max,val,change)=>{sizes.Controls.Add(InlineCaption(label));var box=CountBox(label,min,max,val);box.Width=53;box.ValueChanged+=(o,e)=>change((int)box.Value);sizes.Controls.Add(box);};
                     input("En %",25,200,115,v=>bounds.WidthFactor=v/100.0);input("Boy %",25,200,125,v=>bounds.LengthFactor=v/100.0);input("Ek sıra",-10,10,1,v=>bounds.ExtraRows=v);
                     input("Ek kat",-5,5,1,v=>bounds.ExtraTiers=v);input("Işık %",10,250,120,v=>bounds.LampFactor=v/100.0);input("İklim gücü %",10,250,125,v=>bounds.HvacFactor=v/100.0);t.Controls.Add(sizes,0,1);
                 }
                 var grid=design?Grid("Durum","Taban m²","Raf × kat","Işık kW","Isı / soğ. kW","Yatırım TL","P10 NPV","Medyan NPV","NPV ≤ 0 %","Medyan kg"):Grid("Ölçüt","P10","Medyan","P90");
-                t.Controls.Add(grid,0,2);var info=Style.Label(design?"Mevcut tasarım ve değiştirilen dört grubun 16 bileşimi taranır. Aynı armatür verimi ve dağılımıyla optik ölçüm güce orantılı ölçeklenir.":"Her örnekte hava ve hasat eşiği ile aylık fiyat ve talep birlikte uygulanır. Kârlılık ölçütü özkaynak NPV > 0’dır.",13);t.Controls.Add(info,0,3);
+                t.Controls.Add(grid,0,2);var info=Style.Label(design?"Mevcut tasarım ve değiştirilen dört grubun 16 bileşimi taranır. Aynı armatür verimi ve dağılımıyla optik ölçüm güce orantılı ölçeklenir.":"Her örnekte her işletme yılı için ayrı hava ve aylık fiyat/talep çekilir; hasat eşiği proje boyunca sabittir. Kârlılık ölçütü özkaynak NPV > 0’dır.",13);t.Controls.Add(info,0,3);
                 List<DesignOption> options=null;CancellationTokenSource active=null;
                 run.Click+=async(o,e)=>{
                     if(active!=null)return;var cts=new CancellationTokenSource();active=cts;var token=cts.Token;var snapshot=s.Snapshot();int count=(int)n.Value,k=(int)seed.Value;
@@ -150,7 +150,7 @@ namespace HidroLab {
                     try{if(design){
                         var rows=await Task.Run(()=>DesignSearch.Run(snapshot,bounds,count,k,token,((IProgress<int>)progress).Report),token);if(d.IsDisposed)return;
                         options=rows;foreach(var x in rows)grid.Rows.Add(x.Pareto?"Pareto":"Baskılanan",Amt(x.Floor),x.Racks+" × "+x.Tiers,Amt(x.Lamp/1000),Amt(x.Scenario.House["heat"])+" / "+Amt(x.Scenario.House["cool"]),Amt(x.Capital),Amt(x.Npv10),Amt(x.Npv50),Amt(x.Loss),Amt(x.AnnualKg));
-                        apply.Enabled=rows.Count>0;info.Text=rows.Count(x=>x.Pareto)+" Pareto seçeneği · düşük yatırım, yüksek P10 ve medyan NPV · "+count+" ortak örnek yıl";
+                        apply.Enabled=rows.Count>0;info.Text=rows.Count(x=>x.Pareto)+" Pareto seçeneği · düşük yatırım, yüksek P10 ve medyan NPV · "+count+" ortak risk koşusu";
                     }else{
                         var r=await Task.Run(()=>FinanceRisk.Calculate(snapshot,count,k,token,((IProgress<int>)progress).Report),token);if(d.IsDisposed)return;
                         Action<string,double[]> row=(label,v)=>{grid.Rows.Add(label,v==null?"—":Amt(v[0]),v==null?"—":Amt(v[1]),v==null?"—":Amt(v[2]));};

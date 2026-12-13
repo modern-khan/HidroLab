@@ -121,6 +121,15 @@ static class DecisionChecks {
         var credit=FinanceResult.Calculate(s,y);ok("Sıfır faiz ve kısa ufukta borcun kapanışı, özkaynak NPV",Close(credit.Months.Sum(m=>m.Debt),credit.Loan,.001)&&Close(credit.Npv,credit.OperatingProfit-credit.Investment.Total,.001));
         p["horizon"]=2;p["life"]=1;var renewal=FinanceResult.Calculate(s,y);
         ok("İki yıllık aylık defter, yenileme ve NPV uzlaşır",renewal.Projection.Length==24&&renewal.Months[11].Renewal==renewal.Investment.Total&&renewal.Projection[23].Renewal==0&&Close(renewal.Npv,renewal.Projection.Sum(m=>m.Net)-(renewal.Investment.Total-renewal.Loan),.001));
+        p["inflation"]=10;p["energyGrowth"]=20;p["productGrowth"]=30;
+        var growing=FinanceResult.Calculate(s,y);
+        ok("Yıllık fiyat artışları ikinci yıl gider ve gelirine ayrı uygulanır",
+            Close(growing.Projection[12].Power,1.2*growing.Months[0].Power)&&Close(growing.Projection[12].Revenue,1.3*growing.Months[0].Revenue)&&Close(growing.Projection[12].Labour,1.1*growing.Months[0].Labour));
+        int calls=0;var second=FinanceResult.Calculate(s,y,null,i=>{calls++;return y;});
+        ok("Projeksiyon sonraki yıllar için ayrı işletme yılı ister",calls==1&&Close(second.Npv,growing.Npv));
+        double expectedDose=y.Days.Where(d=>d.Operating).Sum(d=>d.Transpired+Math.Max(0,d.Evaporated-d.SubEvaporated))*p["dose"]/1000*p["fert"];
+        ok("Sisleme suyuna gübre yazılmaz",Close(f.Months.Sum(m=>m.Fertilizer),expectedDose,.001));
+        p["inflation"]=p["energyGrowth"]=p["productGrowth"]=0;
         p["demand"]=0;var empty=FinanceResult.Calculate(s,y);ok("Sıfır talepte satış sıfır, geri ödeme ve başa baş tanımsız",empty.Months.Sum(m=>m.Revenue)==0&&double.IsNaN(empty.Payback)&&double.IsNaN(empty.BreakEven));
         var fungus=Case();fungus.Mushroom=true;var fy=Year(fungus);var fm=FinanceResult.Calculate(fungus,fy);ok("Fiyatı bulunmayan türde kâr bastırılır, blok gideri hesaplanır",!fm.HasPrice&&double.IsNaN(fm.Npv)&&fm.Months.Sum(m=>m.Substrate)>0&&fm.Months.Sum(m=>m.Seed)==0);
         var baseCase=Case();var risk=FinanceRisk.Calculate(baseCase,5,14,Token);var repeat=FinanceRisk.Calculate(baseCase,5,14,Token);
