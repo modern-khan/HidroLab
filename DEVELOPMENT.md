@@ -59,3 +59,7 @@ pilot/olcum.csv ile pilot/tesis.sera birlikte mevcutsa test bunları kendiliğin
 ## Lisans ve dağıtım
 
 HidroLab özgün yazılımı AGPL-3.0-only lisanslıdır. `LICENSE` ve `NOTICE.txt` dağıtımlarda korunur. Yayımlanmış eski ZIP dosyaları değiştirilmez; eski sürümlerin özgün yazılımına uygulanan lisans için güncel kök `NOTICE.txt` belgesine bakın. Dağıtımdan önce üçüncü taraf materyallerin kullanım koşullarını kontrol edin. Yerel değiştirilmiş derlemeler dağıtılırsa karşılık gelen değiştirilmiş kaynak ayrıca sunulmalıdır.
+
+## Güvenlik denetimi
+
+`python ci/audit-history.py` tüm yerel ref'lerden ulaşılabilen Git nesnelerini tarar. Tam klon ve güncel dal/etiketler gerekir. İş akışı aynı kontrolü GitHub Actions üzerinde çalıştırır. Bulgular yalnız kural, nesne kimliği ve satır numarasıyla raporlanır; sır değeri yazılmaz. Eşleşme halinde otomatik geçmiş silme veya yeniden yazma yapılmaz.

@@ -8,6 +8,8 @@ HidroLab özgün yazılımı **GNU Affero General Public License v3.0 only (AGPL
 
 Bu lisans, daha önce yayımlanmış 8.5.3.3 ve 8.6.3.4 RC1 sürümlerindeki özgün yazılımı da kapsar. Üçüncü taraf veri ve materyallerinin kendi hakları ve kullanım koşulları saklıdır. Yazılım garanti olmaksızın sunulur; bağımsız saha doğrulaması tamamlanmamıştır.
 
+[Ticari kullanım ve beta politikası](LICENSING.md) · [Güvenlik bildirimi](SECURITY.md) · [Geri bildirim](https://github.com/modern-khan/HidroLab/issues/new/choose)
+
 ## Windows sürümünü indirme
 
 **Herkese açık beta:** [8.6.3.4 RC1 — Windows ZIP ve sürüm notları](https://github.com/modern-khan/HidroLab/releases/tag/v8.6.3.4-rc.1). Kararlı sürüm aşağıdaki bağlantıdan edinilebilir.
@@ -17,6 +19,15 @@ Bu lisans, daha önce yayımlanmış 8.5.3.3 ve 8.6.3.4 RC1 sürümlerindeki öz
 3. ZIP dosyasına sağ tıklayıp **Tümünü Ayıkla** seçeneğini kullanın. Açılan klasörde **HidroLab.exe** dosyasını çalıştırın.
 
 Uygulama Windows Forms ve .NET Framework kullanır. Katalog, iklim arşivi ve çizimler uygulamanın içinde gelir. Sürümle birlikte gelen **Model-karti.txt**, indirilen programın test sonuçlarını ve saha doğrulamasının durumunu gösterir. İndirmenin bütünlüğünü kontrol etmek için ZIP'in SHA-256 değerini aynı sürümdeki `.sha256` dosyasıyla karşılaştırabilirsiniz.
+
+## 8.6.3.4 RC1 beta yenilikleri
+
+- Çok yıllı Monte Carlo finansal risk ve fiyat artışları.
+- Latin hiperküp ve NSGA-II tipi tasarım araması; asgari üretim kısıtı.
+- Deneysel çok bölgeli iklim, dinamik karbon ve altı elementli besin tankı.
+- .NET 10 çekirdek ve masaüstü geçiş altyapısı.
+
+[Beta yöntemleri](https://github.com/modern-khan/HidroLab/blob/v8.6.3.4-rc.1/METHODS.md) · [Beta notları](https://github.com/modern-khan/HidroLab/blob/v8.6.3.4-rc.1/PRE-RELEASE.md). Eski senaryoları yedekleyin: yeni biçim 10 dosyaları eski sürümde açılmaz.
 
 ## 8.5 sürümünde neler değişti?
 

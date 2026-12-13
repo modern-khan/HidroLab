@@ -6,3 +6,16 @@ pilot/
 *.hidro
 Hasat-plani.png
 Inceleme.txt
+
+# Local credentials, key material and private measurement exports
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.pfx
+*.p12
+*.kdbx
+credentials.json
+secrets.json
+*.local.json
