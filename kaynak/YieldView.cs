@@ -32,13 +32,17 @@ namespace HidroLab {
         }
         void ShowLightYield(){
             if(s.Mushroom||s.ModelRevision!=8){MessageBox.Show(this,"Işık yakalama hesabı için Model 8 ve bir bitki seçin.");return;}
-            using(var d=HarvestDialog("Sade verim ve ışık yakalama")){
+            bool carbon=s.Bio["dynamicCarbon"]==1;
+            using(var d=HarvestDialog("Verim yöntemlerini karşılaştır")){
                 d.Size=new Size(790,610);var t=Style.Table(1,5);Style.Row(t,55);Style.Row(t,208);Style.Row(t,46);Style.Row(t,-1);Style.Row(t,44);d.Controls.Add(t);
-                var note=Style.Label("Yakalanan ışık = yaprağa ulaşan fotonlar × (1 − exp(−k × LAI)). Erken ve geç LUE marul deneyinden gelir. Yenilebilir ve kuru madde paylarını ürününüze göre düzenleyin.",13);t.Controls.Add(note,0,0);
+                var note=Style.Label(carbon?"Dinamik karbon açık. Net karbon iki yöntemde de üretimi sınırlar. Erken ve geç LUE katsayıları devre dışıdır. Yenilebilir pay ve kuru madde oranı iki yöntem için de geçerlidir.":"Yakalanan ışık = yaprağa ulaşan fotonlar × (1 − exp(−k × LAI)). Erken ve geç LUE marul deneyinden gelir. Yenilebilir ve kuru madde paylarını ürününüze göre düzenleyin.",13);t.Controls.Add(note,0,0);
                 var host=new Panel{Dock=DockStyle.Fill};t.Controls.Add(host,0,1);var pane=new InputPane(host);var values=new System.Collections.Generic.Dictionary<string,double>(s.LightParameters());
-                var grid=Grid("Aynı koşullarda","Sade tepki modeli","Işık yakalama (LUE)");t.Controls.Add(grid,0,3);
-                foreach(var input in Catalog.Inputs("lightYield"))pane.Number(input,values[input.Key],x=>{values[input.Key]=x;grid.Rows.Clear();});
-                var settings=Bar();var use=new CheckBox{Text="Bu senaryoda ışık yakalamayı kullan",Checked=s.LightYield,AutoSize=true};var sample=new CheckBox{Text="Riskte hasat eşiğini örnekle",Checked=s.SampleThreshold,AutoSize=true};settings.Controls.Add(use);settings.Controls.Add(sample);t.Controls.Add(settings,0,2);
+                var grid=Grid("Aynı koşullarda",s.YieldMethodName(false),s.YieldMethodName(true));t.Controls.Add(grid,0,3);
+                foreach(var input in Catalog.Inputs("lightYield")){
+                    var number=pane.Number(input,values[input.Key],x=>{values[input.Key]=x;grid.Rows.Clear();});
+                    if(carbon&&(input.Key=="early"||input.Key=="late"))number.Enabled=false;
+                }
+                var settings=Bar();var use=new CheckBox{Text=carbon?"Net karbon eşdeğerini kullan":"Bu senaryoda ışık yakalamayı kullan",Checked=s.LightYield,AutoSize=true};var sample=new CheckBox{Text="Riskte hasat eşiğini örnekle",Checked=s.SampleThreshold,AutoSize=true};settings.Controls.Add(use);settings.Controls.Add(sample);t.Controls.Add(settings,0,2);
                 Action compare=()=>{var test=s.Snapshot();test.LightByPlant[test.Plant.Plant]=values;test.LightYield=false;var a=LayoutResult.Solve(test);var simple=BioYear.Calculate(test,a,null,false);
                     test.LightYield=true;var light=BioYear.Calculate(test,a,null,false);grid.Rows.Clear();
                     grid.Rows.Add("Sezon ürünü (kg)",simple.Harvest.YieldText(simple.Harvest.Season.Low,simple.Harvest.Season.High),light.Harvest.YieldText(light.Harvest.Season.Low,light.Harvest.Season.High));

@@ -77,6 +77,12 @@ namespace HidroLab {
         public const int CurrentFormat=10;
         public int Format=CurrentFormat,Month=1,ModelRevision=8;
         public bool LightYield=false,SampleThreshold=true;
+        internal string YieldMethodName(bool useLight){
+            if(Mushroom)return "Mantar biyolojik etkinlik modeli";
+            if(ModelRevision==8&&Bio["dynamicCarbon"]==1)
+                return useLight?"Net karbon eşdeğeri":"Sade tepki · net karbon sınırı";
+            return useLight?"Işık yakalama ve LUE":"Sade çevresel tepki";
+        }
         public Dictionary<string,Dictionary<string,double>> LightByPlant=new Dictionary<string,Dictionary<string,double>>();
         public Dictionary<string,double> LightParameters(){
             Dictionary<string,double> values;if(LightByPlant.TryGetValue(Plant.Plant,out values))return values;

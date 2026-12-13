@@ -132,6 +132,8 @@ static class FoundationChecks {
         text.AppendLine("8.3 raf kapasitesi · Önceki 10 kg varsayımı değişen rafları çoğu senaryoda boş bırakıyordu. Parti kuru kütlesi dolu kap sayısından hesaplanır. Sabit substrat stoku için ayrı seçim vardır.");
         text.AppendLine("8.4 yatırım ve mantar BE · Çatı yüksekliği ve gerçek NFT uzunluğu maliyeti etkilediği için örtü alanı ile kanallar ayrı fiyatlanır. Tür değişiminde eksik kalan BE için deney reçetesi yüklenir. Özel reçete ile tartım kaydı ayrı tutulur.");
         text.AppendLine("8.5 sonuçların yorumu · Ayar ve simülasyon puanları farklı dönemleri anlattığı için ayrı gösterilir. Yerleşim özeti raf başına katı gösterir. İlk yıl faaliyet nakdi işletme giderleri düşülerek sunulur. Verim ve iklim denklemleri korunmuştur.");
+        text.AppendLine("8.6 üretim · Satılabilir hasat, kayıplardan sonra gram hassasiyetinde ürün veren turları sayar. Tank açıkken mineral uyumu güncel derişimlerle hesaplanır. Dinamik karbon açıkken net karbon kazanımı iki verim yöntemini de sınırlar.");
+        text.AppendLine("8.6 karar · Proje süresi değişince aynı tohumla ilk yıl örnekleri korunur. Medyan ürünü sıfır veya seçilen alt sınırın altında olan tasarımlar önerilmez. Bu kontroller sentetik senaryolara dayanır.");
         text.AppendLine("İklim riski · gözlenen hava blokları sıcaklık ve bulutluluğun birlikte değişimini korur. 8.1'de günlük ışınım ve belgelenmiş hasat eşikleri de örneklenir.");
         text.AppendLine("Doğrulama · aynı girişlerde sürüm farkı, tek-girdi duyarlılığı ve bağımsız ölçüm ayrı okunur.");
         foreach(string line in Rows)text.AppendLine(line);

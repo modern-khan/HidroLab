@@ -136,9 +136,9 @@ namespace HidroLab {
             m.Labour*=general;m.Maintenance*=general;m.Other*=general;
         }
         // futureYear supplies a distinct operating year per projection year; baseline is a repeated normal year.
-        public static FinanceResult Calculate(StudioCase s,BioYear year,Random marketRandom=null,Func<int,BioYear> futureYear=null){
+        public static FinanceResult Calculate(StudioCase s,BioYear year,Random marketRandom=null,Func<int,BioYear> futureYear=null,Func<int,Random> marketForYear=null){
             var p=s.Finance.Rates;var inv=Investment.For(s,LayoutResult.Solve(s));var start=year.Harvest.Start;
-            var months=OperatingMonths(s,year,marketRandom);var operating=months;
+            var months=OperatingMonths(s,year,marketForYear==null?marketRandom:marketForYear(0));var operating=months;
             double debt=inv.Total*p["loan"]/100,opening=inv.Total-debt;
             var result=new FinanceResult{Investment=inv,Months=months,HasPrice=s.Finance.Quote(s)!=null&&!year.Harvest.YieldMissing,Loan=debt};
             result.AnnualOutput=months.Sum(m=>m.Kg);
@@ -156,7 +156,7 @@ namespace HidroLab {
                 if(i>12&&(i-1)%12==0&&futureYear!=null){
                     var next=futureYear(yearIndex);
                     if(next.Harvest.YieldMissing)throw new InvalidDataException(next.Harvest.MissingReason);
-                    operating=OperatingMonths(s,next,marketRandom);
+                    operating=OperatingMonths(s,next,marketForYear==null?marketRandom:marketForYear(yearIndex));
                 }
                 var m=i<=12?months[i-1]:operating[(i-1)%12].Repeat(start.AddMonths(i-1));
                 Escalate(m,p,yearIndex);result.Projection[i-1]=m;
@@ -180,24 +180,35 @@ namespace HidroLab {
         }
     }
     public sealed class FinanceRisk {
+        // Independent, reproducible substreams indexed by trial, operating year and process.
+        // Reserving 64 year slots covers the full 1–40 year catalog range.
+        static Random Stream(int seed,int sample,int year,int process){
+            unchecked{
+                uint x=(uint)seed+0x9e3779b9u*(uint)(1+(sample*64+year)*3+process);
+                x=(x^(x>>16))*0x85ebca6bu;
+                x=(x^(x>>13))*0xc2b2ae35u;
+                return new Random((int)((x^(x>>16))&0x7fffffffu));
+            }
+        }
         public double[] Npv,Irr,Payback,BreakEven,YearKg,AnnualCash,AnnualElectric,AnnualWater;public double[][] Monthly;
         public double Probability,PaybackProbability;public int Years,IrrCount,PaybackCount;
         public static FinanceRisk Calculate(StudioCase s,int count,int seed,CancellationToken token,Action<int> progress=null){
             if(s.ModelRevision!=8||s.Finance.Quote(s)==null)throw new InvalidDataException("Ekonomik risk için Model 8 ve ürüne ait satış fiyatı gerekir.");
             if(count<2||count>500)throw new ArgumentOutOfRangeException("count");
             var a=LayoutResult.Solve(s);var w=WeatherHistory.For(s.City);var start=s.Harvest.Start();
-            var weather=new Random(seed);var biology=new Random(seed^1207953);var prices=new Random(seed^903827);
             var rows=new List<FinanceResult>();
             for(int i=0;i<count;i++){
                 token.ThrowIfCancellationRequested();double threshold;
-                var trial=HarvestCalibration.Draw(s,biology,out threshold);
-                var y=BioYear.Calculate(trial,a,w.Bootstrap(start,(start.AddYears(1)-start).Days,weather),false,token);
-                var f=FinanceResult.Calculate(trial,y,prices,yearIndex=>{
+                int sample=i;
+                var trial=HarvestCalibration.Draw(s,Stream(seed,sample,0,0),out threshold);
+                var y=BioYear.Calculate(trial,a,w.Bootstrap(start,(start.AddYears(1)-start).Days,Stream(seed,sample,0,1)),false,token);
+                var f=FinanceResult.Calculate(trial,y,null,yearIndex=>{
                     token.ThrowIfCancellationRequested();
                     var next=trial.Snapshot();var date=start.AddYears(yearIndex);
                     next.Harvest.StartDate=date.ToString("yyyy-MM-dd",System.Globalization.CultureInfo.InvariantCulture);
-                    return BioYear.Calculate(next,a,w.Bootstrap(date,(date.AddYears(1)-date).Days,weather),false,token);
-                });if(!f.HasPrice)throw new InvalidDataException(y.Harvest.YieldMissing?y.Harvest.MissingReason:"Ekonomik risk için satış fiyatı girin.");
+                    return BioYear.Calculate(next,a,w.Bootstrap(date,(date.AddYears(1)-date).Days,Stream(seed,sample,yearIndex,1)),false,token);
+                },yearIndex=>Stream(seed,sample,yearIndex,2));
+                if(!f.HasPrice)throw new InvalidDataException(y.Harvest.YieldMissing?y.Harvest.MissingReason:"Ekonomik risk için satış fiyatı girin.");
                 rows.Add(f);if(progress!=null)progress(i+1);
             }
             Func<IEnumerable<double>,double[]> band=xs=>{var arr=xs.Where(x=>!double.IsNaN(x)&&!double.IsInfinity(x)).ToArray();return arr.Length==0?null:ClimateRisk.Percentiles(arr);};

@@ -157,6 +157,13 @@ static class DecisionChecks {
         var fungus=Case();fungus.Mushroom=true;var fy=Year(fungus);var fm=FinanceResult.Calculate(fungus,fy);ok("Fiyatı bulunmayan türde kâr bastırılır, blok gideri hesaplanır",!fm.HasPrice&&double.IsNaN(fm.Npv)&&fm.Months.Sum(m=>m.Substrate)>0&&fm.Months.Sum(m=>m.Seed)==0);
         var baseCase=Case();var risk=FinanceRisk.Calculate(baseCase,5,14,Token);var repeat=FinanceRisk.Calculate(baseCase,5,14,Token);
         ok("Pazar ve hava birlikte örneklenir; aylık ve finansal yüzdelikler tekrar üretilebilir",risk.Npv.SequenceEqual(repeat.Npv)&&risk.Npv[0]<risk.Npv[2]&&risk.Monthly.Length==12*baseCase.Finance.Rates["horizon"]&&risk.Probability>=0&&risk.Probability<=100);
+        var horizon=Case();horizon.Finance.Rates["horizon"]=1;horizon.Finance.Rates["loan"]=0;
+        var oneYear=FinanceRisk.Calculate(horizon,8,42,Token);horizon.Finance.Rates["horizon"]=3;
+        var threeYears=FinanceRisk.Calculate(horizon,8,42,Token);
+        ok("Analiz süresi değişse de ilk yıl hava ve pazar örnekleri aynı kalır",
+            oneYear.YearKg.SequenceEqual(threeYears.YearKg)&&oneYear.AnnualElectric.SequenceEqual(threeYears.AnnualElectric)&&
+            oneYear.AnnualWater.SequenceEqual(threeYears.AnnualWater)&&Enumerable.Range(0,12).All(i=>oneYear.Monthly[i].SequenceEqual(threeYears.Monthly[i]))&&
+            !threeYears.Monthly[0].SequenceEqual(threeYears.Monthly[12]));
         var profitable=Case();profitable.Finance.Quotes["lettuce"]=new MarketQuote{Low=5000,High=5000,Unit="kg",UnitKg=1};var positive=FinanceResult.Calculate(profitable,Year(profitable));
         ok("Pozitif projede sonlu yıllık IRR ve geri ödeme",positive.Npv>0&&positive.Irr>0&&positive.Payback>0);
     }
@@ -171,9 +178,17 @@ static class DecisionChecks {
         ok("Arama yinelenen fiziki tasarımı eler",opt.Count==1&&opt[0].Pareto&&opt[0].Racks==LayoutResult.Solve(a).Racks);
         var lhs=DesignSearch.LatinHypercube(8,6,42);
         ok("Latin hiperküp her değişkende sekiz ayrı tabakayı kapsar",Enumerable.Range(0,6).All(j=>lhs.Select(x=>(int)(x[j]*8)).Distinct().Count()==8));
-        var energyTrade=new List<DesignOption>{new DesignOption{Capital=10,Npv10=5,Npv50=6,AnnualElectric=20},new DesignOption{Capital=10,Npv10=5,Npv50=6,AnnualElectric=10}};
+        var energyTrade=new List<DesignOption>{new DesignOption{AnnualKg=50,Capital=10,Npv10=5,Npv50=6,AnnualElectric=20},new DesignOption{AnnualKg=50,Capital=10,Npv10=5,Npv50=6,AnnualElectric=10}};
         DesignSearch.MarkPareto(energyTrade);ok("Enerji hedefi Pareto baskınlığını etkiler",!energyTrade[0].Pareto&&energyTrade[1].Pareto);
-        var known=new List<DesignOption>{new DesignOption{Capital=10,Npv10=1,Npv50=8},new DesignOption{Capital=9,Npv10=3,Npv50=10},new DesignOption{Capital=7,Npv10=0,Npv50=6}};DesignSearch.MarkPareto(known);
+        var known=new List<DesignOption>{new DesignOption{AnnualKg=1,Capital=10,Npv10=1,Npv50=8},new DesignOption{AnnualKg=1,Capital=9,Npv10=3,Npv50=10},new DesignOption{AnnualKg=1,Capital=7,Npv10=0,Npv50=6}};DesignSearch.MarkPareto(known);
         ok("Pareto baskınlığı üç hedefte matematiksel olarak doğru",!known[0].Pareto&&known[1].Pareto&&known[2].Pareto);
+        var invalid=new DesignOption{AnnualKg=0,Capital=0,Npv10=100,Npv50=100};
+        var below=new DesignOption{AnnualKg=49.99,MinAnnualKg=50,Capital=1,Npv10=100,Npv50=100};
+        var exact=new DesignOption{AnnualKg=50,MinAnnualKg=50,Capital=5,Npv10=1,Npv50=2};
+        DesignSearch.MarkPareto(new List<DesignOption>{invalid,below,exact});
+        ok("Ürünsüz veya hedefin altındaki seçenek, uygun tasarımı bastıramaz",!invalid.Feasible&&!invalid.Pareto&&!below.Feasible&&!below.Pareto&&exact.Feasible&&exact.Pareto);
+        var shortPlan=Case();shortPlan.Harvest.YearRound=false;shortPlan.Harvest.SeasonDays=14;shortPlan.Finance.Rates["horizon"]=1;
+        var none=DesignSearch.Run(shortPlan,new DesignBounds{Population=4,Generations=1},5,42,Token);
+        ok("14 günlük marul senaryosunda hiçbir tasarım uygulamaya önerilmez",none.Count>0&&none.All(x=>!x.Pareto&&!x.Feasible&&x.AnnualKg==0));
     }
 }

@@ -1,6 +1,6 @@
 # HidroLab 8.6.3.4 RC1 — Ön sürüm
 
-**Durum:** Kontrollü kullanıcı testi için sürüm adayı; doğrulanmış endüstriyel tahmin aracı veya yatırım getirisi garantisi değildir.
+Bu sürüm adayı kontrollü kullanıcı testine yöneliktir. Sonuçlar henüz bağımsız saha ölçümleriyle doğrulanmadı.
 
 ## Yenilikler
 
@@ -10,6 +10,16 @@
 - Deneysel karbon kinetiği, VPD etkisi, CO₂ dozlama ve maliyeti.
 - Altı elementli rezervuar, su telafisi ve gübre kütlesi hesabı.
 - .NET 10 Core ve Windows Forms projeleri; klasik Windows paketi dağıtım için korunmuştur.
+
+## Düzeltilen hesaplar ve ekranlar
+
+- Satılabilir hasat sayısı, kayıp sonrasında gram hassasiyetinde ürün veren turları gösterir. Boş turlar ve %100 kayıplı ürünler bu sayıya girmez.
+- Tank açıkken uyum hesabı, bitki profilindeki mineral hedeflerini her 15 dakikada bir tanktaki derişimlerle karşılaştırır.
+- Dinamik karbon açıkken iki verim yöntemi de gece solunumunu hesaba katar. Hasat döneminin net karbon kazanımı sıfır veya altındaysa ürün miktarı sıfırdır.
+- Eksik zorunlu fiyat ve biyofizik alanlarıyla kaydedilmiş senaryolar açıklamalı hatayla durdurulur. Eski biçimlerde yalnız sonradan eklenen alanlar tamamlanır.
+- Tasarım aramasında yıllık asgari ürün miktarı seçilebilir. Ürün vermeyen veya bu sınırın altında kalan tasarımlar tabloda görülebilir, ancak Pareto önerilerine girmez.
+- HTML raporu ve karşılaştırma ekranı aynı verim yöntemini gösterir. Dinamik karbon seçildiğinde etkisiz LUE ayarları kapanır. Raporda deneysel seçenekler ve fiyatı girilmemiş CO₂ beslemesi belirtilir.
+- Aynı tohum ve örnek sayısıyla yatırım süresini değiştirirken ilk yılın iklim ve pazar koşulları korunur.
 
 ## Kurulum ve veri güvenliği
 

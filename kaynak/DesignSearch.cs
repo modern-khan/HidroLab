@@ -7,8 +7,13 @@ using System.Web.Script.Serialization;
 namespace HidroLab {
     public sealed class DesignOption {
         public StudioCase Scenario;public double Capital,Floor,Npv10,Npv50,Loss,AnnualKg,Lamp,AnnualElectric,AnnualWater;public int Racks,Tiers;public bool Pareto;
+        public double MinAnnualKg;
+        public bool HasOutput {get{return !double.IsInfinity(AnnualKg)&&Harvest.Reportable(AnnualKg);}}
+        public bool Feasible {get{return HasOutput&&AnnualKg>=MinAnnualKg;}}
+        public string Status {get{return !HasOutput?"Medyan ürün yok":!Feasible?"Hedefin altında":Pareto?"Pareto":"Baskılanan";}}
     }
     public sealed class DesignBounds {
+        public double MinAnnualKg;
         public double LengthFactor=1.25,WidthFactor=1.15,LampFactor=1.2,HvacFactor=1.25;public int ExtraRows=1,ExtraTiers=1,Population=8,Generations=2;
     }
     public static class DesignSearch {
@@ -37,6 +42,9 @@ namespace HidroLab {
         }
         static double[] Objective(DesignOption x){return new[]{x.Capital,-x.Npv10,-x.Npv50,x.Loss,x.AnnualElectric,x.AnnualWater};}
         static bool Dominates(DesignOption a,DesignOption b){
+            // The production constraint comes before the six objectives, also during selection.
+            if(a.Feasible!=b.Feasible)return a.Feasible;
+            if(!a.Feasible)return a.AnnualKg>b.AnnualKg;
             var x=Objective(a);var y=Objective(b);bool strict=false;
             for(int j=0;j<x.Length;j++){if(x[j]>y[j])return false;if(x[j]<y[j])strict=true;}
             return strict;
@@ -64,6 +72,7 @@ namespace HidroLab {
         }
         public static List<DesignOption> Run(StudioCase s,DesignBounds b,int draws,int seed,CancellationToken token,Action<int> progress=null){
             if(b.Population<4||b.Population>64||b.Generations<1||b.Generations>20)throw new ArgumentOutOfRangeException("bounds");
+            if(double.IsNaN(b.MinAnnualKg)||double.IsInfinity(b.MinAnnualKg)||b.MinAnnualKg<0)throw new ArgumentOutOfRangeException("MinAnnualKg");
             var archive=new List<Candidate>();var ids=new HashSet<string>();var rng=new Random(seed^7741);int attempted=0;
             Func<double[],Candidate> evaluate=genes=>{
                 token.ThrowIfCancellationRequested();var t=s.Snapshot();var h=t.House;
@@ -81,7 +90,7 @@ namespace HidroLab {
                     var risk=FinanceRisk.Calculate(t,draws,seed,token);
                     var option=new DesignOption{Scenario=t,Capital=Investment.For(t,l).Total,Floor=l.Area,Racks=l.Racks,Tiers=l.Tiers,
                         Lamp=watts,Npv10=risk.Npv[0],Npv50=risk.Npv[1],Loss=100-risk.Probability,AnnualKg=risk.YearKg[1],
-                        AnnualElectric=risk.AnnualElectric[1],AnnualWater=risk.AnnualWater[1]};
+                        AnnualElectric=risk.AnnualElectric[1],AnnualWater=risk.AnnualWater[1],MinAnnualKg=b.MinAnnualKg};
                     item=new Candidate{Genes=genes,Option=option};archive.Add(item);
                 }
                 if(progress!=null)progress(++attempted);return item;
@@ -106,10 +115,10 @@ namespace HidroLab {
                 population=fronts.SelectMany(front=>front.OrderByDescending(x=>x.Crowd)).Take(b.Population).ToList();
             }
             var results=archive.Select(x=>x.Option).ToList();MarkPareto(results);
-            return results.OrderByDescending(r=>r.Pareto).ThenBy(r=>r.Capital).ToList();
+            return results.OrderByDescending(r=>r.Feasible).ThenByDescending(r=>r.Pareto).ThenBy(r=>r.Capital).ToList();
         }
         public static void MarkPareto(List<DesignOption> rows){
-            foreach(var a in rows)a.Pareto=!rows.Any(b=>Dominates(b,a));
+            foreach(var a in rows)a.Pareto=a.Feasible&&!rows.Any(b=>Dominates(b,a));
         }
     }
     public sealed class ScenarioEffect {public string Title,Before,After;public double Impact;}
@@ -129,7 +138,8 @@ namespace HidroLab {
             foreach(var i in Catalog.Inputs("finance")){var k=i.Key;add(i.Name,a.Finance.Rates[k].ToString("G9",Model.Culture),b.Finance.Rates[k].ToString("G9",Model.Culture),t=>t.Finance.Rates[k]=b.Finance.Rates[k]);}
             add("İl",a.City,b.City,t=>t.City=b.City);add("Satış kanalı",a.Finance.Channel,b.Finance.Channel,t=>t.Finance.Channel=b.Finance.Channel);
             add("Hidrolik pompa hesabı",a.PumpHydraulic.ToString(),b.PumpHydraulic.ToString(),t=>t.PumpHydraulic=b.PumpHydraulic);
-            add("Verim yöntemi",a.LightYield?"Işık":"Sade",b.LightYield?"Işık":"Sade",t=>t.LightYield=b.LightYield);
+            if(a.LightYield!=b.LightYield&&!a.Mushroom&&!b.Mushroom)
+                add("Verim yöntemi",a.YieldMethodName(a.LightYield),b.YieldMethodName(b.LightYield),t=>t.LightYield=b.LightYield);
             add("Üretim modu",a.Mushroom?"Mantar":"Bitki",b.Mushroom?"Mantar":"Bitki",t=>t.Mushroom=b.Mushroom);
             add("Bitki türü",a.Plant.Plant,b.Plant.Plant,t=>t.Plant.Plant=b.Plant.Plant);
             add("Yetiştirme sistemi",a.Plant.System,b.Plant.System,t=>t.Plant.System=b.Plant.System);
@@ -157,7 +167,7 @@ namespace HidroLab {
                 Func<StudioCase,string> equipment=t=>string.Join(", ",t.Devices.Select(d=>d.Name+" ("+d.Role+") "+d.Count+" × "+Model.F(d.Watts)+" W, "+Model.F(d.Hours)+" sa @ "+Model.F(d.Start)+", %"+Model.F(d.HeatPercent)));
                 add("Cihaz listesi",equipment(a),equipment(b),t=>t.Devices=b.Devices);
             }
-            structure("Türe özel LUE katsayıları",a.LightByPlant,b.LightByPlant,t=>t.LightByPlant=b.LightByPlant);
+            structure("Türe özel ışık ve biyokütle ayarları",a.LightByPlant,b.LightByPlant,t=>t.LightByPlant=b.LightByPlant);
             structure("Yerel hasat eşikleri",a.ThermalOverrides,b.ThermalOverrides,t=>t.ThermalOverrides=b.ThermalOverrides);
             var qa=a.Finance.Quote(a);var qb=b.Finance.Quote(b);
             if(HarvestPlan.Key(a)==HarvestPlan.Key(b)&&qa!=null&&qb!=null){
