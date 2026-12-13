@@ -133,29 +133,29 @@ namespace HidroLab {
             if(s.ModelRevision!=8){ShowBioSettings();return;}
             using(var d=HarvestDialog(design?"Tasarım araması · Pareto cephesi":"Kârlılık ve nakit akışı riski")){
                 d.Size=new Size(980,615);var t=Style.Table(1,4);Style.Row(t,44);Style.Row(t,design?43:1);Style.Row(t,-1);Style.Row(t,54);d.Controls.Add(t);
-                var n=CountBox("Risk koşusu",5,design?100:500,design?10:50);var seed=CountBox("Tohum",0,999999,42);var run=Small("Hesapla",104);var stop=Small("Durdur",87);stop.Enabled=false;
+                var n=CountBox("Risk koşusu",5,design?100:500,design?5:50);var seed=CountBox("Tohum",0,999999,42);var run=Small("Hesapla",104);var stop=Small("Durdur",87);stop.Enabled=false;
                 var apply=Small("Seçili tasarımı uygula",176);apply.Enabled=false;var bar=Bar();bar.Controls.Add(InlineCaption("Risk koşusu"));bar.Controls.Add(n);bar.Controls.Add(InlineCaption("Tohum"));bar.Controls.Add(seed);bar.Controls.Add(run);bar.Controls.Add(stop);if(design)bar.Controls.Add(apply);t.Controls.Add(bar,0,0);
                 var bounds=new DesignBounds();var sizes=Bar();sizes.AutoScroll=true;bar.AutoScroll=true;if(design){
                     Action<string,int,int,int,Action<int>> input=(label,min,max,val,change)=>{sizes.Controls.Add(InlineCaption(label));var box=CountBox(label,min,max,val);box.Width=53;box.ValueChanged+=(o,e)=>change((int)box.Value);sizes.Controls.Add(box);};
                     input("En %",25,200,115,v=>bounds.WidthFactor=v/100.0);input("Boy %",25,200,125,v=>bounds.LengthFactor=v/100.0);input("Ek sıra",-10,10,1,v=>bounds.ExtraRows=v);
-                    input("Ek kat",-5,5,1,v=>bounds.ExtraTiers=v);input("Işık %",10,250,120,v=>bounds.LampFactor=v/100.0);input("İklim gücü %",10,250,125,v=>bounds.HvacFactor=v/100.0);t.Controls.Add(sizes,0,1);
+                    input("Ek kat",-5,5,1,v=>bounds.ExtraTiers=v);input("Işık %",10,250,120,v=>bounds.LampFactor=v/100.0);input("İklim gücü %",10,250,125,v=>bounds.HvacFactor=v/100.0);input("Nüfus",4,64,8,v=>bounds.Population=v);input("Nesil",1,20,2,v=>bounds.Generations=v);t.Controls.Add(sizes,0,1);
                 }
-                var grid=design?Grid("Durum","Taban m²","Raf × kat","Işık kW","Isı / soğ. kW","Yatırım TL","P10 NPV","Medyan NPV","NPV ≤ 0 %","Medyan kg"):Grid("Ölçüt","P10","Medyan","P90");
-                t.Controls.Add(grid,0,2);var info=Style.Label(design?"Mevcut tasarım ve değiştirilen dört grubun 16 bileşimi taranır. Aynı armatür verimi ve dağılımıyla optik ölçüm güce orantılı ölçeklenir.":"Her örnekte her işletme yılı için ayrı hava ve aylık fiyat/talep çekilir; hasat eşiği proje boyunca sabittir. Kârlılık ölçütü özkaynak NPV > 0’dır.",13);t.Controls.Add(info,0,3);
+                var grid=design?Grid("Durum","Taban m²","Raf × kat","Işık kW","Isı / soğ. kW","Yatırım TL","P10 NPV","Medyan NPV","NPV ≤ 0 %","Medyan kg","Yıl kWh","Yıl su L"):Grid("Ölçüt","P10","Medyan","P90");
+                t.Controls.Add(grid,0,2);var info=Style.Label(design?"Latin hiperküp + NSGA-II · altı hedef, ortak risk koşuları. Fiziksel simülasyon sayısı nüfus × (nesil+1) × risk koşusu × analiz yılına kadar çıkar.":"Her örnekte her işletme yılı için ayrı hava ve aylık fiyat/talep çekilir; hasat eşiği proje boyunca sabittir. Kârlılık ölçütü özkaynak NPV > 0’dır.",13);t.Controls.Add(info,0,3);
                 List<DesignOption> options=null;CancellationTokenSource active=null;
                 run.Click+=async(o,e)=>{
                     if(active!=null)return;var cts=new CancellationTokenSource();active=cts;var token=cts.Token;var snapshot=s.Snapshot();int count=(int)n.Value,k=(int)seed.Value;
                     run.Enabled=sizes.Enabled=n.Enabled=seed.Enabled=apply.Enabled=false;stop.Enabled=true;grid.Rows.Clear();options=null;info.Text="Hesaplanıyor…";
-                    var progress=new Progress<int>(v=>{if(!d.IsDisposed&&active==cts)info.Text=v+" / "+(design?16:count);});
+                    var progress=new Progress<int>(v=>{if(!d.IsDisposed&&active==cts)info.Text=v+" / "+(design?bounds.Population*(bounds.Generations+1):count);});
                     try{if(design){
                         var rows=await Task.Run(()=>DesignSearch.Run(snapshot,bounds,count,k,token,((IProgress<int>)progress).Report),token);if(d.IsDisposed)return;
-                        options=rows;foreach(var x in rows)grid.Rows.Add(x.Pareto?"Pareto":"Baskılanan",Amt(x.Floor),x.Racks+" × "+x.Tiers,Amt(x.Lamp/1000),Amt(x.Scenario.House["heat"])+" / "+Amt(x.Scenario.House["cool"]),Amt(x.Capital),Amt(x.Npv10),Amt(x.Npv50),Amt(x.Loss),Amt(x.AnnualKg));
-                        apply.Enabled=rows.Count>0;info.Text=rows.Count(x=>x.Pareto)+" Pareto seçeneği · düşük yatırım, yüksek P10 ve medyan NPV · "+count+" ortak risk koşusu";
+                        options=rows;foreach(var x in rows)grid.Rows.Add(x.Pareto?"Pareto":"Baskılanan",Amt(x.Floor),x.Racks+" × "+x.Tiers,Amt(x.Lamp/1000),Amt(x.Scenario.House["heat"])+" / "+Amt(x.Scenario.House["cool"]),Amt(x.Capital),Amt(x.Npv10),Amt(x.Npv50),Amt(x.Loss),Amt(x.AnnualKg),Amt(x.AnnualElectric),Amt(x.AnnualWater));
+                        apply.Enabled=rows.Count>0;info.Text=rows.Count(x=>x.Pareto)+" Pareto seçeneği · yatırım, P10/medyan NPV, zarar, elektrik ve su · "+count+" ortak risk koşusu";
                     }else{
                         var r=await Task.Run(()=>FinanceRisk.Calculate(snapshot,count,k,token,((IProgress<int>)progress).Report),token);if(d.IsDisposed)return;
                         Action<string,double[]> row=(label,v)=>{grid.Rows.Add(label,v==null?"—":Amt(v[0]),v==null?"—":Amt(v[1]),v==null?"—":Amt(v[2]));};
                         row("Özkaynak NPV (TL)",r.Npv);row("IRR (%) · "+r.IrrCount+" tanımlı örnek",r.Irr);row("Geri ödeme (yıl) · "+r.PaybackCount+" ulaşılan örnek",r.Payback);
-                        row("İşletme başa başı (TL/eşd. kg)",r.BreakEven);row("İlk yıl net nakit (TL)",r.AnnualCash);row("Yıllık ürün (kg)",r.YearKg);
+                        row("İşletme başa başı (TL/eşd. kg)",r.BreakEven);row("İlk yıl net nakit (TL)",r.AnnualCash);row("Yıllık ürün (kg)",r.YearKg);row("İlk yıl elektrik (kWh)",r.AnnualElectric);row("İlk yıl su (L)",r.AnnualWater);
                         latestFinanceRisk=r;financeSeed=k;for(int m=0;m<r.Monthly.Length;m++)row(snapshot.Harvest.Start().AddMonths(m).ToString("dd.MM.yyyy")+" · net TL",r.Monthly[m]);
                         info.Text="Pozitif NPV olasılığı %"+Amt(r.Probability)+" · dönem içinde geri ödeme %"+Amt(r.PaybackProbability)+" · "+count+" ortak iklim, hasat ve pazar örneği";
                     }}catch(OperationCanceledException){if(!d.IsDisposed)info.Text="Durduruldu.";}catch(Exception ex){if(!d.IsDisposed)info.Text=ex.GetBaseException().Message;}

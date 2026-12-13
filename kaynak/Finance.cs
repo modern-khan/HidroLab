@@ -76,7 +76,7 @@ namespace HidroLab {
     }
     public sealed class FinanceResult {
         public Investment Investment;public CashMonth[] Months,Projection;
-        public double Npv,Irr,Payback,BreakEven,AnnualOutput,Loan,OperatingProfit,AccountingProfit,TerminalDebtPayment;
+        public double Npv,Irr,Payback,BreakEven,AnnualOutput,Loan,OperatingProfit,AccountingProfit,TerminalDebtPayment,AnnualElectric,AnnualWater;
         public bool HasPrice;
         internal static double NpvAt(double[] cash,double monthly){
             double v=0;for(int m=cash.Length-1;m>=0;m--)v=cash[m]+v/(1+monthly);return v;
@@ -141,6 +141,8 @@ namespace HidroLab {
             double debt=inv.Total*p["loan"]/100,opening=inv.Total-debt;
             var result=new FinanceResult{Investment=inv,Months=months,HasPrice=s.Finance.Quote(s)!=null&&!year.Harvest.YieldMissing,Loan=debt};
             result.AnnualOutput=months.Sum(m=>m.Kg);
+            result.AnnualElectric=year.Electricity.Year.Total.Value;
+            result.AnnualWater=year.Days.Where(d=>d.Operating).Sum(d=>d.NutrientMgL!=null?d.ReservoirWaterL+d.Misted:d.Transpired+d.Misted+Math.Max(0,d.Evaporated-d.SubEvaporated)+d.Rewatered);
             double equivalent=months.Sum(m=>m.QualityKg);
             result.BreakEven=equivalent>0?months.Sum(m=>m.Operating)/equivalent:double.NaN;
             int horizon=12*(int)p["horizon"],term=12*(int)p["loanYears"];
@@ -177,7 +179,7 @@ namespace HidroLab {
         }
     }
     public sealed class FinanceRisk {
-        public double[] Npv,Irr,Payback,BreakEven,YearKg,AnnualCash;public double[][] Monthly;
+        public double[] Npv,Irr,Payback,BreakEven,YearKg,AnnualCash,AnnualElectric,AnnualWater;public double[][] Monthly;
         public double Probability,PaybackProbability;public int Years,IrrCount,PaybackCount;
         public static FinanceRisk Calculate(StudioCase s,int count,int seed,CancellationToken token,Action<int> progress=null){
             if(s.ModelRevision!=8||s.Finance.Quote(s)==null)throw new InvalidDataException("Ekonomik risk için Model 8 ve ürüne ait satış fiyatı gerekir.");
@@ -200,7 +202,7 @@ namespace HidroLab {
             Func<IEnumerable<double>,double[]> band=xs=>{var arr=xs.Where(x=>!double.IsNaN(x)&&!double.IsInfinity(x)).ToArray();return arr.Length==0?null:ClimateRisk.Percentiles(arr);};
             return new FinanceRisk{Years=count,Probability=100.0*rows.Count(r=>r.Npv>0)/count,PaybackProbability=100.0*rows.Count(r=>!double.IsNaN(r.Payback))/count,
                 IrrCount=rows.Count(r=>!double.IsNaN(r.Irr)),PaybackCount=rows.Count(r=>!double.IsNaN(r.Payback)),Npv=band(rows.Select(r=>r.Npv)),Irr=band(rows.Select(r=>r.Irr)),
-                Payback=band(rows.Select(r=>r.Payback)),BreakEven=band(rows.Select(r=>r.BreakEven)),YearKg=band(rows.Select(r=>r.AnnualOutput)),AnnualCash=band(rows.Select(r=>r.Months.Sum(m=>m.Net))),
+                Payback=band(rows.Select(r=>r.Payback)),BreakEven=band(rows.Select(r=>r.BreakEven)),YearKg=band(rows.Select(r=>r.AnnualOutput)),AnnualElectric=band(rows.Select(r=>r.AnnualElectric)),AnnualWater=band(rows.Select(r=>r.AnnualWater)),AnnualCash=band(rows.Select(r=>r.Months.Sum(m=>m.Net))),
                 Monthly=Enumerable.Range(0,rows[0].Projection.Length).Select(i=>band(rows.Select(r=>r.Projection[i].Net))).ToArray()};
         }
     }

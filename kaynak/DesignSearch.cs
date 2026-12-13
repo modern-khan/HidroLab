@@ -6,10 +6,10 @@ using System.Web.Script.Serialization;
 
 namespace HidroLab {
     public sealed class DesignOption {
-        public StudioCase Scenario;public double Capital,Floor,Npv10,Npv50,Loss,AnnualKg,Lamp;public int Racks,Tiers;public bool Pareto;
+        public StudioCase Scenario;public double Capital,Floor,Npv10,Npv50,Loss,AnnualKg,Lamp,AnnualElectric,AnnualWater;public int Racks,Tiers;public bool Pareto;
     }
     public sealed class DesignBounds {
-        public double LengthFactor=1.25,WidthFactor=1.15,LampFactor=1.2,HvacFactor=1.25;public int ExtraRows=1,ExtraTiers=1;
+        public double LengthFactor=1.25,WidthFactor=1.15,LampFactor=1.2,HvacFactor=1.25;public int ExtraRows=1,ExtraTiers=1,Population=8,Generations=2;
     }
     public static class DesignSearch {
         static double Limit(string key,double v){var spec=Catalog.Data.parameters[key];return BioPhysics.Clip(v,spec.range[0].Value,spec.range[1].Value);}
@@ -21,27 +21,95 @@ namespace HidroLab {
                 var f=Model.Field(k);s.Plant.Values[k]=BioPhysics.Clip(s.Plant.Values[k]*factor,Model.Number(f[2]),Model.Number(f[3]));
             }
         }
+        sealed class Candidate {
+            public double[] Genes;public DesignOption Option;public int Rank;public double Crowd;
+        }
+        // Independent continuous strata per variable; the unchanged design is added separately.
+        public static double[][] LatinHypercube(int count,int dimensions,int seed){
+            if(count<1||dimensions<1)throw new ArgumentOutOfRangeException();
+            var rng=new Random(seed);var points=Enumerable.Range(0,count).Select(i=>new double[dimensions]).ToArray();
+            for(int j=0;j<dimensions;j++){
+                var strata=Enumerable.Range(0,count).ToArray();
+                for(int i=count-1;i>0;i--){int k=rng.Next(i+1),tmp=strata[i];strata[i]=strata[k];strata[k]=tmp;}
+                for(int i=0;i<count;i++)points[i][j]=(strata[i]+rng.NextDouble())/count;
+            }
+            return points;
+        }
+        static double[] Objective(DesignOption x){return new[]{x.Capital,-x.Npv10,-x.Npv50,x.Loss,x.AnnualElectric,x.AnnualWater};}
+        static bool Dominates(DesignOption a,DesignOption b){
+            var x=Objective(a);var y=Objective(b);bool strict=false;
+            for(int j=0;j<x.Length;j++){if(x[j]>y[j])return false;if(x[j]<y[j])strict=true;}
+            return strict;
+        }
+        static List<List<Candidate>> Rank(List<Candidate> all){
+            var remaining=new List<Candidate>(all);var fronts=new List<List<Candidate>>();
+            while(remaining.Count>0){
+                var front=remaining.Where(a=>!remaining.Any(b=>Dominates(b.Option,a.Option))).ToList();
+                foreach(var a in front){a.Rank=fronts.Count;a.Crowd=0;remaining.Remove(a);}
+                for(int k=0;k<6;k++){
+                    int objective=k;var ordered=front.OrderBy(a=>Objective(a.Option)[objective]).ToArray();
+                    if(ordered.Length==0)continue;
+                    double lo=Objective(ordered[0].Option)[k],hi=Objective(ordered[ordered.Length-1].Option)[k];
+                    if(hi<=lo)continue;
+                    ordered[0].Crowd=ordered[ordered.Length-1].Crowd=double.PositiveInfinity;
+                    for(int i=1;i<ordered.Length-1;i++)ordered[i].Crowd+=(Objective(ordered[i+1].Option)[k]-Objective(ordered[i-1].Option)[k])/(hi-lo);
+                }
+                fronts.Add(front);
+            }
+            return fronts;
+        }
+        static Candidate Tournament(List<Candidate> population,Random rng){
+            var a=population[rng.Next(population.Count)];var b=population[rng.Next(population.Count)];
+            return a.Rank<b.Rank||a.Rank==b.Rank&&a.Crowd>=b.Crowd?a:b;
+        }
         public static List<DesignOption> Run(StudioCase s,DesignBounds b,int draws,int seed,CancellationToken token,Action<int> progress=null){
-            var results=new List<DesignOption>();var ids=new HashSet<string>();
-            for(int mask=0;mask<16;mask++){
+            if(b.Population<4||b.Population>64||b.Generations<1||b.Generations>20)throw new ArgumentOutOfRangeException("bounds");
+            var archive=new List<Candidate>();var ids=new HashSet<string>();var rng=new Random(seed^7741);int attempted=0;
+            Func<double[],Candidate> evaluate=genes=>{
                 token.ThrowIfCancellationRequested();var t=s.Snapshot();var h=t.House;
-                if((mask&1)!=0){h["width"]=Limit("geometry.width",h["width"]*b.WidthFactor);h["length"]=Limit("geometry.length",h["length"]*b.LengthFactor);}
-                if((mask&2)!=0){h["tiers"]=Limit("geometry.tiers",h["tiers"]+b.ExtraTiers);h["rows"]=Limit("geometry.rows",h["rows"]+b.ExtraRows);}
-                if((mask&4)!=0)AdjustLight(t,b.LampFactor);
-                if((mask&8)!=0)foreach(var k in new[]{"heat","cool"})h[k]=Limit("climate."+k,h[k]*b.HvacFactor);
-                var l=LayoutResult.Solve(t);double watts=Energy.Equipment(t,l).Where(x=>x.Device.Role=="lamp").Sum(x=>1000*x.Kw);
-                string id=string.Join("|",new[]{h["width"],h["length"],l.Racks,l.Tiers,watts,h["heat"],h["cool"]}.Select(x=>x.ToString("R",System.Globalization.CultureInfo.InvariantCulture)));
+                h["width"]=Limit("geometry.width",h["width"]*(1+genes[0]*(b.WidthFactor-1)));
+                h["length"]=Limit("geometry.length",h["length"]*(1+genes[1]*(b.LengthFactor-1)));
+                h["rows"]=Limit("geometry.rows",h["rows"]+Math.Round(genes[2]*b.ExtraRows,MidpointRounding.AwayFromZero));
+                h["tiers"]=Limit("geometry.tiers",h["tiers"]+Math.Round(genes[3]*b.ExtraTiers,MidpointRounding.AwayFromZero));
+                AdjustLight(t,1+genes[4]*(b.LampFactor-1));
+                foreach(var k in new[]{"heat","cool"})h[k]=Limit("climate."+k,h[k]*(1+genes[5]*(b.HvacFactor-1)));
+                var l=LayoutResult.Solve(t);
+                double watts=Energy.Equipment(t,l).Where(x=>x.Device.Role=="lamp").Sum(x=>1000*x.Kw);
+                string id=string.Join("|",new[]{h["width"],h["length"],l.Rows,l.Bays,l.Tiers,watts,h["heat"],h["cool"],s.Mushroom?t.Fungus.Values["lux"]:t.Plant.Values["ppfd"],s.Mushroom?0:t.Plant.Values["farPPFD"],s.Mushroom?0:t.Plant.Values["lux"]}.Select(x=>x.ToString("R",System.Globalization.CultureInfo.InvariantCulture)));
+                Candidate item=null;
                 if(l.Sites>0&&ids.Add(id)){
                     var risk=FinanceRisk.Calculate(t,draws,seed,token);
-                    results.Add(new DesignOption{Scenario=t,Capital=Investment.For(t,l).Total,Floor=l.Area,Racks=l.Racks,Tiers=l.Tiers,
-                        Lamp=watts,Npv10=risk.Npv[0],Npv50=risk.Npv[1],Loss=100-risk.Probability,AnnualKg=risk.YearKg[1]});
+                    var option=new DesignOption{Scenario=t,Capital=Investment.For(t,l).Total,Floor=l.Area,Racks=l.Racks,Tiers=l.Tiers,
+                        Lamp=watts,Npv10=risk.Npv[0],Npv50=risk.Npv[1],Loss=100-risk.Probability,AnnualKg=risk.YearKg[1],
+                        AnnualElectric=risk.AnnualElectric[1],AnnualWater=risk.AnnualWater[1]};
+                    item=new Candidate{Genes=genes,Option=option};archive.Add(item);
                 }
-                if(progress!=null)progress(mask+1);
+                if(progress!=null)progress(++attempted);return item;
+            };
+            var population=new List<Candidate>();var initial=new[]{new double[6]}.Concat(LatinHypercube(b.Population-1,6,seed));
+            foreach(var genes in initial){var item=evaluate(genes);if(item!=null)population.Add(item);}
+            if(population.Count==0)return new List<DesignOption>();
+            bool fixedBounds=b.WidthFactor==1&&b.LengthFactor==1&&b.LampFactor==1&&b.HvacFactor==1&&b.ExtraRows==0&&b.ExtraTiers==0;
+            for(int generation=0;generation<b.Generations&&!fixedBounds;generation++){
+                Rank(population);var offspring=new List<Candidate>();
+                for(int i=0;i<b.Population;i++){
+                    var a=Tournament(population,rng);var c=Tournament(population,rng);var genes=new double[6];
+                    for(int j=0;j<genes.Length;j++){
+                        // Blend crossover + bounded mutation; separate mixed-integer decode above.
+                        double w=rng.NextDouble();genes[j]=w*a.Genes[j]+(1-w)*c.Genes[j];
+                        if(rng.NextDouble()<1.0/genes.Length)genes[j]+=(rng.NextDouble()-.5)*.6;
+                        genes[j]=BioPhysics.Clip(genes[j],0,1);
+                    }
+                    var item=evaluate(genes);if(item!=null)offspring.Add(item);
+                }
+                var combined=population.Concat(offspring).ToList();var fronts=Rank(combined);
+                population=fronts.SelectMany(front=>front.OrderByDescending(x=>x.Crowd)).Take(b.Population).ToList();
             }
-            MarkPareto(results);return results.OrderByDescending(r=>r.Pareto).ThenBy(r=>r.Capital).ToList();
+            var results=archive.Select(x=>x.Option).ToList();MarkPareto(results);
+            return results.OrderByDescending(r=>r.Pareto).ThenBy(r=>r.Capital).ToList();
         }
         public static void MarkPareto(List<DesignOption> rows){
-            foreach(var a in rows)a.Pareto=!rows.Any(b=>b.Capital<=a.Capital&&b.Npv10>=a.Npv10&&b.Npv50>=a.Npv50&&(b.Capital<a.Capital||b.Npv10>a.Npv10||b.Npv50>a.Npv50));
+            foreach(var a in rows)a.Pareto=!rows.Any(b=>Dominates(b,a));
         }
     }
     public sealed class ScenarioEffect {public string Title,Before,After;public double Impact;}

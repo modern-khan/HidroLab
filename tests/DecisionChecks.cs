@@ -146,6 +146,10 @@ static class DecisionChecks {
         ok("Tornadoda değişen lamba gücü ve satış aralığı ayrı görünür",details.Changes.Count==2&&details.Changes.Any(x=>x.Title.EndsWith("W"))&&details.Changes.Any(x=>x.Title.Contains("fiyat aralığı")&&x.After.Contains("50")));
         var opt=DesignSearch.Run(a,new DesignBounds{WidthFactor=1,LengthFactor=1,LampFactor=1,HvacFactor=1,ExtraRows=0,ExtraTiers=0},2,42,Token);
         ok("Arama yinelenen fiziki tasarımı eler",opt.Count==1&&opt[0].Pareto&&opt[0].Racks==LayoutResult.Solve(a).Racks);
+        var lhs=DesignSearch.LatinHypercube(8,6,42);
+        ok("Latin hiperküp her değişkende sekiz ayrı tabakayı kapsar",Enumerable.Range(0,6).All(j=>lhs.Select(x=>(int)(x[j]*8)).Distinct().Count()==8));
+        var energyTrade=new List<DesignOption>{new DesignOption{Capital=10,Npv10=5,Npv50=6,AnnualElectric=20},new DesignOption{Capital=10,Npv10=5,Npv50=6,AnnualElectric=10}};
+        DesignSearch.MarkPareto(energyTrade);ok("Enerji hedefi Pareto baskınlığını etkiler",!energyTrade[0].Pareto&&energyTrade[1].Pareto);
         var known=new List<DesignOption>{new DesignOption{Capital=10,Npv10=1,Npv50=8},new DesignOption{Capital=9,Npv10=3,Npv50=10},new DesignOption{Capital=7,Npv10=0,Npv50=6}};DesignSearch.MarkPareto(known);
         ok("Pareto baskınlığı üç hedefte matematiksel olarak doğru",!known[0].Pareto&&known[1].Pareto&&known[2].Pareto);
     }
